@@ -1,0 +1,6 @@
+{
+  "order": ["9414131", "9410230", "9413450", "9437540", "9435380", "9446807", "9418767", "9414290"],
+  "one": "{towns} has a printable {year} tide {kind}. It is listed on its tide page.",
+  "many": "{towns} each have a printable {year} tide {kind}. It is listed on that place's tide page.",
+  "kinds": {"calendars": "calendar", "posters": "poster", "both": "calendar or poster"}
+}

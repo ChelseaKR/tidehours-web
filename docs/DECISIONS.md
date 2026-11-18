@@ -3158,3 +3158,102 @@ it from the calendar template, `CALENDAR_PAGES`, `state_lines`, the two
 copy keys and the tests.
 
 **For the app:** nothing changes.
+
+## 0052: Calendar towns on the king-tide hub; a shorter gifts description; the home title and a list of places (owner, 2026-11-17)
+
+(0049 and 0050 are reserved for other branches. This set was drafted as
+0048, which the crawler check took on main.) Search Console and GA4 on
+2026-11-17 (growth/traffic-2026-11-17/tidehours.md): the king-tide pages
+hold 39% of the site's impressions and took 13 of its 14 search visits;
+those visitors read for about a minute and none followed a link to the
+shop. The "Prints" sentence was the last line of a 96 KB page, the three
+state calendars had no shop link, and no king-tide page said that eight of
+its places have a calendar or a poster. Half of the station pages with a
+product were not in Google's index. The owner approved the five changes
+below on 2026-11-17, word for word, to ship together on or after
+2027-01-05.
+
+**This amends 0035 on the owner's decision.** 0035 kept calendars off the
+king-tide pages. It was written when the king-tide page was a courtesy; it
+is now where the site's readers are.
+
+**1. Prints on the state calendars: shipped by 0051, dropped here.** The
+set's first change put the king-tide page's "Prints" section at the end of
+each state calendar. 0051 (2026-11-19) put the same section, the same
+words, near the top of the Washington, Oregon and California calendars,
+with a sentence naming each state's calendar towns, and moved the hub's up.
+This branch adds no second section: each of these pages has exactly one
+(`tests/test_king_shop_link.py`, `check_site.check_print_shop`).
+
+**2. One sentence naming the hub's places with a calendar or poster
+(amends 0035).** On the English king-tide page only, under the table of the
+next king tides by place and before its "Prints" section. The owner's
+sentence, as built on 2026-11-17:
+
+- King-tide page: "Half Moon Bay, La Jolla, Monterey, Garibaldi, Newport,
+  Olympia, Eureka and San Francisco each have a printable 2027 tide
+  calendar or poster. It is listed on that place's tide page."
+
+The owner's sentences for the Washington, Oregon and California calendars
+are not built: on 2026-11-19 she set the default that, with 0051's
+calendar-towns sentence live on those pages, this one goes on the hub only,
+so the calendars do not name the same towns twice
+(growth/tidehours-landing-to-shop-2026-11-19/FOR-APPROVAL.md, change 4).
+
+Each name links to that place's station page on this site, where 0035's
+and 0037's sentence links the listing. The sentence itself links to no
+shop, so 0035's rule that a listing is linked only from its own station's
+page, the calendars page and the gifts page still holds. It is computed
+(`kingprint.py`), not typed: a place is named only while its station page
+shows a calendar or poster in this build, by the name in that product's
+title, in the owner's order (`copy/king_printables.json`); "calendar",
+"poster" or "calendar or poster" follows what those places have; and with
+none, or with products of two years at once, there is no sentence. So it
+leaves with the calendars on January 1, 2028. Not on the Spanish page or
+the state calendars.
+
+**3. The tide gifts description.** It listed every kind and had grown to
+395 characters. It now names four, in this order when the page has them
+(custom tide chart prints, tide posters, the year's tide calendars, tide
+art prints), and counts the rest from the build: "Gifts from Tide Hours,
+listed by kind and by town: custom tide chart prints, tide posters, 2027
+tide calendars, tide art prints and 12 more kinds." (146 characters). The
+count falls to 11 when the winter solstice print leaves on December 22.
+
+**4. The home page's title** is "Tide Hours: tide times today for every US
+tide station" (was "Tide times today for every US tide station | Tide
+Hours"), so the name people will type leads.
+
+**5. "Places people look up" on the home page.** A list of twenty station
+pages under the states and above the king tides, each by the name its own
+page leads with (`site.place_name`, so "Pillar Point Harbor, Half Moon Bay,
+CA" and "Southbeach, OR", not the calendars' "Half Moon Bay" and
+"Newport"). The first twelve are the places of the December search plan's
+fix 7 (growth/tidehours-search-fixes-2026-12/), which searches reach and
+Google had not indexed; the last eight are the towns with a calendar,
+poster or book that Google had not indexed on 2026-11-17 (Half Moon Bay,
+La Jolla, Eastport, Portland, Garibaldi, Newport, Kennebunkport, Homer).
+The list is `copy/home_places.json`; a station that is not in a build, or
+is not open to search engines, is left out, and a build with none shows no
+heading. The home page is the page Google reads most often, and these
+pages were two clicks from it. This is not a shop link: it links station
+pages. The heading and the first twelve names are fix 7's; the owner confirmed
+them, with the heading "Places people look up", on 2026-11-18.
+
+**Not changed.** The home page's description (fix 7's other half), the
+king-tide pages' titles, descriptions and headings (the December fixes 1 to
+5), station pages, the state calendars, and the Spanish page.
+
+**Checked.** `check_site.check_king_printables` and
+`check_site.check_home_places` recompute both from the build and fail on a
+wrong name, link, order or heading, and on the sentence appearing on the
+Spanish page or a state calendar. `tests/test_jan5_wording.py` holds each
+sentence to the owner's words and has a negative control for each check.
+These checks and tests read pages with `tidehours.htmlq` (0051), the
+standard library's HTML parser, not regular expressions.
+`scripts/site_sample.py` adds the three calendars to the accessibility
+sample.
+
+**Reversible.** Yes: delete `copy/king_printables.json`'s places or the
+include; restore the description and title; delete `copy/home_places.json`'s
+stations.

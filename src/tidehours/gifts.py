@@ -346,6 +346,20 @@ def _join(parts: list[str]) -> str:
     return ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
+def _kinds(short: Mapping[str, str], text: dict[str, Any]) -> str:
+    """The kinds the meta description names (docs/DECISIONS.md 0052): the
+    four of copy "descriptionKinds" that the page has, in that order, then
+    how many more kinds the page lists, counted from the build. A page with
+    none of the four names every kind, as before."""
+    named = [short[key] for key in text["descriptionKinds"] if key in short]
+    if not named:
+        return _join(list(short.values()))
+    more = len(short) - len(named)
+    if more:
+        named.append(text["moreKind"] if more == 1 else text["moreKinds"].replace("{count}", str(more)))
+    return _join(named)
+
+
 def _town_entry(key: str, title: str, url: str, station: Station) -> Entry:
     return Entry(
         key,
@@ -465,7 +479,7 @@ def block(
         return None
     text = _copy()
     years: set[int] = {c.year for c in calendar_of.values()}
-    kinds = [_one_year(set(years), text["sections"][s.key]["short"]) for s in secs]
+    short = {s.key: _one_year(set(years), text["sections"][s.key]["short"]) for s in secs}
     art = any(s.key in ART for s in secs)
     title = text["titleArt" if art else "title"]
     return {
@@ -473,7 +487,7 @@ def block(
         "sections": secs,
         "title": title,
         "heading": title,
-        "description": text["description"].replace("{kinds}", _join(kinds)),
+        "description": text["description"].replace("{kinds}", _kinds(short, text)),
         "intro": text["intro"],
         "how": text["how"].replace("{stores}", " or ".join(stores(secs))),
     }

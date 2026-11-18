@@ -50,6 +50,9 @@
   <p class="meta">{{ c.next.note }}</p>
 </section>
 {% endif %}
+{% if king_printables and lang == "en" %}
+{% include "_king_printables.html.jinja" %}
+{% endif %}
 
 {# Prints right after the next run, before the definition (docs/DECISIONS.md
     0029, moved up in 0051). English only, as before. #}

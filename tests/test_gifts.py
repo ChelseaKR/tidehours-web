@@ -42,11 +42,10 @@ PAGE = "tide-gifts/index.html"
 FOOTER = ' · <a href="/tide-gifts/">Tide gifts</a>'
 TITLE = "Tide chart gifts and tide art prints | Tide Hours"
 HEADING = "Tide chart gifts and tide art prints"
+# Four kinds by name and a count of the rest, from the build (0052).
 DESCRIPTION = (
-    "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, a winter solstice print, "
-    "year-of-daylight prints, sunrise and sunset calendars, tide art prints, tide posters, 2027 tide calendars, "
-    "moon phase calendars, night sky prints, a northern lights print, river year prints, sea level prints, sea "
-    "temperature prints, land prints, Above and Below prints and typical year prints."
+    "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, tide posters, 2027 tide "
+    "calendars, tide art prints and 12 more kinds."
 )
 INTRO = (
     "Each one is made by Tide Hours. The tide gifts are drawn from the same tide predictions as this site: art, "

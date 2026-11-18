@@ -14,7 +14,7 @@ import re
 import shutil
 import string
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -30,6 +30,7 @@ from . import (
     calendars,
     gifts,
     indexnow,
+    kingprint,
     kingtides,
     ktformat,
     llms,
@@ -121,6 +122,24 @@ def fit(tiers: tuple[str, ...], *args: object) -> str:
         if len(title) <= TITLE_MAX:
             return title
     return title
+
+
+HOME_PLACES_FILE = Path(__file__).parent / "copy" / "home_places.json"
+
+
+def home_places(by_id: Mapping[str, Station], names: dict[str, dict[str, str]]) -> dict[str, Any] | None:
+    """The home page's short list of places (docs/DECISIONS.md 0052): the
+    stations of copy/home_places.json that this build has a page for and
+    that search engines may index, in the file's order, each by the name
+    its own page leads with (place_name). None when the build has none of
+    them, so a partial build shows no empty heading."""
+    copy: dict[str, Any] = json.loads(HOME_PLACES_FILE.read_text(encoding="utf-8"))
+    places = [
+        (place_name(by_id[sid], names), f"stations/{sid}/")
+        for sid in copy["stations"]
+        if sid in by_id and indexable(by_id[sid])
+    ]
+    return {"heading": copy["heading"], "places": places} if places else None
 
 
 def station_title(name: str) -> str:
@@ -1075,10 +1094,18 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "king_months": kt_months,
         "king_span": king_span(kt_up),
         "king_states": kt_states,
+        "king_printables": kingprint.sentence(kt["seasons"], calendar_of, poster_of),
         "kc": kt["copy"]["en"],
     }
     groups = coast_groups(states)
-    page("", "index.html.jinja", groups=groups, partial=cfg.states is not None, **king_common)
+    page(
+        "",
+        "index.html.jinja",
+        groups=groups,
+        partial=cfg.states is not None,
+        home_places=home_places(by_id, searched),
+        **king_common,
+    )
     page("about/", "about.html.jinja")
     page("privacy/", "privacy.html.jinja")
     page("terms/", "terms.html.jinja")

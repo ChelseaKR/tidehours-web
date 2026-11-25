@@ -82,7 +82,7 @@ def test_handler_only_on_pages_that_link_to_etsy(on: Path) -> None:
     with_links = {rel for rel, html in built.items() if ETSY_A.search(html)}
     with_handler = {rel for rel, html in built.items() if HANDLER in html}
     # The hub, a state calendar and at least one station page with a calendar.
-    assert {"king-tides/index.html", "king-tides/washington/index.html", "about/index.html"} <= with_links
+    assert {"index.html", "king-tides/index.html", "king-tides/washington/index.html", "about/index.html"} <= with_links
     assert any(rel.startswith("stations/") for rel in with_links)
     assert with_handler == with_links
     # The privacy and terms pages name Etsy in words only, so no handler.

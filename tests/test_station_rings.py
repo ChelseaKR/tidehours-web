@@ -85,7 +85,7 @@ PRIVACY_RINGS_ONLY = (
 )
 PRIVACY_EVERYTHING = (
     "Shop links",
-    "The About and king tides pages, the tide calendars and posters page, the tide gifts page, and the station "
+    "The home, About and king tides pages, the tide calendars and posters page, the tide gifts page, and the station "
     "pages of towns with a printable calendar, poster or tide rings art print, link to the Tide Hours shop on Etsy. "
     "This site sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies.",
 )

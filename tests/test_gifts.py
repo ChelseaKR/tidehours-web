@@ -477,7 +477,7 @@ RAMADAN_TEXT = (
     "new crescent moon where you live, or on the authority you follow."
 )
 SHOP_PRIVACY = (
-    "The About and king tides pages, the tide calendars and posters page, the tide gifts page, the moon calendar "
+    "The home, About and king tides pages, the tide calendars and posters page, the tide gifts page, the moon calendar "
     "page, and the station pages of towns with a printable calendar, poster or tide rings art print, link to the Tide "
     "Hours shop on Etsy. This site sends "
     "nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
@@ -1102,7 +1102,7 @@ def test_a_one_town_book_and_the_guam_list(guam: Path, lists: dict[str, Path], c
     assert "Amazon" in read(guam, "terms/index.html")
     privacy = read(guam, "privacy/index.html").replace("&#39;", "'")
     assert (
-        "<p>The About and king tides pages, the tide gifts page, the moon calendar page, and the station pages of towns "
+        "<p>The home, About and king tides pages, the tide gifts page, the moon calendar page, and the station pages of towns "
         "with a printable tide rings art print, link to the Tide Hours shop on Etsy."
     ) in privacy
     assert f"<p>{BOOK_PRIVACY}</p>" in privacy

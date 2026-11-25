@@ -3,6 +3,7 @@
   "before": "Tide Hours also sells a made-to-order print of the tide at one place on one day, and printable 2027 tide calendars for a few towns, all drawn from the same predictions as this site. They are in the",
   "link": "Tide Hours shop on Etsy",
   "after": ".",
+  "homeBefore": "Tide prints drawn from the same predictions as this site are in the",
   "kingPrints": {
     "prints": {
       "4617391319": {"state": "WA", "place": "Long Beach", "station": "9440581", "thresholdFt": 9.2},
@@ -25,5 +26,5 @@
     }
   },
   "privacyHeading": "Shop link",
-  "privacy": "The About and king tides pages link to the Tide Hours shop on Etsy, where the print is sold. This site sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
+  "privacy": "The home, About and king tides pages link to the Tide Hours shop on Etsy, where the print is sold. This site sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
 }

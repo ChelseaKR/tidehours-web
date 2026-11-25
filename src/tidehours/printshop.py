@@ -3,8 +3,8 @@
 Off unless a shop address is configured (`Config.print_shop_url`,
 `--print-shop-url`, the repo variable PRINT_SHOP_URL). Off, the build has no
 trace of it: no link, no section, and the privacy and terms pages unchanged.
-On, the About page and the English king-tide page each carry one sentence
-with one plain link to the shop, the privacy page says where the link goes,
+On, the home page, the About page and the English king-tide page each carry
+one sentence with one plain link to the shop, the privacy page says where the link goes,
 and the terms page names Etsy among the trademarks.
 
 The shop is Tide Hours' own, so this is not an affiliate link: no tag, no
@@ -29,6 +29,9 @@ URL_PATTERN = re.compile(r"https://www\.etsy\.com/shop/[A-Za-z0-9]{4,20}")
 REL = "noopener"
 # The pages that carry the link, as paths in the built site.
 PAGES = ("about/", "king-tides/")
+# The home page carries the same link, in one sentence of its own under the
+# find box (docs/DECISIONS.md 0065).
+HOME_PAGE = ""
 # The pages that may name Etsy in words without linking to it.
 MENTION_PAGES = ("privacy/", "terms/")
 # The state king-tide calendars that carry the same section, near the top,

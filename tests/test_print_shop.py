@@ -128,10 +128,11 @@ def test_on_links_from_about_and_the_english_king_tide_pages_only(on: Path, chec
         assert tag is not None and 'rel="noopener"' in tag.group(0), rel
         assert "data-ga-event" not in tag.group(0), rel
         assert "Tide Hours shop on Etsy" in text_of(html), rel
-    # About, the king-tide page and, since 0051, the state calendars (Maine
+    # The home page (0065), About, the king-tide page and, since 0051, the state calendars (Maine
     # and Massachusetts since 0055).
     assert sorted(traces(on)) == [
         "about/index.html",
+        "index.html",
         "king-tides/california/index.html",
         "king-tides/index.html",
         "king-tides/maine/index.html",
@@ -143,6 +144,35 @@ def test_on_links_from_about_and_the_english_king_tide_pages_only(on: Path, chec
     ]
     assert "etsy" not in read(on, "es/king-tides").lower()
     assert check_site.check_print_shop(on, pages(on), URL) == []
+
+
+HOME_LINE = (
+    "<p data-home-shop>Tide prints drawn from the same predictions as this site are in the <a "
+    'href="https://www.etsy.com/shop/TideHours" rel="noopener">Tide Hours shop on Etsy</a>.</p>'
+)
+
+
+def test_on_the_home_page_has_one_line_under_the_find_box(on: Path, off: Path, check_site: Any) -> None:
+    """DECISIONS 0065: word for word, once, between the find box's place and
+    the list of states, with the one plain shop link."""
+    html = (on / "index.html").read_text(encoding="utf-8")
+    assert html.count(HOME_LINE) == 1
+    assert ETSY_A.findall(html) == [URL]
+    assert html.index('id="find-anchor"') < html.index(HOME_LINE) < html.index('aria-labelledby="states"')
+    assert "etsy" not in (off / "index.html").read_text(encoding="utf-8").lower()
+    assert check_site.check_print_shop(on, pages(on), URL) == []
+
+
+def test_check_site_misses_no_home_page_without_its_link(on: Path, tmp_path: Path, check_site: Any) -> None:
+    """Negative control: take the line out of a built home page."""
+    bad = tmp_path / "bad"
+    shutil.copytree(on, bad)
+    home = bad / "index.html"
+    before = home.read_text(encoding="utf-8")
+    after = before.replace(HOME_LINE, "")
+    assert after != before  # the sabotage applied
+    home.write_text(after, encoding="utf-8")
+    assert "index.html: no shop link with a shop address set" in check_site.check_print_shop(bad, pages(bad), URL)
 
 
 def test_on_privacy_and_terms_say_so(on: Path) -> None:

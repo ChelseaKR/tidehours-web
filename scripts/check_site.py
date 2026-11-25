@@ -1509,7 +1509,7 @@ def check_print_shop(
             problems.append(f"{name}: mentions etsy")
     # Since 0051 the state king-tide calendars of printshop.CALENDAR_PAGES
     # carry the link too, under the same rules.
-    link_pages = {p + "index.html" for p in (*printshop.PAGES, *printshop.CALENDAR_PAGES)}
+    link_pages = {p + "index.html" for p in (printshop.HOME_PAGE, *printshop.PAGES, *printshop.CALENDAR_PAGES)}
     for f in html:
         rel = f.relative_to(root).as_posix()
         text, found = _without_shop_click(rel, f.read_text(encoding="utf-8"))

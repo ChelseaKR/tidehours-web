@@ -101,12 +101,12 @@ TERMS_ALL = "NOAA, other agency names, Apple, App Store, Amazon and Etsy are the
 # The privacy page's section on the Etsy links, in each case.
 PRIVACY_SHOP_ONLY = (
     "Shop link",
-    "The About and king tides pages link to the Tide Hours shop on Etsy, where the print is sold. "
+    "The home, About and king tides pages link to the Tide Hours shop on Etsy, where the print is sold. "
     "This site sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies.",
 )
 PRIVACY_BOTH = (
     "Shop links",
-    "The About and king tides pages, the tide calendars page, and the station pages of towns with a printable "
+    "The home, About and king tides pages, the tide calendars page, and the station pages of towns with a printable "
     "calendar, link to the Tide Hours shop on Etsy. This site sends nothing to Etsy. The link takes you to Etsy, "
     "where Etsy's own privacy policy applies.",
 )
@@ -119,7 +119,7 @@ PRIVACY_CALENDARS_ONLY = (
 # As the site is published: the print shop, the calendars and the posters.
 PRIVACY_COMMITTED = (
     "Shop links",
-    "The About and king tides pages, the tide calendars and posters page, and the station pages of towns with a "
+    "The home, About and king tides pages, the tide calendars and posters page, and the station pages of towns with a "
     "printable calendar or poster, link to the Tide Hours shop on Etsy. This site sends nothing to Etsy. The link "
     "takes you to Etsy, where Etsy's own privacy policy applies.",
 )
@@ -512,7 +512,7 @@ def test_the_committed_calendars_show_on_their_own_stations_only(committed: Path
     } | {f"stations/{sid}/index.html": [poster_of[sid]] for sid in poster_only}
     every = sorted(url for urls in want.values() for url in urls)
     assert len(every) == 48 and sorted(links.pop(HUB)) == every
-    shop_pages = ("about/", "king-tides/", *printshop.CALENDAR_PAGES)
+    shop_pages = (printshop.HOME_PAGE, "about/", "king-tides/", *printshop.CALENDAR_PAGES)
     shop_links = {f"{rel}index.html": [SHOP, *printshop.king_print_urls(rel)] for rel in shop_pages}
     assert links == want | shop_links  # 0029, 0051, 0055, 0058
     for sid, (listing, title) in COMMITTED.items():
@@ -545,6 +545,7 @@ def test_the_committed_calendars_leave_on_january_1_2028(tmp_path: Path, check_s
         assert "etsy" not in read(after, f"stations/{sid}").lower(), sid
     assert {f.relative_to(after).as_posix() for f in pages(after) if ETSY_A.search(f.read_text(encoding="utf-8"))} == {
         "about/index.html",
+        "index.html",
         "king-tides/california/index.html",
         "king-tides/index.html",
         "king-tides/maine/index.html",
@@ -588,7 +589,7 @@ def test_privacy_names_the_etsy_links_the_build_has(
     assert ETSY_A.findall(privacy) == []
     said = text_of(privacy)
     assert ("station pages" in said) == (fixture in ("on", "both"))
-    assert ("The About and king tides pages" in said) == (fixture in ("shop_only", "both"))
+    assert ("The home, About and king tides pages" in said) == (fixture in ("shop_only", "both"))
     assert "no accounts, no forms and no ads." in said  # the link is the site's own calendar, not an ad
     terms_text = text_of(read(root, "terms"))
     assert terms in terms_text and terms_text.count("Etsy") == (0 if fixture == "off" else 1)

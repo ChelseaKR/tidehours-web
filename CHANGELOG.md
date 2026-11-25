@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- With the print shop on, the home page
+  carries one sentence and one plain link to the Tide Hours shop on Etsy
+  under the find box, counted as `shop_click`, and the privacy page's shop
+  section names the home page (DECISIONS 0065).
 - The tide gifts page and the moon calendar page list the 2027 moon phase
   spiral in a black wood frame, as a stretched canvas, as a throw blanket
   and as a jigsaw puzzle, each printed for each order in four US time

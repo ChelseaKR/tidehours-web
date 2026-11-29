@@ -1,6 +1,6 @@
 {% extends "base.html.jinja" %}
 {% block title %}{{ state_title(state) }}{% endblock %}
-{% block description %}Today's tide times at {{ state.count }} NOAA tide stations {% if state.code == "other" %}that NOAA lists without a state{% else %}in {{ state.name }}{% endif %}, by region: high and low tides and a tide curve for each.{% endblock %}
+{% block description %}{{ state_description }}{% endblock %}
 {% set finding = state.code != "other" %}
 {% block main_attrs %}{% if finding %} data-find-label="Find a place in {{ state.name }}"{% endif %}{% endblock %}
 {% block content %}
@@ -10,6 +10,13 @@
 <p class="lead">These {{ state.count }} stations have no state on this site. Most have none in NOAA's station list, and their position rules out their reference station's state (for example, they are across the Canadian border); one, Apia, is in independent Samoa. They are grouped here by NOAA's region name.</p>
 {% else %}
 <p class="lead">Pick a place for today's and tomorrow's high and low tide times and a tide chart: {{ state.count }} NOAA tide prediction stations, by NOAA's regions{% if regions|length > 1 %}, north to south{% endif %}.</p>
+{% endif %}
+{#- One place's highs and lows for the built day, from the same numbers as
+    its station page; times only, as on the region pages, and dated, so the
+    line is true whenever it is read (docs/DECISIONS.md 0039, 0066). -#}
+{% if state_day %}{% set sd = state_day %}{% set day = sd.day %}
+{% macro group(kind, css) %}{% set these = day.events|selectattr("kind", "equalto", kind)|list %}<span class="grp">{% if these %}<span class="{{ css }}">{{ kind }}</span> {% for e in these %}{{ e.time }}{{ ", " if not loop.last }}{% endfor %}{% else %}no {{ kind|lower }} tide{% endif %}</span>{% endmacro %}
+<p class="state-day" data-station="{{ sd.station.id }}" data-date="{{ day.date.isoformat() }}">High and low tides at <a href="/stations/{{ sd.station.id }}/">{{ sd.station.name }}</a>, {{ day.date|long_date }} <span class="meta">({{ state_day_zone if state_day_zone else "local time" }})</span>: <span class="hub-times">{% if day.events %}{{ group("High", "hi") }} {{ group("Low", "lo") }}{% else %}no high or low tide predicted{% endif %}</span></p>
 {% endif %}
 {#- Regions in coast order (docs/DECISIONS.md 0039): copy/region_order.json
     where the state is listed, else north to south. -#}

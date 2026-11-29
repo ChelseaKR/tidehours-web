@@ -39,10 +39,15 @@
       "short": "tide posters",
       "text": "A whole {year} year of predicted highs and lows at one town on one sheet, a ribbon for each month. A printable digital download."
     },
+    "sets": {
+      "heading": "Year-of-tides poster sets",
+      "short": "tide poster sets",
+      "text": "Three towns' {year} year-of-tides posters sold together, the same posters as the ones sold one town at a time. A printable digital download."
+    },
     "calendars": {
       "heading": "Printable {year} tide calendars",
       "short": "{year} tide calendars",
-      "text": "Every predicted high and low tide of the year at one town, a month to a page, with the lowest tides of each month marked. Printable PDFs in US Letter and A4."
+      "text": "Every predicted high and low tide of the year at one town, a month to a page, with the lowest tides of each month marked, sunrise and sunset on every day, and new and full moons in bold. Printable PDFs in US Letter and A4, as a 12-month edition and a 14-month edition that adds the December before and the January after."
     },
     "blanket": {
       "heading": "Tide blanket patterns",
@@ -64,7 +69,7 @@
     "moon": {
       "heading": "Moon phase calendars",
       "short": "moon phase calendars",
-      "text": "The {year} phases of the moon, for the time zones each one names. They show the moon, not the tide."
+      "text": "The {year} phases of the moon, for the time zones each one names, with the year's eclipses, its supermoon and the traditional full moon names marked. They show the moon, not the tide."
     },
     "sky": {
       "heading": "Night sky prints",

@@ -3502,3 +3502,32 @@ their `lastmod.json` entries.
 run again and drop the two functions and the tests.
 
 **For the app:** nothing changes.
+
+## 0061: Three-town poster sets on the tide gifts page, and the 2027 calendar and moon copy brought up to date (owner, 2026-11-28)
+
+**What changed on Etsy.** On 2026-11-28 the shop listed four Year of
+Tides poster sets, each the 2027 posters of three towns already sold one
+at a time (Maine and Cape Cod 4628020559, San Francisco Coast 4628021007,
+California Coast 4628032128, Big Tides 4628032394). The 40 printable 2027
+tide calendars now show sunrise and sunset on every day and new and full
+moons in bold, and come as a 12-month and a 14-month edition (December
+2026 through January 2028), in US Letter and A4. The 2027 moon phase
+calendars now mark the year's eclipses, the January 22 supermoon and the
+traditional full moon names.
+
+**Decision.** A new kind in `copy/gifts.json`, `sets`, with a title
+"YEAR Year of Tides Poster Set: NAME", a year, `about` (the first
+sentence of the listing's own description, which names its towns) and
+`live`. A set has no town of its own, so it is listed with the kinds that
+have none, in its own section after the single-town posters; it leaves
+the page when 2027 is over, as the posters do. The station pages and the
+tide calendars page stay one town each and do not list the sets. The
+calendar sentence on station pages, the tide calendars page's first
+paragraph and the gifts page's calendar and moon sections say what the
+listings now include. Titles in `copy/calendars.json` keep the short
+"2027 Tide Calendar: Place" form the link text is checked against.
+
+**Reversible.** Yes: remove the four entries, the `sets` kind and its
+section copy, and the added words.
+
+**For the app:** nothing changes.

@@ -42,7 +42,7 @@ PAGE = f"stations/{STATION}/index.html"
 # build that has calendars and no posters.
 HUB = "tide-calendars/index.html"
 FOOTER = ' · <a href="/tide-calendars/">Tide calendars</a>'
-SENTENCE = "A printable 2027 tide calendar for this station is in the Tide Hours shop on Etsy: 2027 Tide Calendar: Apra Harbor."
+SENTENCE = "A printable 2027 tide calendar for this station, with sunrise and sunset on every day, in a 12-month and a 14-month edition, is in the Tide Hours shop on Etsy: 2027 Tide Calendar: Apra Harbor."
 SHOP = "https://www.etsy.com/shop/TideHours"
 TAG = "tidehours-20"
 ASIN = "B0TESTTEST"
@@ -520,10 +520,10 @@ def test_the_committed_calendars_show_on_their_own_stations_only(committed: Path
         blocks = BLOCK.findall(html)
         assert len(blocks) == 1, sid
         assert plain(blocks[0]) == (
-            f"A printable 2027 tide calendar for this station is in the Tide Hours shop on Etsy: {title}."
+            f"A printable 2027 tide calendar for this station, with sunrise and sunset on every day, in a 12-month and a 14-month edition, is in the Tide Hours shop on Etsy: {title}."
         )
         assert blocks[0] == (
-            f'<p class="calendar" data-calendar="{listing}">A printable 2027 tide calendar for this station is in '
+            f'<p class="calendar" data-calendar="{listing}">A printable 2027 tide calendar for this station, with sunrise and sunset on every day, in a 12-month and a 14-month edition, is in '
             f'the Tide Hours shop on Etsy: <a href="https://www.etsy.com/listing/{listing}" rel="noopener">'
             f"{title}</a>.</p>"
         )

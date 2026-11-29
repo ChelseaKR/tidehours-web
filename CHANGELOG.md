@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
-- Awaiting the owner's approval: the English king-tide page and the
+- The English king-tide page and the
   California calendar name the printed San Francisco Tide Poster 2027 in
   their Prints section, and the tide gifts page lists the four printed
   posters in a section of their own. No date, gift wording or price

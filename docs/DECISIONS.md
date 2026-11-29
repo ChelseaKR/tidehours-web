@@ -3946,3 +3946,26 @@ Nov 23 to Dec 1, and the hub's `shop_click` against its Nov 23 to Dec 1
 
 **For the app:** nothing changes.
 
+
+## 0068: Three more moon phase calendars on the tide gifts page, and the moon section names their time zones and colors (2026-11-29)
+
+**What changed on Etsy.** On 2026-11-29 the shop listed three printable
+2027 moon products: a full moon names poster (4628375641), desk calendar
+cards (4628376323) and planner inserts (4628387650). The monthly moon
+phase calendar (4616911593) now comes in white, Black and Silver, Sage and
+Dusty Rose, and the moon phase poster (4616888829) in Navy, Gold, Cream,
+and Black and Silver. Every US edition is for Eastern, Central, Mountain
+and Pacific Time, in four or five colors.
+
+**Decision.** The three join the `moon` kind in `copy/gifts.json` with
+titles in its existing "YEAR Moon Phase Poster|Calendar: NAME" form ("Full
+Moon Names", "Desk Cards", "Planner Inserts") and `live` 2026-11-29. The
+moon section's sentence no longer says each title names its time zones,
+since the new titles do not; it names the four US time zones, the color
+count and the Southern Hemisphere poster's Australia and New Zealand. The
+site shows no prices, so the night sky prints' new price changes nothing
+here.
+
+**Reversible.** Yes: remove the three entries and restore the sentence.
+
+**For the app:** nothing changes.

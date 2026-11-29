@@ -2,6 +2,48 @@
 
 ## 0.1.0 (unreleased)
 
+- Awaiting the owner's approval: the English king-tide page and the
+  California calendar name the printed San Francisco Tide Poster 2027 in
+  their Prints section, and the tide gifts page lists the four printed
+  posters in a section of their own. No date, gift wording or price
+  (DECISIONS 0062).
+- The Washington, Oregon and California king-tide calendars' descriptions
+  name the next run and one place's highest tide in it ("Washington's next
+  king tides are Dec 20–30, 2026. Seattle's highest: Dec 26, 7:22 AM, 13.0
+  ft above MLLW. Times for 10 places, Puget Sound to Neah Bay."), and lead
+  with "Washington king tides now: …" while one of the page's own stretches
+  is under way. Titles name only the month's runs still ahead, and Oregon's
+  reads "Oregon coast king tides {dates}: schedule by month". The H1s read
+  "… king tide schedule 2026–2027, by month". On the English king-tide
+  page:
+  - the H1 reads "King tides 2026–2027 on the West Coast";
+  - the next-run H2 reads "When is the next king tide? {dates}" before a run;
+  - the description gives one date range per state, naming during a run
+    only the states under way;
+  - each state line links to its calendar;
+  - the Prints section comes right after the state lines, word for word.
+
+  Spanish, Maine and Massachusetts are unchanged (DECISIONS 0067).
+- The Washington, Oregon and California king-tide calendars open their
+  "When are the king tides" box with a Next line, written by the page's
+  script from the tables' own runs: "Next: Dec 20–30, 2026, highest Dec
+  23–26 depending on the place." before a stretch of king-tide days, "Under
+  way: …" during one, nothing after the last. The HTML gains only an empty,
+  hidden element; `check_site` holds its days to the page's runs
+  (DECISIONS 0055).
+- The Maine and Massachusetts king-tide calendars carry the same "Prints"
+  section as the West Coast ones, after the safety box, with the sentence
+  naming the state's calendar towns. No new words (DECISIONS 0055).
+- Maine and Massachusetts each have a winter king-tide calendar,
+  `/king-tides/maine/` and `/king-tides/massachusetts/`, built like the
+  Washington, Oregon and California ones: 6 and 7 harmonic stations, the
+  same ranking over the same twelve months, the runs that peak from
+  November to February, times in Eastern time. The computed runs match
+  NOAA's published predictions at all 13 stations (same days, times within
+  a minute, heights within 0.02 ft). The king-tide page links both under
+  "On the East Coast, by month:", each state page links its own, and
+  `/llms.txt` lists them. The stations are not on the king-tide page, whose
+  lists, counts and copy stay the West Coast's (DECISIONS 0049).
 - Late in a king-tide run, the king-tide page's heading, description and
   state lines (English and Spanish), the home page's king-tide sentence
   and the Washington, Oregon and California state pages' name only the

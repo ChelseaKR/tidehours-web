@@ -514,7 +514,7 @@ def test_the_committed_calendars_show_on_their_own_stations_only(committed: Path
     assert len(every) == 48 and sorted(links.pop(HUB)) == every
     shop_pages = ("about/", "king-tides/", *printshop.CALENDAR_PAGES)
     shop_links = {f"{rel}index.html": [SHOP, *printshop.king_print_urls(rel)] for rel in shop_pages}
-    assert links == want | shop_links  # 0029, 0051, 0058
+    assert links == want | shop_links  # 0029, 0051, 0055, 0058
     for sid, (listing, title) in COMMITTED.items():
         html = read(committed, f"stations/{sid}")
         blocks = BLOCK.findall(html)
@@ -547,6 +547,8 @@ def test_the_committed_calendars_leave_on_january_1_2028(tmp_path: Path, check_s
         "about/index.html",
         "king-tides/california/index.html",
         "king-tides/index.html",
+        "king-tides/maine/index.html",
+        "king-tides/massachusetts/index.html",
         "king-tides/oregon/index.html",
         "king-tides/washington/index.html",
     }

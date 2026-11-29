@@ -1,7 +1,8 @@
 """The Prints section on the king-tide pages (docs/DECISIONS.md 0051): on the
-English king-tide page it comes right after the next run, before "What is a
-king tide?"; on the Washington, Oregon and California calendars it comes
-after the safety box and before the months, with one more sentence naming
+English king-tide page it comes right after the three state lines, before
+the places' table (0067) and "What is a king tide?"; on the Washington, Oregon and California calendars, and since
+0055 the Maine and Massachusetts ones, it comes after the safety box and
+before the months, with one more sentence naming
 that state's calendar towns and linking to its section of tide-calendars/.
 Built pages are read back with htmlq, never with a regular expression over
 HTML. Station, state and region pages are unchanged (test_print_shop.py and
@@ -24,7 +25,8 @@ from tidehours.catalog import load
 
 NOW = "2026-11-20T11:20:00Z"  # three days before the Nov 23 run: the hub's "next" section is built
 URL = "https://www.etsy.com/shop/TideHours"
-STATES = {"WA": "washington", "OR": "oregon", "CA": "california"}
+STATES = {"WA": "washington", "OR": "oregon", "CA": "california", "ME": "maine", "MA": "massachusetts"}
+NAMES = {"WA": "Washington", "OR": "Oregon", "CA": "California", "ME": "Maine", "MA": "Massachusetts"}
 LABEL = "Tide calendars and posters"
 SHOP_SENTENCE = (
     "Tide Hours also sells a made-to-order print of the tide at one place on one day, and printable 2027 "
@@ -93,9 +95,10 @@ def shop_section(els: list[htmlq.Element]) -> htmlq.Element:
 
 def paragraphs(els: list[htmlq.Element], within: htmlq.Element) -> list[htmlq.Element]:
     """The <p> elements of a section, in order: those between it and the
-    next section (sections on these pages do not nest)."""
+    next section or box (sections on these pages do not nest, and since 0067
+    the hub's places' table follows Prints in a box of its own)."""
     start = els.index(within)
-    end = next((i for i, el in enumerate(els) if i > start and el.tag == "section"), len(els))
+    end = next((i for i, el in enumerate(els) if i > start and el.tag in ("section", "div")), len(els))
     return htmlq.tagged(els[start + 1 : end], "p")
 
 
@@ -123,19 +126,42 @@ def committed_towns(code: str) -> list[str]:
     return sorted({printables.place(t) for t in titles}, key=str.lower)
 
 
-def test_the_calendar_pages_are_the_three_west_coast_calendars() -> None:
+def committed_kind(code: str) -> str:
+    """What the committed lists hold for one state, in the copy's words."""
+    by_id = {s.id: s for s in load().stations}
+    has_calendar = any(by_id[sid].state == code for sid in calendars.load())
+    has_poster = any(by_id[sid].state == code for sid in posters.load())
+    return {(True, True): "calendars and posters", (True, False): "calendars", (False, True): "posters"}[
+        (has_calendar, has_poster)
+    ]
+
+
+def test_the_calendar_pages_are_all_five_state_calendars() -> None:
+    """The three West Coast calendars (0051) and, since 0055, Maine and
+    Massachusetts: every calendar kingtides builds."""
     assert tuple(kingtides.calendar_path(code) for code in STATES) == printshop.CALENDAR_PAGES
+    assert set(STATES) == set(kingtides.CALENDAR_STATES)
     assert set(printshop.CALENDAR_PAGES).isdisjoint(printshop.PAGES)
 
 
-def test_hub_prints_come_right_after_the_next_run(on: Path) -> None:
+def test_hub_prints_come_right_after_the_state_lines(on: Path) -> None:
+    """Since 0067 (owner, 2026-11-22, D6) the hub's Prints section comes
+    right after the three state lines, before the places' table, word for
+    word as it was after the table (0051)."""
     els = elements(on, "king-tides")
     shop = els.index(shop_section(els))
-    assert position(els, section("kt-next")) < shop < position(els, section("kt-definition"))
+    nxt = position(els, section("kt-next"))
+    assert nxt < shop < position(els, section("kt-definition"))
     assert shop < position(els, section("kt-method"))
-    # Nothing but the next-run section's own elements lies between them.
-    between = [el for el in els[position(els, section("kt-next")) + 1 : shop] if el.tag in ("section", "h2")]
-    assert [el.attrs.get("id") for el in between if el.tag == "h2"] == ["kt-next"]
+    # Between them: the next-run section's heading, intro and the three state
+    # lines, and nothing else; the table comes after Prints.
+    between = els[nxt + 1 : shop]
+    assert [el.attrs.get("id") for el in between if el.tag in ("section", "h2")] == ["kt-next"]
+    lines = [el for el in between if el.tag == "li"]
+    assert [el.links[0][0] for el in lines] == ["#kt-WA", "#kt-OR", "#kt-CA"]
+    assert not any(el.tag in ("table", "tr") for el in between)
+    rows = [i for i, el in enumerate(els) if "data-kt-next" in el.attrs]
+    assert len(rows) == 31 and shop < rows[0]
     # The shop sentence, then the print sentence of 0058 (test_king_prints.py).
     first, *prints = paragraphs(els, shop_section(els))
     assert first.text == SHOP_SENTENCE and first.links == [(URL, "Tide Hours shop on Etsy")]
@@ -185,8 +211,8 @@ def test_the_towns_are_the_calendars_of_that_state(on: Path, code: str) -> None:
     (towns,) = htmlq.marked(elements(on, kingtides.calendar_path(code)), "data-shop-towns")
     listed = towns_listed(on, code)
     assert listed == committed_towns(code)
-    name = {"WA": "Washington", "OR": "Oregon", "CA": "California"}[code]
-    lead = f"Printable 2027 tide {'calendars and posters' if code == 'CA' else 'calendars'} for "
+    name = NAMES[code]
+    lead = f"Printable 2027 tide {committed_kind(code)} for "
     joined = listed[0] if len(listed) == 1 else ", ".join(listed[:-1]) + " and " + listed[-1]
     assert towns.text == f"{lead}{joined} are listed under {name} on {LABEL}."
 
@@ -246,6 +272,27 @@ def test_check_site_catches_a_broken_state_page(
     target.write_text(after, encoding="utf-8")
     problems = check_site.check_print_shop(bad, sorted(bad.rglob("*.html")), URL, *due(bad, check_site))
     assert any(p.startswith("king-tides/oregon/index.html: ") and expect in p for p in problems), problems
+
+
+def test_check_site_catches_hub_prints_out_of_place(on: Path, tmp_path: Path, check_site: Any) -> None:
+    """Negative control (0067): the hub's Prints section put back after the
+    places' table is reported."""
+    bad = tmp_path / "bad"
+    shutil.copytree(on, bad)
+    target = bad / "king-tides" / "index.html"
+    before = target.read_text(encoding="utf-8")
+    start = before.index('<section class="print-shop"')
+    end = before.index("</section>", start) + len("</section>")
+    block = before[start:end]
+    after = before.replace(block, "", 1).replace(
+        '<section aria-labelledby="kt-definition">', block + '\n<section aria-labelledby="kt-definition">', 1
+    )
+    assert after != before and after.count('<section class="print-shop"') == 1  # the sabotage applied
+    target.write_text(after, encoding="utf-8")
+    problems = check_site.check_print_shop(bad, sorted(bad.rglob("*.html")), URL, *due(bad, check_site))
+    assert problems == [
+        "king-tides/index.html: the Prints section is not right after the state lines, before the table"
+    ]
 
 
 def test_state_lines_read_in_the_singular_and_drop_a_mixed_year() -> None:

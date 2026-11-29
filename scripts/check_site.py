@@ -696,11 +696,13 @@ def check_king_calendar(root: Path, cat: Catalog) -> list[str]:
     description name the dates in season on the build day (0045)."""
     problems: list[str] = []
     ctx = site.king_tide_context(cat)
-    seasons: list[kingtides.StationSeason] = ctx["seasons"]
-    today = _king_build_day(root, seasons)
-    if today is None:
+    seasons: list[kingtides.StationSeason] = ctx["calendar_seasons"]
+    if _king_build_day(root, seasons) is None:
         problems.append("king-tides: no king-tide station page to date the calendars' titles")
     for code in kingtides.CALENDAR_STATES:
+        # The build day in the state's own zone (0049): one of its own
+        # stations' pages carries it.
+        today = _king_build_day(root, [k for k in seasons if k.state == code])
         rel = kingtides.calendar_path(code)
         f = root / rel / "index.html"
         if not f.is_file():
@@ -725,9 +727,62 @@ def check_king_calendar(root: Path, cat: Catalog) -> list[str]:
             extra = [x for x in shown if x not in want]
             missing = [w for w in want if w not in shown]
             problems.append(f"{rel}: runs differ: shown but not computed {extra}, computed but not shown {missing}")
+        problems += _check_next_line(rel, code, text, shown, site.king_next_line(code, months, ctx["copy"]["en"]))
         empty = sum(1 for m in months if not m.runs)
         if text.count("stations does a run of the year's highest predicted tides peak in") != empty:
             problems.append(f"{rel}: {empty} month(s) without a run, not each said in words")
+        # The page names its times in its own state's zone and no other.
+        words = kingtides.ZONE_WORDS[kingtides.STATE_ZONES[code]]
+        page_text = " ".join(el.text for el in htmlq.read(text) if el.tag == "main")
+        if page_text.count(words) != 2 or any(w in page_text for w in kingtides.ZONE_WORDS.values() if w != words):
+            problems.append(f"{rel}: its times are not named as {words}, twice, and as no other zone")
+    return problems
+
+
+def _merged(stamps: list[str]) -> list[list[str]]:
+    """[first, last, earliest peak, latest peak] of the stamped runs, merged
+    where they overlap or touch: worked out here from the page's own rows,
+    not with kingtides.stretches."""
+    runs = sorted(tuple(stamp.split()[1:4]) for stamp in stamps)
+    out: list[list[str]] = []
+    for first, last, peak in runs:
+        if out and dt.date.fromisoformat(first) - dt.date.fromisoformat(out[-1][1]) <= dt.timedelta(days=1):
+            out[-1] = [out[-1][0], max(out[-1][1], last), min(out[-1][2], peak), max(out[-1][3], peak)]
+        else:
+            out.append([first, last, peak, peak])
+    return out
+
+
+def _check_next_line(rel: str, code: str, text: str, stamps: list[str], want: dict[str, Any] | None) -> list[str]:
+    """A state calendar's Next line (docs/DECISIONS.md 0055): on the
+    calendars of kingtides.NEXT_LINE_STATES only, exactly one, built empty
+    and hidden (the page's script writes it), in the state's zone, with the
+    build's stretches, whose days are the page's own runs merged, and with
+    its script."""
+    lines = htmlq.marked(htmlq.read(text), "data-kt-next-line")
+    if want is None:
+        return [f"{rel}: a Next line on a calendar without one"] if lines or "tidehoursKingNext" in text else []
+    if len(lines) != 1:
+        return [f"{rel}: {len(lines)} Next lines, expected 1"]
+    (line,) = lines
+    problems: list[str] = []
+    if "hidden" not in line.attrs or line.text:
+        problems.append(f"{rel}: the Next line is not built empty and hidden")
+    if line.attrs.get("data-tz") != kingtides.STATE_ZONES[code]:
+        problems.append(f"{rel}: the Next line's zone is {line.attrs.get('data-tz')!r}")
+    if (line.attrs.get("data-next"), line.attrs.get("data-during")) != (want["next"], want["during"]):
+        problems.append(f"{rel}: the Next line's words differ from the copy")
+    try:
+        stretches = json.loads(line.attrs.get("data-kt-stretches", ""))
+    except ValueError:
+        return [*problems, f"{rel}: the Next line's stretches are not JSON"]
+    if stretches != want["stretches"]:
+        problems.append(f"{rel}: the Next line's stretches differ from the build's")
+    days = [[s[0], s[1]] for s in stretches if isinstance(s, list) and len(s) == 4]
+    if days != [m[:2] for m in _merged(stamps)]:
+        problems.append(f"{rel}: the Next line's days {days} are not the page's runs merged")
+    if "tidehoursKingNext.show(document" not in text:
+        problems.append(f"{rel}: a Next line with no script to write it")
     return problems
 
 
@@ -1407,6 +1462,15 @@ def _check_king_prints(rel: str, text: str) -> tuple[str, list[str]]:
     shop_end = text.find("</section>", shop_start)
     if found and not all(shop_start < m.start() < shop_end for m in found):
         problems.append(f"{rel}: the king-tide print sentences are outside the Prints section")
+    # On the king-tide page, Prints comes right after the three state lines,
+    # before the places' table (docs/DECISIONS.md 0067, D6).
+    lines_start = text.find('<section class="callout kt-next"')
+    if rel == "king-tides/index.html" and lines_start >= 0:
+        lines_end = text.find("</section>", lines_start)
+        first_row = text.find('<tr data-kt-next="')
+        between = text[lines_end + len("</section>") : shop_start]
+        if not (lines_end < shop_start and (first_row < 0 or shop_start < first_row)) or "<section" in between:
+            problems.append(f"{rel}: the Prints section is not right after the state lines, before the table")
     return KING_PRINTS_P.sub("", text), problems
 
 

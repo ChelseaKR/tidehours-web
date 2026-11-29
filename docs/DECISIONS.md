@@ -3173,7 +3173,11 @@ not what a calendar holds. The owner approved the three changes below on
 and 5), to ship on Dec 18, the day after the December king-tide fixes.
 
 **1. `tide-calendars/`.** With a calendar listed, the title is "2027 tide
-calendars by town, printable | Tide Hours" and the description is "Every
+calendars and tide charts by town | Tide Hours" (the owner's choice on
+2026-11-29, in place of "2027 tide calendars by town, printable": the
+page's searches say "tide chart" and "tide tables" as often as "tide
+calendar"; ", printable" on the end would pass the 60-character limit)
+and the description is "Every
 predicted high and low tide of 2027 at one town, a month to a page:
 printable tide calendars for 40 towns in 14 states, and 8 year-of-tides
 posters." The counts are not written down: `printables.block` counts the

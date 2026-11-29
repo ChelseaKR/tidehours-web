@@ -3,7 +3,7 @@
 ## 0.1.0 (unreleased)
 
 - `/tide-calendars/` says what a calendar is: the title "2027 tide
-  calendars by town, printable" and the description "Every predicted high
+  calendars and tide charts by town" and the description "Every predicted high
   and low tide of 2027 at one town, a month to a page: printable tide
   calendars for 40 towns in 14 states, and 8 year-of-tides posters.",
   counted from the build, plus the gifts page's calendars sentence under

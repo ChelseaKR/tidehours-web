@@ -6,7 +6,7 @@
   },
   "title": "Printable {year} tide {plural}",
   "description": "Printable {year} tide {plural} from Tide Hours, one town each, listed by state, with links to each town's tide times and its Etsy listing.",
-  "searchTitle": "{year} tide calendars by town, printable",
+  "searchTitle": "{year} tide calendars and tide charts by town",
   "searchDescription": "Every predicted high and low tide of {year} at one town, a month to a page: printable tide calendars for {towns} in {states}{posters}.",
   "searchPosters": ", and {posters}",
   "heading": "Printable {year} tide {plural}",

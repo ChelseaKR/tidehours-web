@@ -35,7 +35,7 @@ HUB = "tide-calendars/index.html"
 FOOTER = ' · <a href="/tide-calendars/">Tide calendars and posters</a>'
 # The title and description a search shows (0053), as the owner approved
 # them on 2026-11-19; the counts are the committed lists'.
-TITLE = "2027 tide calendars by town, printable | Tide Hours"
+TITLE = "2027 tide calendars and tide charts by town | Tide Hours"
 DESCRIPTION = (
     "Every predicted high and low tide of 2027 at one town, a month to a page: printable tide calendars for 40 "
     "towns in 14 states, and 8 year-of-tides posters."
@@ -279,7 +279,7 @@ def test_calendars_and_posters_of_two_years_name_no_year() -> None:
     two = printables.block({STATION: calendar}, {OTHER_STATION: poster}, {STATION: station, OTHER_STATION: other})
     assert one is not None and two is not None
     assert one["heading"] == "Printable 2027 tide calendars"
-    assert one["title"] == "2027 tide calendars by town, printable"
+    assert one["title"] == "2027 tide calendars and tide charts by town"
     # Two years: no year anywhere, so the search title and description fall
     # back to 0037's words (0053).
     assert two["heading"] == two["title"] == "Printable tide calendars and posters"
@@ -433,7 +433,7 @@ def test_nothing_to_list_leaves_no_page_and_no_link(none: Path, lists: dict[str,
     [
         (
             "calendars_only",
-            "2027 tide calendars by town, printable",
+            "2027 tide calendars and tide charts by town",
             "Printable 2027 tide calendars",
             "Tide calendars",
             "Tide Hours sells printable 2027 tide calendars, one town each, as digital downloads in the Tide Hours "
@@ -628,7 +628,7 @@ BROKEN: dict[str, tuple[str, Sabotage, str]] = {
     ),
     "another title tag": (
         HUB,
-        swap("<title>2027 tide calendars by town, printable |", "<title>Tide calendars from $8 |"),
+        swap("<title>2027 tide calendars and tide charts by town |", "<title>Tide calendars from $8 |"),
         f"{HUB}: title ['Tide calendars from $8 | Tide Hours']",
     ),
     "a price in the words": (

@@ -3781,6 +3781,56 @@ Both add listing links, not shop links, so every page keeps exactly one shop lin
 `test_king_prints.py` (the hub now ends with the print's link, like the state calendars) and
 `test_gifts.py` (seven made-to-order listings; 76 listings on the page).
 
+## 0066: Each state page shows one place's highs and lows, and its description names them (owner asked for the pull request, 2026-11-29)
+
+**Why.** Search Console, 28 days to 2026-11-27, all countries: state pages
+are the site's next-nearest pages to page 1 after the king-tide pages
+(Georgia 29 impressions at position 17.8, California 14 at 17.3, Delaware
+49 at 27.1 and 24 at 14.9 in the last 7 days, Alabama 30 at 24.9, New
+Hampshire 51 at 37.1), with no clicks. The queries near page 1 that name
+no king tide are about today's times ("high tide today" at 5.8, "low tide
+today" at 9.4, "what time is high tide" at 6.5, "california tides today"
+at 12.7, "nh tides" at 30.2). A state page lists only station names, and
+its description says only how many stations it has. This is fix 6 of the
+search fixes approved on 2026-11-17 for a January PR with the exact words
+shown first, narrowed to one place per state.
+
+**Decision.** `copy/state_day.json` names one station per state: the
+state's best-known NOAA reference station (Seattle, Astoria, San
+Francisco, Anchorage, Honolulu, Portland, Fort Point, Boston, Newport, New
+Haven, The Battery, Atlantic City, Philadelphia, Lewes, Baltimore,
+Washington Channel, Sewells Point, Wilmington, Charleston, Fort Pulaski,
+Dauphin Island, Ocean Springs, Grand Isle, Galveston, San Juan, Charlotte
+Amalie, Apra Harbor, Pago Pago Harbor, Tanapag Harbor, Sand Island). Each
+entry is pinned to the station's display name, as `copy/place_names.json`
+is (0032), and its short `name` must be part of that display name, so no
+new name is made up. Florida has no entry: no one place stands for both of
+its coasts.
+
+- Under the lead, one line: "High and low tides at San Francisco (Golden
+  Gate), Sunday, November 29, 2026 (Pacific Time): High 4:03 AM, 2:32 PM
+  Low 8:49 AM, 9:27 PM", linking to the station page. Times only, as on
+  the region pages (0039): no height shows without its datum. The line is
+  dated, so it stays true after the day has passed.
+- The description: "California tides Nov 29 at San Francisco: high 4:03
+  AM, 2:32 PM; low 8:49 AM, 9:27 PM. Tide times for 205 NOAA stations, by
+  region." It drops the station count when that would pass 155 characters
+  (0032), and keeps the description it had before when the place has no
+  high or low tide that day, when the entry no longer applies, or for
+  Florida and the "other" page.
+- `scripts/check_site.py` `check_state_days` checks each line against its
+  station page's first day and the description against the line, with
+  negative controls in `tests/test_state_day.py`.
+
+**Effect.** The state pages change every day, as region pages do (0039),
+so the sitemap's lastmod and IndexNow follow them. The title, H1, region
+lists and every other page are unchanged.
+
+**Reversible.** Yes: delete `copy/state_day.json`'s entries and the
+pages go back to the old description and no line.
+
+**For the app:** nothing changes.
+
 ## 0067: King-tide search fixes and wording for the December and January runs, and the hub's Prints after the state lines (owner, 2026-11-17, 11-19 and 11-22)
 
 **Number and date.** Drafted as 0061; renumbered 0067 when the poster-sets change took 0061 on main (#70). Held for Dec 17, it ships early: on 2026-11-29 the owner granted an exception to the December freeze for this change and the ones it carries (0049, 0055, 0062, 0063).

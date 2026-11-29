@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+- Each state page but Florida's shows one place's high and low tide times
+  for the day under its first paragraph, dated and in that place's time
+  zone, from the same numbers as the station page it links to, and its
+  description names them: "California tides Nov 29 at San Francisco: high
+  4:03 AM, 2:32 PM; low 8:49 AM, 9:27 PM. Tide times for 205 NOAA
+  stations, by region." The places are in `copy/state_day.json`
+  (DECISIONS 0066).
 - The English king-tide page and the
   California calendar name the printed San Francisco Tide Poster 2027 in
   their Prints section, and the tide gifts page lists the four printed

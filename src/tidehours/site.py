@@ -210,6 +210,87 @@ def station_description(name: str, days: list[Day], extra: str = "") -> str:
     return text
 
 
+STATE_DAY_FILE = Path(__file__).parent / "copy" / "state_day.json"
+
+
+@dataclass(frozen=True)
+class StateDay:
+    """The one place a state page shows the day's highs and lows for
+    (docs/DECISIONS.md 0066): its station, the short name the description
+    uses, and its first day as built."""
+
+    station: Station
+    name: str
+    day: Day
+
+
+def state_day_entries(path: Path = STATE_DAY_FILE) -> dict[str, dict[str, str]]:
+    """State code -> its entry in copy/state_day.json (0066)."""
+    data: dict[str, dict[str, str]] = json.loads(path.read_text(encoding="utf-8"))["states"]
+    return data
+
+
+def state_day(state: State, entries: dict[str, dict[str, str]], first_days: dict[str, Day]) -> StateDay | None:
+    """The state's entry when it still applies: the station is one of the
+    state's stations in this build, its page is indexed, its display name is
+    the one the entry is pinned to, and the short name is part of it. Else
+    None, and the page shows no such line."""
+    entry = entries.get(state.code)
+    if entry is None or entry["id"] not in first_days:
+        return None
+    station = next((s for r in state.regions for s in r.stations if s.id == entry["id"]), None)
+    if station is None:
+        station = next((s for s in state.unregioned if s.id == entry["id"]), None)
+    if (
+        station is None
+        or not indexable(station)
+        or station.display_name != entry["station"]
+        or entry["name"] not in station.display_name
+    ):
+        return None
+    return StateDay(station, entry["name"], first_days[station.id])
+
+
+def day_times(day: Day) -> str:
+    """ "high 4:50 AM, 4:54 PM; low 10:36 AM, 11:10 PM": `day_answer`
+    without the heights, since a state page names no datum (0039, 0066)."""
+    if not day.events:
+        return "no high or low tide predicted"
+    parts = []
+    for kind in ("High", "Low"):
+        times = [e.time for e in day.events if e.kind == kind]
+        parts.append(f"{kind.lower()} {', '.join(times)}" if times else f"no {kind.lower()} tide")
+    return "; ".join(parts)
+
+
+def state_description(state: State, sd: StateDay | None) -> str:
+    """A state page's meta description (0066). With a place, its highs and
+    lows on the built date lead, dated so the text is true whenever it is
+    read; then the station count when it fits in DESCRIPTION_MAX. Without
+    one, or when even the shortest form is too long, the description the
+    page had before."""
+    where = "that NOAA lists without a state" if state.code == OTHER else f"in {state.name}"
+    before = (
+        f"Today's tide times at {state.count} NOAA tide stations {where}, by region: "
+        "high and low tides and a tide curve for each."
+    )
+    if sd is None or not sd.day.events:
+        return before
+    lead = f"{state.name} tides {short_date(sd.day.date)} at {sd.name}: {day_times(sd.day)}."
+    tiers = (
+        f"{lead} Tide times for {state.count} NOAA stations, by region.",
+        f"{lead} Times for {state.count} stations.",
+        lead,
+    )
+    return next((t for t in tiers if len(t) <= DESCRIPTION_MAX), before)
+
+
+def state_day_zone(sd: StateDay) -> str | None:
+    """The zone the state page's line is in, as `hub_zone` names it."""
+    label = zone_label(sd.station.tz)
+    return None if label == ZONE_UNKNOWN else re.sub(r" \([^()]*\)$", "", label)
+
+
 # NOAA's region names with typos or case slips, written right
 # (docs/DECISIONS.md 0020). The region's URL keeps NOAA's name.
 REGION_FIXES = {
@@ -1273,12 +1354,17 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     first_days = {sid: d[0] for sid, d in days_of.items()}
     order = region_order()
     more_heading = more_places_heading(cfg.more_places_file)
+    day_entries = state_day_entries()
     for st in states:
         in_order = coast_order(st, order)
+        sd = state_day(st, day_entries, first_days)
         page(
             st.path,
             "state.html.jinja",
             state=st,
+            state_day=sd,
+            state_day_zone=state_day_zone(sd) if sd else None,
+            state_description=state_description(st, sd),
             regions=in_order,
             coast=coast_neighbors(st, groups),
             akas=searched_names(st, searched),

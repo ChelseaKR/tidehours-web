@@ -603,6 +603,63 @@ def _check_hub(r: site.Region, text: str, root: Path) -> list[str]:
     return problems
 
 
+STATE_DAY = re.compile(r'<p class="state-day" data-station="([^"]+)" data-date="(\d{4}-\d{2}-\d{2})">(.*?)</p>', re.S)
+
+
+def check_state_days(root: Path, cat: Catalog) -> list[str]:
+    """A state page with an entry in copy/state_day.json that still applies
+    shows one dated line for that station, and no other state page shows
+    one. The line's date is the station page's first day and its times are
+    that day's highs and lows, in order. The page's description names the
+    same place, date and times, or, without a line, is the one it had
+    before (docs/DECISIONS.md 0066)."""
+    problems: list[str] = []
+    entries = site.state_day_entries()
+    for st in site.group(cat.stations):
+        f = root / st.path / "index.html"
+        if not f.is_file():
+            continue
+        text = f.read_text(encoding="utf-8")
+        lines = STATE_DAY.findall(text)
+        description = [htmllib.unescape(d) for d in DESCRIPTION.findall(text)]
+        entry = entries.get(st.code)
+        ours = {s.id: s for r in st.regions for s in r.stations} | {s.id: s for s in st.unregioned}
+        if entry is not None:
+            s = ours.get(entry["id"])
+            if s is None or not site.indexable(s) or s.display_name != entry["station"]:
+                entry = None  # the entry no longer applies (site.state_day)
+        station = root / "stations" / entry["id"] / "index.html" if entry else None
+        if entry is None or station is None or not station.is_file():
+            if lines:
+                problems.append(f"{st.path}: a state-day line with no entry that applies")
+            continue
+        if len(lines) != 1 or lines[0][0] != entry["id"]:
+            problems.append(f"{st.path}: state-day lines {[sid for sid, _, _ in lines]}, expected [{entry['id']!r}]")
+            continue
+        _, date, body = lines[0]
+        page = SCRIPT.sub("", station.read_text(encoding="utf-8"))
+        first = DAY_SECTION.search(page)
+        if first is None or first.group(1) != date:
+            problems.append(f"{st.path}: {entry['id']}: its page's first day is not {date}")
+            continue
+        events = [(kind, time) for _, kind, _, time in EVENT_ROW.findall(first.group(2))]
+        times = body.split('<span class="hub-times">', 1)
+        got = " ".join(htmllib.unescape(TAG.sub(" ", times[1])).split()) if len(times) > 1 else "none"
+        if got != hub_times(events):
+            problems.append(f"{st.path}: state-day times {got!r}, expected {hub_times(events)!r}")
+        problems += [f"{st.path}: the state-day line contains {b!r}" for b in BAD if b in got]
+        # The description, written out here, not taken from site.py.
+        d = dt.date.fromisoformat(date)
+        said = []
+        for kind in ("High", "Low"):
+            ts = [t for k, t in events if k == kind]
+            said.append(f"{kind.lower()} {', '.join(ts)}" if ts else f"no {kind.lower()} tide")
+        lead = f"{st.name} tides {d.strftime('%b')} {d.day} at {entry['name']}: {'; '.join(said)}."
+        if events and not (len(description) == 1 and description[0].startswith(lead)):
+            problems.append(f"{st.path}: description {description[:1]}, expected it to start {lead!r}")
+    return problems
+
+
 HOME_GROUP = re.compile(r'<h3 class="coast" id="c-\d+">([^<]*)</h3>\s*<ul class="states"[^>]*>(.*?)</ul>', re.S)
 
 
@@ -1560,6 +1617,7 @@ def main(
     problems += check_sky(root, cat)
     problems += check_next(root, cat)
     problems += check_hubs(root, cat)
+    problems += check_state_days(root, cat)
     problems += check_places(root, cat)
     problems += check_links(root, cat)
     problems += check_share_files(root)

@@ -1108,7 +1108,9 @@ def test_state_and_region_pages_lead_with_the_list(built: Path) -> None:
     first_list = ca.index('<ul class="stations">')
     if 'id="king"' in ca:
         assert first_list < ca.index('id="king"')
-    assert ca.count("<p", ca.index("<h1>"), first_list) == 1  # one line of lead, then the list
+    # One line of lead and the one place's dated line (DECISIONS 0066), then the list.
+    assert ca.count("<p", ca.index("<h1>"), first_list) == 2
+    assert ca.count('<p class="state-day"', ca.index("<h1>"), first_list) == 1
     region = (built / "states/ca/san-francisco-bay/index.html").read_text(encoding="utf-8")
     assert "<title>San Francisco Bay, California tides today: tide times</title>" in region
     assert "<h1>San Francisco Bay tides today</h1>" in region

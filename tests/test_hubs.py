@@ -129,8 +129,10 @@ def test_state_page_lists_regions_in_coast_order(built: Path) -> None:
         in ca
     )
     assert '<main id="main" class="wrap" data-find-label="Find a place in California">' in ca
-    # The lead is still the one paragraph between the H1 and the first list.
-    assert ca.count("<p", ca.index("<h1>"), ca.index('<ul class="stations">')) == 1
+    # Between the H1 and the first list: the lead, then the one place's
+    # dated line (DECISIONS 0066); nothing else.
+    head = ca[ca.index("<h1>") : ca.index('<ul class="stations">')]
+    assert head.count("<p") == 2 and head.count('<p class="state-day"') == 1
     fl = read(built, "states/fl")
     # Each region's count is the number of places listed under it.
     for page in (ca, fl):

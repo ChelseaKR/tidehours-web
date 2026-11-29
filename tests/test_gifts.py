@@ -44,8 +44,8 @@ TITLE = "Tide chart gifts and tide art prints | Tide Hours"
 HEADING = "Tide chart gifts and tide art prints"
 DESCRIPTION = (
     "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, a winter solstice print, "
-    "year-of-daylight prints, sunrise and sunset calendars, tide art prints, tide posters, 2027 tide calendars, "
-    "moon phase calendars, night sky prints, a northern lights print, river year prints, sea level prints, sea "
+    "year-of-daylight prints, sunrise and sunset calendars, tide art prints, tide posters, tide poster sets, 2027 "
+    "tide calendars, moon phase calendars, night sky prints, a northern lights print, river year prints, sea level prints, sea "
     "temperature prints, land prints, Above and Below prints, River in Profile prints, Water Line prints, Typical "
     "Year of Snow prints, an Ice Edge by Year print and typical year prints."
 )
@@ -64,6 +64,7 @@ SECTIONS = [
     "Sunrise and sunset calendars",
     "Tide rings art prints",
     "Year-of-tides posters",
+    "Year-of-tides poster sets",
     "Printable 2027 tide calendars",
     "Moon phase calendars",
     "Night sky prints",
@@ -414,6 +415,10 @@ LIVE = {
     "4617387277": ("rings", "2027 Tide Rings: Tybee Island", "2026-11-14"),
     "4617389139": ("rings", "2027 Tide Rings: Newport", "2026-11-14"),
     "4617391319": ("rings", "2027 Tide Rings: Long Beach", "2026-11-14"),
+    "4628020559": ("sets", "2027 Year of Tides Poster Set: Maine and Cape Cod", "2026-11-28"),
+    "4628021007": ("sets", "2027 Year of Tides Poster Set: San Francisco Coast", "2026-11-28"),
+    "4628032128": ("sets", "2027 Year of Tides Poster Set: California Coast", "2026-11-28"),
+    "4628032394": ("sets", "2027 Year of Tides Poster Set: Big Tides", "2026-11-28"),
     "4616888829": ("moon", "2027 Moon Phase Poster: US Time Zones", "2026-11-13"),
     "4616911593": ("moon", "2027 Moon Phase Calendar: US Time Zones", "2026-11-13"),
     "4616923752": ("moon", "2027 Moon Phase Poster: Southern Hemisphere", "2026-11-13"),
@@ -798,11 +803,11 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     custom = main[main.find('id="g-custom"') : main.find('id="g-daylight"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 71 listings and the shop.
+    # once each: 40 + 8 + 75 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 71 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 75 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)

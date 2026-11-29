@@ -7,7 +7,8 @@ calendars (`copy/calendars.json`, 0035) and posters (`copy/posters.json`,
 from `copy/gifts.json`: made-to-order custom prints (no town, no year),
 the winter solstice print, year-of-daylight prints and sunrise and sunset
 calendars (no town), tide rings art prints, tide blanket patterns and
-cross-stitch patterns (one town each), moon phase calendars, night sky
+cross-stitch patterns (one town each), year-of-tides poster sets of three
+towns (no town of their own), moon phase calendars, night sky
 prints and river year prints (no town; a river print, of a water year
 already over, has no year), the prints of a record already made, which
 have no town and no year either (the northern lights print, sea level
@@ -68,7 +69,7 @@ LIST = Path(__file__).parent / "copy" / "gifts.json"
 COPY = Path(__file__).parent / "copy" / "gifts_page.json"
 # The order of the sections on the page.
 ORDER = (
-    "custom", "daylight", "sun", "sunrise", "rings", "posters", "calendars", "blanket", "stitch", "book", "moon",
+    "custom", "daylight", "sun", "sunrise", "rings", "posters", "sets", "calendars", "blanket", "stitch", "book", "moon",
     "sky", "aurora", "river", "sealevel", "seatemp", "land", "depth", "riverprofile", "waterline", "snow", "ice",
     "normals",
 )  # fmt: skip
@@ -92,6 +93,9 @@ TITLES = {
     "sun": re.compile(rf"(20[0-9]{{2}}) Year of Daylight Print: {_PLACE}"),
     "sunrise": re.compile(rf"(20[0-9]{{2}}) Sunrise and Sunset Calendar: {_PLACE}"),
     "sky": re.compile(rf"(20[0-9]{{2}}) Night Sky Print: {_PLACE}"),
+    # Three towns' year-of-tides posters sold together (2026-11-28): the
+    # set's own name, not a town, so it has no station page to link.
+    "sets": re.compile(rf"(20[0-9]{{2}}) Year of Tides Poster Set: {_PLACE}"),
     # A river's water year (October to September), which ends before the
     # print is sold: its year is in the title only, and no year ends it.
     "river": re.compile(rf"Water Year (20[0-9]{{2}}) Print: {_PLACE}"),
@@ -132,6 +136,7 @@ KEYS = {
     "sun": {"kind", "listing", "year", "title", "about", "live"},
     "sunrise": {"kind", "listing", "year", "title", "about", "live"},
     "sky": {"kind", "listing", "year", "title", "about", "live"},
+    "sets": {"kind", "listing", "year", "title", "about", "live"},
     "river": {"kind", "listing", "title", "about", "live"},
     "custom": {"kind", "listing", "title", "about", "live"},
     "aurora": {"kind", "listing", "title", "about", "live"},
@@ -150,7 +155,7 @@ KEYS = {
 TOWN_KINDS = ("rings", "blanket", "stitch")
 # The kinds with no town, one line each, in list order.
 NO_TOWN = (
-    "moon", "daylight", "sun", "sunrise", "sky", "river", "custom", "aurora", "sealevel", "seatemp", "land", "depth",
+    "moon", "daylight", "sun", "sunrise", "sky", "sets", "river", "custom", "aurora", "sealevel", "seatemp", "land", "depth",
     "riverprofile", "waterline", "snow", "ice", "normals",
 )  # fmt: skip
 ABOUT = re.compile(r"[A-Z][^<>{}$%\u2605]{19,398}[.]")
@@ -171,6 +176,7 @@ ART = (
     "sun",
     "rings",
     "posters",
+    "sets",
     "sky",
     "river",
     "aurora",

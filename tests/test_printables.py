@@ -41,7 +41,9 @@ DESCRIPTION = (
 HEADING = "Printable 2027 tide calendars and posters"
 INTRO = (
     "Tide Hours sells printable 2027 tide calendars and year-of-tides posters, one town each, as digital downloads "
-    "in the Tide Hours shop on Etsy."
+    "in the Tide Hours shop on Etsy. Each calendar shows sunrise and sunset on every day, with new and full moons "
+    "in bold, in US Letter and A4, as a 12-month edition and a 14-month edition that adds the December before and "
+    "the January after."
 )
 HOW = (
     "They are listed here by state. Each town's name links to its tide times on this site, and each calendar or "
@@ -411,7 +413,9 @@ def test_nothing_to_list_leaves_no_page_and_no_link(none: Path, lists: dict[str,
             "Printable 2027 tide calendars",
             "Tide calendars",
             "Tide Hours sells printable 2027 tide calendars, one town each, as digital downloads in the Tide Hours "
-            "shop on Etsy.",
+            "shop on Etsy. Each calendar shows sunrise and sunset on every day, with new and full moons in bold, in "
+            "US Letter and A4, as a 12-month edition and a 14-month edition that adds the December before and the "
+            "January after.",
             "They are listed here by state. Each town's name links to its tide times on this site, and each calendar "
             "links to its listing on Etsy.",
             "The tide calendars page, and the station pages of towns with a printable calendar, link to those "

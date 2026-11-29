@@ -649,10 +649,14 @@ def king_tide_context(cat: Catalog) -> dict[str, Any]:
     datums_raw = json.loads((DATA_DIR / "datums.json").read_text(encoding="utf-8"))
     datums = {k: float(v["mhhwAboveMllwFt"]) for k, v in datums_raw["datums"].items()}
     seasons = kingtides.season(cat, datums)
+    # The state calendars' stations: the king-tide page's, then Maine's and
+    # Massachusetts's, which have a calendar and are not on that page (0049).
+    calendar_seasons = seasons + kingtides.season(cat, datums, stations=kingtides.EAST_STATIONS)
     first, last = kingtides.window()
     copy = json.loads((Path(__file__).parent / "copy" / "king_tides.json").read_text(encoding="utf-8"))
     return {
         "seasons": seasons,
+        "calendar_seasons": calendar_seasons,
         "window_start": first,
         "window_end": last,
         "datums_retrieved": datums_raw["retrieved"],
@@ -761,30 +765,61 @@ def king_links(
 
 
 def king_calendar_pages(
-    page: Callable[..., None], kt: dict[str, Any], states: list[State], king_common: dict[str, Any]
+    page: Callable[..., None], kt: dict[str, Any], states: list[State], king_common: dict[str, Any], now: dt.datetime
 ) -> None:
-    """The WA, OR and CA winter calendar pages (docs/DECISIONS.md 0024)."""
+    """Each state's winter calendar page (docs/DECISIONS.md 0024; Maine and
+    Massachusetts, 0049). A page's title and description are written for the
+    date in its own state's zone, and its times are named in that zone."""
     state_paths = {st.code: st.path for st in states}
     kc: dict[str, Any] = kt["copy"]["en"]
+    seasons: list[kingtides.StationSeason] = kt["calendar_seasons"]
     for code, (name, _) in kingtides.CALENDAR_STATES.items():
+        hub = kingtides.on_hub(code)
         page(
             kingtides.calendar_path(code),
             "king_tides_state.html.jinja",
             state_code=code,
             state_name=name,
             state_path=state_paths.get(code),
-            calendar=kingtides.calendar(kt["seasons"], code),
-            kt_station_count=sum(1 for k in kt["seasons"] if k.state == code),
-            epochs=kingtides.epochs(kt["seasons"], kt["datum_epochs"], code),
+            calendar=kingtides.calendar(seasons, code),
+            kt_station_count=sum(1 for k in seasons if k.state == code),
+            epochs=kingtides.epochs(seasons, kt["datum_epochs"], code),
             calendar_first=kingtides.CALENDAR_FIRST,
             calendar_last=kingtides.CALENDAR_LAST,
-            calendar_states=kingtides.CALENDAR_STATES,
+            # A page links the other calendars of its own coast: the West
+            # Coast pages each other, as before, and Maine and Massachusetts
+            # each other.
+            calendar_states={c: pair for c, pair in kingtides.CALENDAR_STATES.items() if kingtides.on_hub(c) == hub},
+            on_hub=hub,
+            zone_words=kingtides.ZONE_WORDS[kingtides.STATE_ZONES[code]],
             search=kingtides.CALENDAR_SEARCH[code],
-            head=king_calendar_head(
-                code, kingtides.calendar(kt["seasons"], code), dt.date.fromisoformat(king_common["king_today"]), kc
-            ),
+            head=king_calendar_head(code, kingtides.calendar(seasons, code), kingtides.today_in(now, code), kc),
+            next_line=king_next_line(code, kingtides.calendar(seasons, code), kc),
+            state_zone=kingtides.STATE_ZONES[code],
             **king_common,
         )
+
+
+def king_next_line(code: str, months: list[kingtides.CalendarMonth], c: dict[str, Any]) -> dict[str, Any] | None:
+    """What a state calendar's Next line needs (docs/DECISIONS.md 0055), or
+    None for a calendar without one. The build writes no words for the line:
+    it writes each stretch of the calendar's days (kingtides.stretches) as
+    [first, last, its dates, the rest of the sentence], and the page's
+    script picks the first stretch not yet over on the state's clock, and
+    leads with "Next:" or "Under way:". So the dates are the tables' own, the
+    page needs no rebuild to move on, and without the script there is no
+    line."""
+    if code not in kingtides.NEXT_LINE_STATES:
+        return None
+    words: dict[str, str] = c["nextLine"]
+    rows: list[list[str]] = []
+    for s in kingtides.stretches(months):
+        if s.peak_first == s.peak_last:
+            rest = words["peakOne"].format(date=ktformat.fmt_range_short(s.peak_first, s.peak_first, c))
+        else:
+            rest = words["peakRange"].format(range=ktformat.fmt_range_short(s.peak_first, s.peak_last, c))
+        rows.append([s.first, s.last, ktformat.fmt_range(s.first, s.last, "en", c), rest])
+    return {"next": words["next"], "during": words["during"], "stretches": rows}
 
 
 def king_calendar_head(
@@ -792,56 +827,91 @@ def king_calendar_head(
 ) -> tuple[str, str]:
     """A state calendar page's title and description (docs/DECISIONS.md 0045).
     While a month's runs are in season (kingtides.calendar_now), both name
-    that month's days, the same span the page's summary gives for it, so the
-    title moves on to the next month's dates once the last run ends. The
-    title is the first of these that fits in TITLE_MAX characters: with the
-    year, without it, without the places, the season's title. Out of season,
-    the season's title and description (0028)."""
+    that month's days, from its runs still ahead on `today` (search fix 4,
+    0067): on Dec 17 Washington's Dec 8-16 runs are over, so "Dec 20-30".
+    The title moves on to the next month's dates once the last run ends. It
+    is the first of these that fits in TITLE_MAX characters: with the year,
+    without it, without the places, the season's title. Oregon's leads with
+    "Oregon coast king tides" (D4). Out of season, the season's title and
+    description (0028).
+
+    On the West Coast calendars the description names the state's next run
+    and one place's highest tide in it (search fix 1 and its 11-19 tail,
+    0067): "Washington's next king tides are Dec 20-30, 2026. Seattle's
+    highest: Dec 26, 7:22 AM, 13.0 ft above MLLW. Times for 10 places, Puget
+    Sound to Neah Bay." While one of the page's own stretches of king-tide
+    days is under way on the state's clock (kingtides.stretch_now), it leads
+    with "Washington king tides now:" and that stretch's days (D2). When the
+    place has no run in the days named, and on Maine and Massachusetts, the
+    0045 description, with "now" in the same way on the West Coast."""
     search = kingtides.CALENDAR_SEARCH[code]
     name = kingtides.CALENDAR_STATES[code][0]
+    title_name = search.get("title_name", name)
     places: list[str] = search["places"]
 
     def named(n: int) -> str:
         return ", ".join(places[: n - 1]) + " and " + places[n - 1]
 
     month = kingtides.calendar_now(months, today)
-    span = month.span if month is not None else None
-    if span is None:
+    ahead = [u for u in month.runs if u.last >= today.isoformat()] if month is not None else []
+    if not ahead:
         season = f"Predicted king tides {search['where']} by month, Nov 2026 to Feb 2027: {named(len(places))}"
         return (
             ktformat.first_fitting([f"{search['title']} | Tide Hours", search["title"]], TITLE_MAX),
             ktformat.first_fitting([f"{season}, with times and heights.", f"{season}."], DESCRIPTION_MAX),
         )
-    first, last, peak_first, peak_last = span
+    first, last = min(u.first for u in ahead), max(u.last for u in ahead)
+    peak_first, peak_last = min(u.peak.date for u in ahead), max(u.peak.date for u in ahead)
     dates = ktformat.fmt_range(first, last, "en", c)
     short = ktformat.fmt_range_short(first, last, c)
     title = ktformat.first_fitting(
         [
-            f"{name} king tides {dates}: {search['tail']}",
-            f"{name} king tides {short}: {search['tail']}",
-            f"{name} king tides {dates}",
+            f"{title_name} king tides {dates}: {search['tail']}",
+            f"{title_name} king tides {short}: {search['tail']}",
+            f"{title_name} king tides {dates}",
             search["title"],
         ],
         TITLE_MAX,
     )
+    now = kingtides.stretch_now(months, today) if code in kingtides.NOW_DESCRIPTION_STATES else None
+    shown = ahead
+    if now is not None:
+        first, last, peak_first, peak_last = now.first, now.last, now.peak_first, now.peak_last
+        dates = ktformat.fmt_range(first, last, "en", c)
+        shown = [u for m in months for u in m.runs if u.first <= now.last and u.last >= now.first]
+    opening = f"{name} king tides now: {dates}" if now else f"{name}'s next king tides are {dates}"
+    candidates: list[str] = []
+    lead = next((u for u in shown if u.season.id == search.get("lead_station")), None)
+    if lead is not None:
+        p = lead.peak
+        count = len({u.season.id for m in months for u in m.runs})
+        candidates.append(
+            f"{opening}. {search['lead_place']}'s highest: {ktformat.fmt_range_short(p.date, p.date, c)}, "
+            f"{ktformat.fmt_time(p.time, 'en')}, {ktformat.fmt_feet(p.height, 'en', c)} above MLLW. "
+            + search["lead_tail"].format(count=count)
+        )
     peaks = ktformat.fmt_range_short(peak_first, peak_last, c)
-    lead = f"{name}'s next king tides are {dates}, {'highest on' if peak_first == peak_last else 'highest'} {peaks}."
-    description = ktformat.first_fitting(
-        [f"{lead} Predicted times and heights for {named(n)}." for n in range(len(places), 1, -1)]
-        + [f"{lead} Predicted times and heights by month."],
-        DESCRIPTION_MAX,
-    )
-    return title, description
+    lead_0045 = f"{opening}, {'highest on' if peak_first == peak_last else 'highest'} {peaks}."
+    candidates += [f"{lead_0045} Predicted times and heights for {named(n)}." for n in range(len(places), 1, -1)]
+    candidates.append(f"{lead_0045} Predicted times and heights by month.")
+    return title, ktformat.first_fitting(candidates, DESCRIPTION_MAX)
 
 
 def king_hub_head(
-    lang: str, c: dict[str, Any], up: list[kingtides.Upcoming], months: list[tuple[int, int]], span: KingSpan | None
+    lang: str,
+    c: dict[str, Any],
+    up: list[kingtides.Upcoming],
+    months: list[tuple[int, int]],
+    span: KingSpan | None,
+    today: str,
 ) -> tuple[str, str]:
     """The king-tide page's title and description: in season, the months of
     the runs coming up and their days (0015, 0025); out of season, the
     season's. In English the title is the first of the copy's titles that fits
     in TITLE_MAX characters, without " | Tide Hours" when it does not fit
-    (0045). The Spanish page is unchanged."""
+    (0045), and the description gives each state's dates (king_hub_states,
+    0067). `today` is the coast's date, ISO, as the template has it. The
+    Spanish page is unchanged."""
     if not up or span is None:
         titles, description = [c["title"]], c["description"]
     else:
@@ -851,9 +921,51 @@ def king_hub_head(
         description = ktformat.fill(
             c["descriptionNext"], range=ktformat.fmt_range(span.first, span.last, lang, c), count=str(len(up))
         )
+        if lang == "en":
+            states = king_hub_states(c, up, dt.date.fromisoformat(today))
+            description = ktformat.first_fitting([states, description], DESCRIPTION_MAX)
     if lang != "en":
         return f"{titles[0]} | Tide Hours", description
     return ktformat.first_fitting([f"{titles[0]} | Tide Hours", *titles], TITLE_MAX), description
+
+
+def king_hub_states(c: dict[str, Any], up: list[kingtides.Upcoming], today: dt.date) -> str:
+    """The English king-tide page's description, one date range per state
+    (owner, 2026-11-22, D3; docs/DECISIONS.md 0067): "King tides now:
+    Washington Dec 20-30, Oregon and California Dec 21-26, 2026. Day, time
+    and height at 31 NOAA stations." While king tides are under way
+    (king_under_way), "now" and only the states with runs under way, the same
+    runs as the heading's "King tides now"; a state whose run has ended is
+    left out, never named with "now" for next month's dates. Otherwise "Next
+    king tides:" and each state's next run. States whose ranges are equal
+    share one; the year is said once when every range is in the same year."""
+    now = king_under_way(up, today)
+    runs = now or up
+    groups: list[tuple[list[str], KingSpan]] = []
+    for code in ("WA", "OR", "CA"):
+        k = king_span([u for u in runs if u.season.state == code])
+        if k is None:
+            continue
+        name = kingtides.CALENDAR_STATES[code][0]
+        same = next((g for g in groups if (g[1].first, g[1].last) == (k.first, k.last)), None)
+        if same is not None:
+            same[0].append(name)
+        else:
+            groups.append(([name], k))
+    years = {d[:4] for _, k in groups for d in (k.first, k.last)}
+    one_year = len(years) == 1
+
+    def names(n: list[str]) -> str:
+        return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " and " + n[-1]
+
+    ranges = ", ".join(
+        f"{names(n)} "
+        + (ktformat.fmt_range_short(k.first, k.last, c) if one_year else ktformat.fmt_range(k.first, k.last, "en", c))
+        for n, k in groups
+    )
+    if one_year:
+        ranges += f", {years.pop()}"
+    return ktformat.fill(c["descriptionNow" if now else "descriptionSoon"], ranges=ranges, count=str(len(up)))
 
 
 def king_calendar(season: kingtides.StationSeason | None, link: KingLink | None) -> tuple[str, str] | None:
@@ -1142,6 +1254,9 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             "king_tides.html.jinja",
             lang=lang,
             c=kt["copy"][lang],
+            east_calendars={
+                code: pair[0] for code, pair in kingtides.CALENDAR_STATES.items() if not kingtides.on_hub(code)
+            },
             affiliate=gear if lang == "en" else None,
             schema_nodes=schema.king_tide_nodes(
                 base,
@@ -1153,7 +1268,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             **kt,
             **{k: v for k, v in king_common.items() if k != "kc"},
         )
-    king_calendar_pages(page, kt, states, king_common)
+    king_calendar_pages(page, kt, states, king_common, now)
     days_of = both_days(cat, stations, now)
     first_days = {sid: d[0] for sid, d in days_of.items()}
     order = region_order()

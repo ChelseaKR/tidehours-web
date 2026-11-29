@@ -118,7 +118,8 @@ def test_off_check_can_fail(off: Path, tmp_path: Path, check_site: Any) -> None:
 
 
 def test_on_links_from_about_and_the_english_king_tide_pages_only(on: Path, check_site: Any) -> None:
-    for rel in ("about", "king-tides", "king-tides/washington", "king-tides/oregon", "king-tides/california"):
+    calendars = ("washington", "oregon", "california", "maine", "massachusetts")
+    for rel in ("about", "king-tides", *(f"king-tides/{name}" for name in calendars)):
         html = read(on, rel)
         links = ETSY_A.findall(html)
         # The shop link, then the print sentences' listings (0058).
@@ -127,11 +128,14 @@ def test_on_links_from_about_and_the_english_king_tide_pages_only(on: Path, chec
         assert tag is not None and 'rel="noopener"' in tag.group(0), rel
         assert "data-ga-event" not in tag.group(0), rel
         assert "Tide Hours shop on Etsy" in text_of(html), rel
-    # About, the king-tide page and, since 0051, the three state calendars.
+    # About, the king-tide page and, since 0051, the state calendars (Maine
+    # and Massachusetts since 0055).
     assert sorted(traces(on)) == [
         "about/index.html",
         "king-tides/california/index.html",
         "king-tides/index.html",
+        "king-tides/maine/index.html",
+        "king-tides/massachusetts/index.html",
         "king-tides/oregon/index.html",
         "king-tides/washington/index.html",
         "privacy/index.html",

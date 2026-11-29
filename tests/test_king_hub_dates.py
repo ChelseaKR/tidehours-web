@@ -30,10 +30,20 @@ from tidehours.catalog import DATA_DIR, load
 STATES = "CA,OR,WA"
 PAGES = ("king-tides/index.html", "es/king-tides/index.html")
 
-EN_DESCRIPTION = (
-    "The next West Coast king tides are {}: peak day, time and height at 31 NOAA stations,"
-    " from Puget Sound to Oregon and San Diego."
-)
+# Since 0067 (owner, 2026-11-22, D3) the English description gives one date
+# range per state, "now" only for the states under way, from the same runs.
+NOAA = " Day, time and height at 31 NOAA stations."
+EN_DESCRIPTIONS = {
+    "2026-11-22": "Next king tides: Washington Nov 23–Dec 1, Oregon and California Nov 23–27, 2026." + NOAA,
+    "2026-11-27": "King tides now: Washington Nov 23–Dec 1, Oregon and California Nov 23–27, 2026." + NOAA,
+    "2026-11-28": "King tides now: Washington Nov 24–Dec 1, 2026." + NOAA,
+    "2026-12-01": "King tides now: Washington Nov 25–Dec 1, 2026." + NOAA,
+    "2026-12-02": "Next king tides: Washington Dec 8–30, Oregon and California Dec 21–26, 2026." + NOAA,
+    "2026-12-17": "Next king tides: Washington Dec 20–30, Oregon and California Dec 21–26, 2026." + NOAA,
+    "2026-12-27": "King tides now: Washington Dec 22–30, 2026." + NOAA,
+    "2026-12-30": "King tides now: Washington Dec 24–30, 2026." + NOAA,
+    "2027-01-05": "Next king tides: Washington Jan 18–27, Oregon Jan 19–24, California Jan 19–23, 2027." + NOAA,
+}
 ES_DESCRIPTION = (
     "Mareas reales en la costa oeste, {}: las mareas previstas más altas de la temporada en 31 estaciones"
     " de NOAA, de Bellingham a San Diego, con el día, la hora local y la altura del pico en cada lugar."
@@ -44,7 +54,7 @@ EXPECTED: dict[str, tuple[tuple[str, str, list[str]], tuple[str, str, list[str]]
     "2026-11-22": (
         (
             "Nov 23–Dec 1, 2026",
-            "The next king tides: Nov 23–Dec 1, 2026",
+            "When is the next king tide? Nov 23–Dec 1, 2026",
             [
                 "Washington: Nov 23–Dec 1, 2026, peaking Nov 25–27, 2026.",
                 "Oregon: Nov 23–27, 2026, peaking Nov 25, 2026.",
@@ -124,7 +134,7 @@ EXPECTED: dict[str, tuple[tuple[str, str, list[str]], tuple[str, str, list[str]]
     "2026-12-02": (
         (
             "Dec 8–30, 2026",
-            "The next king tides: Dec 8–30, 2026",
+            "When is the next king tide? Dec 8–30, 2026",
             [
                 "Washington: Dec 8–30, 2026, peaking Dec 9–26, 2026.",
                 "Oregon: Dec 21–26, 2026, peaking Dec 24, 2026.",
@@ -144,7 +154,7 @@ EXPECTED: dict[str, tuple[tuple[str, str, list[str]], tuple[str, str, list[str]]
     "2026-12-17": (
         (
             "Dec 20–30, 2026",
-            "The next king tides: Dec 20–30, 2026",
+            "When is the next king tide? Dec 20–30, 2026",
             [
                 "Washington: Dec 20–30, 2026, peaking Dec 23–26, 2026.",
                 "Oregon: Dec 21–26, 2026, peaking Dec 24, 2026.",
@@ -204,7 +214,7 @@ EXPECTED: dict[str, tuple[tuple[str, str, list[str]], tuple[str, str, list[str]]
     "2027-01-05": (
         (
             "Jan 18–27, 2027",
-            "The next king tides: Jan 18–27, 2027",
+            "When is the next king tide? Jan 18–27, 2027",
             [
                 "Washington: Jan 18–27, 2027, peaking Jan 20–25, 2027.",
                 "Oregon: Jan 19–24, 2027, peaking Jan 22, 2027.",
@@ -350,9 +360,10 @@ def hub_lines(page: Path) -> tuple[str, str | None, str, list[str]]:
 @pytest.mark.parametrize("day", sorted(EXPECTED))
 def test_hub_dates(tmp_path_factory: pytest.TempPathFactory, day: str) -> None:
     out = built(tmp_path_factory, day)
-    for (dates, heading, lines), rel, frame in zip(EXPECTED[day], PAGES, (EN_DESCRIPTION, ES_DESCRIPTION), strict=True):
+    for (dates, heading, lines), rel in zip(EXPECTED[day], PAGES, strict=True):
         description, og, h2, found = hub_lines(out / rel)
-        assert description == frame.format(dates), (day, rel)
+        want = EN_DESCRIPTIONS[day] if rel == PAGES[0] else ES_DESCRIPTION.format(dates)
+        assert description == want, (day, rel)
         assert og == description, (day, rel)
         assert h2 == heading, (day, rel)
         assert found == lines, (day, rel)
@@ -382,7 +393,8 @@ def test_only_the_summaries_change(tmp_path_factory: pytest.TempPathFactory, day
     fingerprints them) is byte for byte the same, and so are the station
     rows. On the king-tide pages only the heading, the two descriptions and
     the state lines differ; on the home and state page only the king-tide
-    sentence; and only late in a run."""
+    sentence; and only late in a run. (Since 0067 the English description
+    reads the runs under way itself, so it is the same in both builds.)"""
     fixed, before = built(tmp_path_factory, day), built(tmp_path_factory, day, fixed=False)
     files = sorted(p.relative_to(before) for p in before.rglob("*") if p.is_file())
     assert files == sorted(p.relative_to(fixed) for p in fixed.rglob("*") if p.is_file())

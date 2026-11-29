@@ -15,7 +15,8 @@ have no town and no year either (the northern lights print, sea level
 prints, sea temperature prints, land prints and Above and Below prints,
 of the land and the lake floor or seafloor, and the land and data prints
 of 0059: River in Profile, Water Line, Typical Year of Snow and Ice Edge
-by Year), the made-to-order
+by Year), the printed posters of 0062 (printed for each order and shipped,
+no town; a dated one carries `until`), the made-to-order
 typical year print (no town, no year) and printed tide tables on Amazon
 (one or more towns). Every entry there carries `live`, the date its
 listing was marked live; an entry without one stops the build, so a draft
@@ -69,7 +70,7 @@ LIST = Path(__file__).parent / "copy" / "gifts.json"
 COPY = Path(__file__).parent / "copy" / "gifts_page.json"
 # The order of the sections on the page.
 ORDER = (
-    "custom", "daylight", "sun", "sunrise", "rings", "posters", "sets", "calendars", "blanket", "stitch", "book", "moon",
+    "custom", "printed", "daylight", "sun", "sunrise", "rings", "posters", "sets", "calendars", "blanket", "stitch", "book", "moon",
     "sky", "aurora", "river", "sealevel", "seatemp", "land", "depth", "riverprofile", "waterline", "snow", "ice",
     "normals",
 )  # fmt: skip
@@ -125,6 +126,13 @@ TITLES = {
     # A made-to-order year of climate normals: no year, and its title is the
     # listing's own name for it, as a custom print's.
     "normals": re.compile(r"[A-Z][A-Za-z' ]{2,48}[a-z]"),
+    # The printed posters (0062): printed for each order and shipped, not
+    # downloads. A dated one leaves the page on its `until` day, not by a
+    # year of its own, so the title's year is not read.
+    "printed": re.compile(
+        rf"(?:Tide Poster 20[0-9]{{2}}|Moon Phase Calendar 20[0-9]{{2}} Poster|Above and Below Poster|"
+        rf"In Profile Poster): {_PLACE}"
+    ),
 }
 KEYS = {
     "rings": {"kind", "listing", "year", "title", "station", "live"},
@@ -149,6 +157,7 @@ KEYS = {
     "snow": {"kind", "listing", "title", "about", "live"},
     "ice": {"kind", "listing", "title", "about", "live"},
     "normals": {"kind", "listing", "title", "about", "live"},
+    "printed": {"kind", "listing", "title", "about", "live"},
 }
 # The kinds bound to one town's station, and the kinds whose line carries
 # `about`: one or two sentences of the listing's own approved description.
@@ -156,14 +165,15 @@ TOWN_KINDS = ("rings", "blanket", "stitch")
 # The kinds with no town, one line each, in list order.
 NO_TOWN = (
     "moon", "daylight", "sun", "sunrise", "sky", "sets", "river", "custom", "aurora", "sealevel", "seatemp", "land", "depth",
-    "riverprofile", "waterline", "snow", "ice", "normals",
+    "riverprofile", "waterline", "snow", "ice", "normals", "printed",
 )  # fmt: skip
 ABOUT = re.compile(r"[A-Z][^<>{}$%\u2605]{19,398}[.]")
 # Phrases in a listing's own words that hold a claim word but name a thing,
 # not a claim: "first home" is the home, not the print, and "the first
-# peaks of the Olympic Mountains" (Puget Sound, 0059) are the land. Only
-# these are taken out before `about` is checked for a claim.
-NOT_CLAIMS = re.compile(r"\bfirst home\b|\bthe first peaks of the Olympic Mountains\b")
+# peaks of the Olympic Mountains" (Puget Sound, 0059) are the land, and
+# "first quarter" (the printed moon calendar, 0062) is a phase of the moon.
+# Only these are taken out before `about` is checked for a claim.
+NOT_CLAIMS = re.compile(r"\bfirst home\b|\bthe first peaks of the Olympic Mountains\b|\bfirst quarter\b")
 # Every kind may carry `until`: the first day, in UNTIL_ZONE, on which the
 # entry no longer shows. A made-to-order seasonal print must carry one.
 OPTIONAL = {"until"}
@@ -189,6 +199,7 @@ ART = (
     "snow",
     "ice",
     "normals",
+    "printed",
 )
 LIVE = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}")
 COUNTS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")

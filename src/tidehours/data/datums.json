@@ -125,6 +125,71 @@
     "9410170": {
       "mhhwAboveMllwFt": 5.73,
       "epoch": "1983-2001"
+    },
+    "8410140": {
+      "mhhwAboveMllwFt": 19.27,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8413320": {
+      "mhhwAboveMllwFt": 11.37,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8415490": {
+      "mhhwAboveMllwFt": 10.57,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8418150": {
+      "mhhwAboveMllwFt": 9.91,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8418911": {
+      "mhhwAboveMllwFt": 9.6,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8419317": {
+      "mhhwAboveMllwFt": 9.56,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8440466": {
+      "mhhwAboveMllwFt": 8.76,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8441841": {
+      "mhhwAboveMllwFt": 9.57,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8443970": {
+      "mhhwAboveMllwFt": 10.27,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8446493": {
+      "mhhwAboveMllwFt": 10.53,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8446121": {
+      "mhhwAboveMllwFt": 10.08,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8447435": {
+      "mhhwAboveMllwFt": 5.17,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
+    },
+    "8449130": {
+      "mhhwAboveMllwFt": 3.57,
+      "epoch": "1983-2001",
+      "retrieved": "2026-11-17"
     }
   }
 }

@@ -1,6 +1,6 @@
 {% extends "base.html.jinja" %}
-{% block title %}{{ king_hub_head(lang, c, king_up, king_months, king_span)[0] }}{% endblock %}
-{% block description %}{{ king_hub_head(lang, c, king_up, king_months, king_span)[1] }}{% endblock %}
+{% block title %}{{ king_hub_head(lang, c, king_up, king_months, king_span, king_today)[0] }}{% endblock %}
+{% block description %}{{ king_hub_head(lang, c, king_up, king_months, king_span, king_today)[1] }}{% endblock %}
 {% block alternates %}
 <link rel="alternate" hreflang="en" href="{{ base_url }}king-tides/">
 <link rel="alternate" hreflang="es" href="{{ base_url }}es/king-tides/">
@@ -12,6 +12,12 @@
 <p class="lead">{{ c.lead }}</p>
 <p class="meta">{{ fill(c.updated, date=fmt_long_date(retrieved, lang, c)) }}</p>
 <p data-kt-calendars>{{ c.calendarLinks }} {% for region in ["WA", "OR", "CA"] %}<a href="/{{ calendar_path(region) }}"{% if lang != "en" %} hreflang="en"{% endif %}>{{ c.stations.regions[region] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{#- Maine and Massachusetts have a calendar each and are not on this page
+    (docs/DECISIONS.md 0049). English only: the sentence has had no
+    native-Spanish review (as 0029). -#}
+{% if lang == "en" %}
+<p data-kt-calendars-east>{{ c.calendarLinksEast }} {% for code in east_calendars %}<a href="/{{ calendar_path(code) }}">{{ east_calendars[code] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endif %}
 
 {% if king_up %}
 <section class="callout kt-next" aria-labelledby="kt-next">
@@ -20,9 +26,23 @@
   <ul>
   {% for region in ["WA", "OR", "CA"] if king_states[region] %}
     {% set k = king_states[region] %}
-    <li><a href="#kt-{{ region }}">{{ fill(c.next.state, state=c.stations.regions[region], range=fmt_range(k.first, k.last, lang, c), peaks=fmt_range(k.peak_first, k.peak_last, lang, c)) }}</a></li>
+    {#- Each English state line links on to that state's calendar (search fix 5,
+        docs/DECISIONS.md 0067). The Spanish page is unchanged. #}
+    <li><a href="#kt-{{ region }}">{{ fill(c.next.state, state=c.stations.regions[region], range=fmt_range(k.first, k.last, lang, c), peaks=fmt_range(k.peak_first, k.peak_last, lang, c)) }}</a>{% if lang == "en" %} <a href="/{{ calendar_path(region) }}" data-kt-state-calendar>{{ fill(c.next.stateCalendar, state=c.stations.regions[region]) }}</a>{% endif %}</li>
   {% endfor %}
   </ul>
+</section>
+{% endif %}
+
+{# Prints right after the three state lines, before the places' table
+    (docs/DECISIONS.md 0029, moved up in 0051, and again in 0067: owner,
+    2026-11-22, D6), word for word. English only, as before. Sections do not
+    nest, so the table follows in a box of its own. #}
+{% if print_shop and lang == "en" %}
+{% include "_print_shop.html.jinja" %}
+{% endif %}
+{% if king_up %}
+<div class="callout kt-next kt-next-places">
   <div class="table-scroll" role="region" tabindex="0" aria-labelledby="kt-next-cap">
   <table class="events">
     <caption id="kt-next-cap">{{ c.next.caption }}</caption>
@@ -48,14 +68,9 @@
   <p>{{ fill(c.next.missing, count=(seasons|length - king_up|length)|string, total=seasons|length|string, days=king_lead|string) }}</p>
   {% endif %}
   <p class="meta">{{ c.next.note }}</p>
-</section>
+</div>
 {% endif %}
 
-{# Prints right after the next run, before the definition (docs/DECISIONS.md
-    0029, moved up in 0051). English only, as before. #}
-{% if print_shop and lang == "en" %}
-{% include "_print_shop.html.jinja" %}
-{% endif %}
 <section aria-labelledby="kt-definition">
   <h2 id="kt-definition">{{ c.definition.heading }}</h2>
   {% for p in c.definition.body %}<p>{{ p }}</p>{% endfor %}

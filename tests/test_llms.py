@@ -73,11 +73,17 @@ GIFTS_LINE = (
 )
 
 
-def test_llms_txt_lists_the_calendars_and_gifts_pages_after_california() -> None:
-    # The owner's wording of 2026-11-15, right after the California calendar.
+def test_llms_txt_lists_the_calendars_and_gifts_pages_after_the_king_tide_calendars() -> None:
+    # The owner's wording of 2026-11-15, right after the last state king-tide
+    # calendar: California's until Maine and Massachusetts had one (0049).
     lines = llms.render(load(), "https://tidehours.com", printables_page=True, gifts_page=True).splitlines()
     california = next(i for i, line in enumerate(lines) if line.startswith("- [California king tides]("))
-    assert lines[california + 1 : california + 3] == [CALENDARS_LINE, GIFTS_LINE]
+    assert lines[california + 1 : california + 3] == [
+        "- [Maine king tides](https://tidehours.com/king-tides/maine/): the season's calendar, month by month (ME)",
+        "- [Massachusetts king tides](https://tidehours.com/king-tides/massachusetts/): "
+        "the season's calendar, month by month (MA)",
+    ]
+    assert lines[california + 3 : california + 5] == [CALENDARS_LINE, GIFTS_LINE]
 
 
 def test_llms_txt_lists_a_page_only_when_the_build_has_it(built: Path) -> None:

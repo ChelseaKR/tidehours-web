@@ -63,6 +63,27 @@ STATIONS: list[tuple[str, str, str]] = [
     ("CA", "9410170", "San Diego"),
 ]
 
+# Calendar-only stations (docs/DECISIONS.md 0049): Maine and Massachusetts
+# have a winter calendar page each, like the West Coast states', but are not
+# on the king-tide page, whose copy, counts and state programs are the West
+# Coast's. Harmonic stations only, picked along each coast; ranked by the
+# same rule over the same twelve months.
+EAST_STATIONS: list[tuple[str, str, str]] = [
+    ("ME", "8410140", "Eastport"),
+    ("ME", "8413320", "Bar Harbor"),
+    ("ME", "8415490", "Rockland"),
+    ("ME", "8418150", "Portland"),
+    ("ME", "8418911", "Kennebunkport"),
+    ("ME", "8419317", "Wells"),
+    ("MA", "8440466", "Newburyport"),
+    ("MA", "8441841", "Gloucester"),
+    ("MA", "8443970", "Boston"),
+    ("MA", "8446493", "Plymouth"),
+    ("MA", "8446121", "Provincetown"),
+    ("MA", "8447435", "Chatham"),
+    ("MA", "8449130", "Nantucket"),
+]
+
 # The season this site's king-tide pages describe. The copy (the Coastal
 # Commission's dates) is for this season, so a new season is an edit here
 # and in the copy, once a year before November (docs/DECISIONS.md 0006).
@@ -72,6 +93,12 @@ SEASON_DAYS = 365
 # Every king-tide station is on Pacific time, so "today" for the pages that
 # summarize them is one local date (season() refuses a station that isn't).
 ZONE = "America/Los_Angeles"
+# Each calendar state's time zone, and how its page names it. A state's
+# stations must all be in its zone (season() refuses one that is not), so a
+# page's "today" and its times are one zone's.
+EAST_ZONE = "America/New_York"
+STATE_ZONES = {"WA": ZONE, "OR": ZONE, "CA": ZONE, "ME": EAST_ZONE, "MA": EAST_ZONE}
+ZONE_WORDS = {ZONE: "Pacific time", EAST_ZONE: "Eastern time"}
 # A station's next run is "coming up" when it starts within this many days
 # (or is under way). Only then do the summary at the top of the king-tide
 # pages and the links from station, region and state pages appear
@@ -198,19 +225,24 @@ def window(start: str = SEASON_START, days: int = SEASON_DAYS) -> tuple[str, str
     return start, end.isoformat()
 
 
-def season(catalog: Catalog, datums: dict[str, float], start: str = SEASON_START) -> list[StationSeason]:
-    """Every king-tide station's ranked series. A station with no datum or no
-    series is an error, never an empty row."""
+def season(
+    catalog: Catalog,
+    datums: dict[str, float],
+    start: str = SEASON_START,
+    stations: list[tuple[str, str, str]] | None = None,
+) -> list[StationSeason]:
+    """Every king-tide station's ranked series (STATIONS, or `stations`). A
+    station with no datum or no series is an error, never an empty row."""
     first, last = window(start)
     out: list[StationSeason] = []
-    for state, sid, place in STATIONS:
+    for state, sid, place in STATIONS if stations is None else stations:
         station = catalog.station(sid)
         if station is None or station.is_subordinate:
             raise ValueError(f"king tides: {sid} is not a harmonic station in the catalog")
         if sid not in datums:
             raise ValueError(f"king tides: no MHHW datum for {sid}")
-        if station.tz != ZONE:
-            raise ValueError(f"king tides: {sid} is in {station.tz}, not {ZONE}")
+        if station.tz != STATE_ZONES[state]:
+            raise ValueError(f"king tides: {sid} is in {station.tz}, not {STATE_ZONES[state]}")
         zone = ZoneInfo(station.tz)
         t0 = dt.datetime.combine(dt.date.fromisoformat(first), dt.time(), zone).timestamp()
         t1 = dt.datetime.combine(dt.date.fromisoformat(last) + dt.timedelta(days=1), dt.time(), zone).timestamp()
@@ -286,6 +318,17 @@ def today_on_coast(now: dt.datetime) -> dt.date:
     return now.astimezone(ZoneInfo(ZONE)).date()
 
 
+def today_in(now: dt.datetime, state: str) -> dt.date:
+    """The date in a calendar state's own zone: the day its title and
+    description are written for."""
+    return now.astimezone(ZoneInfo(STATE_ZONES[state])).date()
+
+
+def on_hub(state: str) -> bool:
+    """Whether the state's stations are on the king-tide page too."""
+    return any(st == state for st, _, _ in STATIONS)
+
+
 # The winter calendar pages, one per state (docs/DECISIONS.md 0024): each
 # station's runs (above) whose highest tide falls from November 1 through
 # the end of February, filed under the month of that highest tide. Pinned to
@@ -296,6 +339,8 @@ CALENDAR_STATES: dict[str, tuple[str, str]] = {
     "WA": ("Washington", "washington"),
     "OR": ("Oregon", "oregon"),
     "CA": ("California", "california"),
+    "ME": ("Maine", "maine"),
+    "MA": ("Massachusetts", "massachusetts"),
 }
 
 
@@ -307,24 +352,57 @@ CALENDAR_STATES: dict[str, tuple[str, str]] = {
 # the page has no dates for. Titles stay within 60 characters (0020). While a
 # month's runs are in season, the title is "{state} king tides {dates}: {tail}"
 # and the description names the dates (0045, site.king_calendar_head).
+# On the West Coast calendars (docs/DECISIONS.md 0067, search fixes 1 and 2
+# with their 2026-11-19 amendments): `lead_station` is the place whose
+# highest tide the description names, as `lead_place`; `lead_tail` ends the
+# description, with the count of places; `h1` is the page's heading. Maine
+# and Massachusetts have none of these and keep the 0045 wording.
 CALENDAR_SEARCH: dict[str, dict[str, Any]] = {
     "WA": {
         "title": "Washington king tides 2026–27: Seattle, Puget Sound, coast",
         "where": "in Washington",
         "tail": "Seattle, Puget Sound",
+        "lead_station": "9447130",
+        "lead_place": "Seattle",
+        "lead_tail": "Times for {count} places, Puget Sound to Neah Bay.",
+        "h1": "Washington king tide schedule 2026–2027, by month",
         "places": ["Seattle", "Tacoma", "Olympia", "Puget Sound", "Neah Bay", "Willapa Bay"],
     },
     "OR": {
         "title": "Oregon king tides 2026–27: coast schedule by month, Nov–Feb",
         "where": "on the Oregon coast",
-        "tail": "coast schedule by month",
+        # The in-season title leads with "Oregon coast king tides", the words
+        # of the Oregon searches (owner, 2026-11-22, D4; DECISIONS 0067). All
+        # five stations, Astoria to Port Orford, are on the coast.
+        "title_name": "Oregon coast",
+        "tail": "schedule by month",
+        "lead_station": "9435380",
+        "lead_place": "Newport",
+        "lead_tail": "Times and heights for {count} places on the Oregon coast.",
+        "h1": "Oregon king tide schedule 2026–2027, by month",
         "places": ["Astoria", "Tillamook Bay", "Newport", "Coos Bay", "Port Orford"],
     },
     "CA": {
         "title": "California king tides 2026–27: San Francisco to San Diego",
         "where": "in California",
         "tail": "San Francisco to San Diego",
+        "lead_station": "9414290",
+        "lead_place": "San Francisco",
+        "lead_tail": "Times and heights for {count} places.",
+        "h1": "California king tide schedule 2026–2027, by month",
         "places": ["Crescent City", "San Francisco Bay", "Monterey", "Los Angeles", "San Diego"],
+    },
+    "ME": {
+        "title": "Maine king tides 2026–27: Portland, Bar Harbor, Eastport",
+        "where": "in Maine",
+        "tail": "Portland, Bar Harbor",
+        "places": ["Eastport", "Bar Harbor", "Rockland", "Portland", "Kennebunkport"],
+    },
+    "MA": {
+        "title": "Massachusetts king tides 2026–27: Boston, Cape Cod",
+        "where": "in Massachusetts",
+        "tail": "Boston, Cape Cod",
+        "places": ["Newburyport", "Gloucester", "Boston", "Plymouth", "Provincetown"],
     },
 }
 
@@ -405,6 +483,58 @@ def calendar_now(months: list[CalendarMonth], today: dt.date, lead_days: int = L
             continue
         return m if (dt.date.fromisoformat(span[0]) - today).days <= lead_days else None
     return None
+
+
+# The state calendars whose "When are the king tides" box carries the Next
+# line, written by the page's script (docs/DECISIONS.md 0055): the three West
+# Coast calendars, as the owner approved on 2026-11-21.
+NEXT_LINE_STATES = ("WA", "OR", "CA")
+
+
+@dataclass(frozen=True)
+class Stretch:
+    """Days on which a state's calendar lists a run at one station or more,
+    with no day between them without one: the runs of every month, merged
+    where they overlap or touch. `peak_first` and `peak_last` are the
+    earliest and latest of those runs' highest days."""
+
+    first: str
+    last: str
+    peak_first: str
+    peak_last: str
+
+
+def stretches(months: list[CalendarMonth]) -> list[Stretch]:
+    """The calendar's runs as stretches of consecutive days, in order: what
+    the Next line says, so its dates are the tables' own. Washington's
+    December has two (Dec 8-16 at three stations, Dec 20-30 at all ten),
+    so on Dec 17 the line names the second, not the month's whole span."""
+    runs = sorted((u for m in months for u in m.runs), key=lambda u: (u.first, u.last))
+    out: list[Stretch] = []
+    for u in runs:
+        if out and dt.date.fromisoformat(u.first) <= dt.date.fromisoformat(out[-1].last) + dt.timedelta(days=1):
+            s = out[-1]
+            out[-1] = Stretch(
+                s.first, max(s.last, u.last), min(s.peak_first, u.peak.date), max(s.peak_last, u.peak.date)
+            )
+        else:
+            out.append(Stretch(u.first, u.last, u.peak.date, u.peak.date))
+    return out
+
+
+# The state calendars whose description says "now" while one of the page's
+# own stretches of king-tide days is under way on the state's clock (owner,
+# 2026-11-22, D2; docs/DECISIONS.md 0067): the three West Coast calendars.
+NOW_DESCRIPTION_STATES = ("WA", "OR", "CA")
+
+
+def stretch_now(months: list[CalendarMonth], today: dt.date) -> Stretch | None:
+    """The stretch of the calendar's days (stretches) under way on `today`,
+    its first and last days included, or None. A stretch, not the month's
+    span: on Dec 17 Washington's Dec 8-16 stretch is over and Dec 20-30 has
+    not begun, so nothing is under way, and "now: Dec 8-30" never occurs."""
+    iso = today.isoformat()
+    return next((s for s in stretches(months) if s.first <= iso <= s.last), None)
 
 
 def epochs(seasons: list[StationSeason], datums: dict[str, str], state: str) -> list[str]:

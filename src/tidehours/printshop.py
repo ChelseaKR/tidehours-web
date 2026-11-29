@@ -33,9 +33,16 @@ PAGES = ("about/", "king-tides/")
 MENTION_PAGES = ("privacy/", "terms/")
 # The state king-tide calendars that carry the same section, near the top,
 # with a sentence naming the state's calendar towns (docs/DECISIONS.md 0051).
-# Washington, Oregon and California only, as the owner approved; their paths
-# are kingtides.calendar_path's (tests/test_king_shop_link.py holds them so).
-CALENDAR_PAGES = ("king-tides/washington/", "king-tides/oregon/", "king-tides/california/")
+# Washington, Oregon and California since 0051; Maine and Massachusetts since
+# 0055, as the owner decided on 2026-11-18 and 2026-11-21. Their paths are
+# kingtides.calendar_path's (tests/test_king_shop_link.py holds them so).
+CALENDAR_PAGES = (
+    "king-tides/washington/",
+    "king-tides/oregon/",
+    "king-tides/california/",
+    "king-tides/maine/",
+    "king-tides/massachusetts/",
+)
 COPY = Path(__file__).parent / "copy" / "print_shop.json"
 
 
@@ -57,11 +64,14 @@ def block(url: str) -> dict[str, Any] | None:
 # which of copy/print_shop.json's `kingPrints.lines`, in order, inside its
 # Prints section. The hub names the five West Coast tide rings prints; each
 # West Coast calendar names its own state's, then the made-to-order print.
+# The hub and the California calendar also name the printed San Francisco
+# tide poster, after the tide rings sentence (0062, awaiting the owner's
+# approval): the only printed poster that draws the tide.
 KING_PRINT_PAGES = {
-    "king-tides/": ("hub",),
+    "king-tides/": ("hub", "poster", "custom"),
     "king-tides/washington/": ("WA", "custom"),
     "king-tides/oregon/": ("OR", "custom"),
-    "king-tides/california/": ("CA", "custom"),
+    "king-tides/california/": ("CA", "poster", "custom"),
 }
 LISTING_URL = "https://www.etsy.com/listing/{listing}"
 
@@ -81,6 +91,64 @@ def january_high(cat: Catalog, station: str, first: str, last: str) -> float:
     return max(highs)
 
 
+def year_highest_days(cat: Catalog, station: str, year: int) -> tuple[float, list[str]]:
+    """The station's highest predicted high tide of the local `year`, in
+    feet above MLLW rounded to a tenth as a printed poster rounds it, and
+    every local day whose highest high tide rounds to that figure (a poster
+    marks each of them), from this site's engine."""
+    st = cat.station(station)
+    if st is None or st.is_subordinate:
+        raise ValueError(f"king prints: {station} is not a harmonic station in the catalog")
+    zone = ZoneInfo(st.tz)
+    t0 = dt.datetime(year, 1, 1, tzinfo=zone).timestamp()
+    t1 = dt.datetime(year + 1, 1, 1, tzinfo=zone).timestamp()
+    by_day: dict[str, float] = {}
+    for e in cat.harmonic(station).events(t0, t1):
+        if e.kind == "H":
+            day = dt.datetime.fromtimestamp(e.time, zone).date().isoformat()
+            by_day[day] = max(by_day.get(day, e.height), e.height)
+    if not by_day:
+        raise ValueError(f"king prints: no high tide at {station} in {year}")
+    top = round(max(by_day.values()), 1)
+    return top, sorted(d for d, h in by_day.items() if round(h, 1) == top)
+
+
+def _january(seasons: list[kingtides.StationSeason], state: str) -> tuple[str, str]:
+    """The first and last day of the state's January 2027 king tides, as
+    its calendar gives them (kingtides.calendar, the month line's span)."""
+    january = [m.span for m in kingtides.calendar(seasons, state) if (m.year, m.month) == (2027, 1) and m.span]
+    if len(january) != 1:
+        raise ValueError(f"king prints: {state} has no January king tides on its calendar")
+    return january[0][0], january[0][1]
+
+
+def _check_prints(prints: dict[str, dict[str, Any]], cat: Catalog, seasons: list[kingtides.StationSeason]) -> None:
+    """Each tide rings print's station reaches the threshold printed on it
+    during its state's January king tides."""
+    for listing, p in prints.items():
+        first, last = _january(seasons, p["state"])
+        high = january_high(cat, p["station"], first, last)
+        if high < p["thresholdFt"]:
+            raise ValueError(
+                f"king prints: {listing} ({p['place']}) reaches {high:.2f} ft in January, "
+                f"under its {p['thresholdFt']} ft accent"
+            )
+
+
+def _check_posters(posters: dict[str, dict[str, Any]], cat: Catalog, seasons: list[kingtides.StationSeason]) -> None:
+    """Each day a printed poster's sentence names is one the poster marks as
+    the year's highest tide, inside its state's January king tides (0062)."""
+    for listing, p in posters.items():
+        first, last = _january(seasons, p["state"])
+        _, marked = year_highest_days(cat, p["station"], p["year"])
+        for day in p["marked"]:
+            if day not in marked or not first <= day <= last:
+                raise ValueError(
+                    f"king prints: {listing} ({p['place']}) does not mark {day} as one of the year's highest "
+                    f"tides in {p['state']}'s January king tides"
+                )
+
+
 def king_prints(
     shop: dict[str, Any] | None, cat: Catalog, seasons: list[kingtides.StationSeason]
 ) -> dict[str, list[list[tuple[str, str | None]]]]:
@@ -90,23 +158,17 @@ def king_prints(
     each print's station has a predicted high tide at or above the
     threshold printed on it during its state's January king tides: the days
     the state's calendar gives for January (kingtides.calendar, the month
-    line's span). The claim is checked, never assumed."""
+    line's span). The printed poster's sentence names the days of the year's
+    highest tide it marks (0062), so the build fails unless each of them is
+    one of those days at its station and falls in its state's January king
+    tides. The claims are checked, never assumed."""
     if shop is None:
         return {}
     text: dict[str, Any] = shop["text"]["kingPrints"]
     prints: dict[str, dict[str, Any]] = text["prints"]
-    for listing, p in prints.items():
-        january = [m.span for m in kingtides.calendar(seasons, p["state"]) if (m.year, m.month) == (2027, 1) and m.span]
-        if len(january) != 1:
-            raise ValueError(f"king prints: {p['state']} has no January king tides on its calendar")
-        first, last = january[0][0], january[0][1]
-        high = january_high(cat, p["station"], first, last)
-        if high < p["thresholdFt"]:
-            raise ValueError(
-                f"king prints: {listing} ({p['place']}) reaches {high:.2f} ft in January, "
-                f"under its {p['thresholdFt']} ft accent"
-            )
-    known = {*prints, text["custom"]}
+    _check_prints(prints, cat, seasons)
+    _check_posters(text["posters"], cat, seasons)
+    known = {*prints, *text["posters"], text["custom"]}
     out: dict[str, list[list[tuple[str, str | None]]]] = {}
     for path, keys in KING_PRINT_PAGES.items():
         paragraphs: list[list[tuple[str, str | None]]] = []

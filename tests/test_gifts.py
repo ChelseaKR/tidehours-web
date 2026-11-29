@@ -43,9 +43,10 @@ FOOTER = ' · <a href="/tide-gifts/">Tide gifts</a>'
 TITLE = "Tide chart gifts and tide art prints | Tide Hours"
 HEADING = "Tide chart gifts and tide art prints"
 DESCRIPTION = (
-    "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, a winter solstice print, "
-    "year-of-daylight prints, sunrise and sunset calendars, tide art prints, tide posters, tide poster sets, 2027 "
-    "tide calendars, moon phase calendars, night sky prints, a northern lights print, river year prints, sea level prints, sea "
+    "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, printed posters, a winter "
+    "solstice print, year-of-daylight prints, sunrise and sunset calendars, tide art prints, tide posters, tide poster "
+    "sets, 2027 tide calendars, moon phase calendars, night sky prints, a northern lights print, river year prints, "
+    "sea level prints, sea "
     "temperature prints, land prints, Above and Below prints, River in Profile prints, Water Line prints, Typical "
     "Year of Snow prints, an Ice Edge by Year print and typical year prints."
 )
@@ -59,6 +60,7 @@ HOW = (
 )
 SECTIONS = [
     "Custom tide chart prints",
+    "Printed posters",
     "Winter solstice print",
     "Year-of-daylight prints",
     "Sunrise and sunset calendars",
@@ -122,8 +124,32 @@ ADOPTION_DAY = (
     "Chart Print</a>. A custom tide chart print of your adoption day, made to order as a digital file: a keepsake of "
     "the day you became a family.</li>"
 )
+# The printed posters (0062, awaiting the owner's approval): the section's
+# sentence, then each line, whose words after the link are the first
+# sentence of the listing's own description, in list order.
+PRINTED = (
+    '<h2 id="g-printed">Printed posters</h2>\n  <p>Posters printed on matte paper for each order and shipped '
+    'unframed to US addresses. Not digital downloads.</p>\n  <ul class="printables">\n    '
+    '<li data-gift="4623311905"><a href="https://www.etsy.com/listing/4623311905" rel="noopener">Tide Poster 2027: '
+    "San Francisco</a>. A year of tides at San Francisco, California, printed on matte poster paper and shipped to "
+    "you: every predicted high and low tide of 2027, drawn as twelve ribbons, one for each month.</li>\n    "
+    '<li data-gift="4623316311"><a href="https://www.etsy.com/listing/4623316311" rel="noopener">Above and Below '
+    "Poster: Lake Tahoe</a>. Lake Tahoe, California and Nevada, drawn as 80 stacked profiles of the land and the "
+    "lake floor, printed on matte poster paper and shipped to you: the lake&#39;s shape above and below its "
+    "surface, line by line.</li>\n    "
+    '<li data-gift="4623317837"><a href="https://www.etsy.com/listing/4623317837" rel="noopener">In Profile '
+    "Poster: Denali</a>. Denali, Alaska, drawn as 80 stacked elevation profiles, printed on matte poster paper and "
+    "shipped to you: the shape of the land, line by line.</li>\n    "
+    '<li data-gift="4623323737"><a href="https://www.etsy.com/listing/4623323737" rel="noopener">Moon Phase '
+    "Calendar 2027 Poster: US Time Zones</a>. The phases of the moon for 2027 on one sheet, printed on matte poster "
+    "paper and shipped to you: a drawn moon for every day of the year in twelve month rows, with the date and time "
+    "of every new moon, first quarter, full moon and last quarter.</li>\n  </ul>"
+)
+# The printed posters that leave the page when 2027 is over (their `until`).
+PRINTED_2027 = ("4623311905", "4623323737")
 # The custom section's lines, in list order.
 CUSTOMS = [
+    "Custom Tide Chart Print",
     "Your Year In Tides",
     "Beach Wedding Welcome Sign",
     "New Home Tide Chart Print",
@@ -329,7 +355,7 @@ SNOWS = [
 # The entries with no year, which the build of January 1, 2028 still lists.
 NO_YEAR = (
     "custom", "river", "aurora", "sealevel", "seatemp", "land", "depth", "riverprofile", "waterline", "snow", "ice",
-    "normals",
+    "normals", "printed",
 )  # fmt: skip
 # The solstice print's sentence: the wording of its live Etsy listing,
 # adapted only to join its first two sentences of the second paragraph.
@@ -395,6 +421,7 @@ BOOK_PRIVACY = (
 # (PAUSED) are paused on Etsy and not listed. The Maine Coast hardcover is
 # left out until the owner has checked her author copy.
 LIVE = {
+    "4614557132": ("custom", "Custom Tide Chart Print", "2026-11-10"),
     "4617340915": ("custom", "Your Year In Tides", "2026-11-14"),
     "4617341518": ("custom", "Beach Wedding Welcome Sign", "2026-11-14"),
     "4618270033": ("custom", "New Home Tide Chart Print", "2026-11-15"),
@@ -470,6 +497,10 @@ LIVE = {
     "4622958854": ("snow", "Typical Year of Snow Print: Park City", "2026-11-21"),
     "4622953483": ("ice", "Ice Edge by Year Print: Grinnell Glacier", "2026-11-21"),
     "4618178774": ("normals", "Your Town's Typical Year", "2026-11-15"),
+    "4623311905": ("printed", "Tide Poster 2027: San Francisco", "2026-11-22"),
+    "4623316311": ("printed", "Above and Below Poster: Lake Tahoe", "2026-11-22"),
+    "4623317837": ("printed", "In Profile Poster: Denali", "2026-11-22"),
+    "4623323737": ("printed", "Moon Phase Calendar 2027 Poster: US Time Zones", "2026-11-22"),
 }
 NEW_STATIONS = {
     "4617388180": "8419317", "4617381055": "8536110", "4617393736": "8661070", "4617387277": "8670870",
@@ -636,8 +667,8 @@ def test_the_committed_list_is_exactly_the_listings_marked_live() -> None:
     # typical year print.
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind in NO_YEAR)
     assert {kind: sum(g.kind == kind for g in listed) for kind in NO_YEAR} == {
-        "custom": 6, "river": 13, "aurora": 1, "sealevel": 2, "seatemp": 5, "land": 10, "depth": 4,
-        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "normals": 1,
+        "custom": 7, "river": 13, "aurora": 1, "sealevel": 2, "seatemp": 5, "land": 10, "depth": 4,
+        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "normals": 1, "printed": 4,
     }  # fmt: skip
     assert all(g.station is None and g.about for g in listed if g.kind in ("sunrise", "sky"))
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind == "custom")
@@ -650,7 +681,9 @@ def test_the_committed_list_is_exactly_the_listings_marked_live() -> None:
     assert sun.year == 2027 and sun.station is None and sun.about.startswith("Every day of 2027 in your city")
     solstice = by_ref["4616980007"]
     assert (solstice.year, solstice.until) == (2026, dt.date(2026, 12, 22)) and solstice.station is None
-    assert all(g.until is None for g in listed if g.kind != "daylight")
+    assert all(g.until is None for g in listed if g.kind != "daylight" and g.ref not in PRINTED_2027)
+    # The printed 2027 tide poster and moon calendar leave when 2027 is over.
+    assert all(by_ref[ref].until == dt.date(2028, 1, 1) for ref in PRINTED_2027)
     # No book until the owner has checked her author copy.
     assert not [g for g in listed if g.kind == "book"]
     # None of them is a calendar or poster the station pages already link to.
@@ -787,7 +820,7 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     for line in (
         CUSTOM, SOLSTICE, RINGS, SAN_FRANCISCO, MOON, YEAR_IN_TIDES, WEDDING_SIGN, NEW_HOME, NEW_GRANDPARENTS,
         BEACH_VACATION, ADOPTION_DAY, ANY_CITY, OGUNQUIT_RINGS, SUNRISE, SKY, RIVER, TWO_RIVERS, AURORA, SEA_LEVEL,
-        SEA_TEMP, LAND, ABOVE_AND_BELOW, TYPICAL_YEAR, RIVER_PROFILE, WATER_LINE, SNOW, ICE, PUGET_SOUND,
+        SEA_TEMP, LAND, ABOVE_AND_BELOW, TYPICAL_YEAR, RIVER_PROFILE, WATER_LINE, SNOW, ICE, PUGET_SOUND, PRINTED,
     ):  # fmt: skip
         assert line in main
     # The land and data prints line comes right after the second paragraph.
@@ -800,14 +833,14 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
         ("Water Line Print", WATER_LINES), ("Typical Year of Snow", SNOWS),
     ):  # fmt: skip
         assert [t for t in titles if t.startswith(prefix)] == want_titles
-    custom = main[main.find('id="g-custom"') : main.find('id="g-daylight"')]
+    custom = main[main.find('id="g-custom"') : main.find('id="g-printed"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 75 listings and the shop.
+    # once each: 40 + 8 + 80 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 75 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 80 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)
@@ -968,23 +1001,29 @@ def test_only_a_moon_calendar_names_no_art_and_no_amazon(tmp_path: Path, lists: 
 def test_in_2028_the_page_lists_only_the_entries_with_no_year(tmp_path: Path, check_site: Any) -> None:
     """Every dated entry of the committed lists is of 2026 or 2027, so the
     build of January 1, 2028 lists only the entries with no year: the
-    custom prints (the shop's own sentence and the six made-to-order
+    custom prints (the shop's own sentence and the seven made-to-order
     listings), the thirteen river prints, the northern lights print, the
     sea level, sea temperature, land and Above and Below prints, the land
-    and data prints of 0059 and the typical year print.
+    and data prints of 0059, the typical year print, and the printed Lake
+    Tahoe and Denali posters (0062); the printed 2027 tide poster and moon
+    calendar leave on their `until` day.
     The made-to-order year-of-daylight print, the sunrise and sunset
     calendars and the night sky prints are of 2027 and leave."""
     root = build(tmp_path / "on", "--print-shop-url", SHOP, "--gifts", str(COMMITTED),
                  now="2028-01-01T11:20:00Z", states="ME")  # fmt: skip
     text = read(root, PAGE)
     assert H2.findall(text) == [
-        "Custom tide chart prints", "Northern lights print", "River year prints", "Sea level prints",
+        "Custom tide chart prints", "Printed posters", "Northern lights print", "River year prints", "Sea level prints",
         "Sea temperature prints", "Land prints", "Above and Below prints", "River in Profile prints",
         "Water Line prints", "Typical Year of Snow prints", "Ice Edge by Year print", "Typical year prints",
     ]  # fmt: skip
     assert re.findall(r'rel="noopener">(Water Year[^<]*)</a>', text) == RIVERS
-    no_year = [f"https://www.etsy.com/listing/{ref}" for ref, (kind, _, _) in LIVE.items() if kind in NO_YEAR]
-    assert len(no_year) == 6 + 13 + 1 + 2 + 5 + 10 + 4 + 3 + 2 + 4 + 1 + 1
+    no_year = [
+        f"https://www.etsy.com/listing/{ref}"
+        for ref, (kind, _, _) in LIVE.items()
+        if kind in NO_YEAR and ref not in PRINTED_2027
+    ]
+    assert len(no_year) == 7 + 13 + 1 + 2 + 5 + 10 + 4 + 3 + 2 + 4 + 1 + 1 + 2
     assert sorted(ETSY_OR_AMAZON.findall(text)) == sorted([SHOP, *no_year])
     assert "amazon" not in "".join(f.read_text(encoding="utf-8").lower() for f in pages(root))
     assert problems(check_site, root, shop=SHOP) == []

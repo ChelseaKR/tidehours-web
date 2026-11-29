@@ -1,11 +1,15 @@
-"""The king-tide print sentences (docs/DECISIONS.md 0058).
+"""The king-tide print sentences (docs/DECISIONS.md 0058, and 0062 for the
+printed San Francisco tide poster, awaiting the owner's approval).
 
 Inside the Prints section, the Washington, Oregon and California calendars
 name the 2027 tide rings print or prints of their state whose accent color
 includes this January's king tides, then the made-to-order print; the hub
-names all five tide rings prints. Each name links straight to its Etsy
-listing. The build fails unless each print's station reaches the threshold
-printed on it during its state's January king tides. Built
+names all five tide rings prints. The hub and the California calendar then
+name the printed San Francisco tide poster. Each name links straight to its
+Etsy listing. The build fails unless each print's station reaches the
+threshold printed on it during its state's January king tides, and unless
+each day the poster sentence names is one of the year's highest tides it
+marks, inside California's January king tides. Built
 pages are read back with htmlq; negative controls prove the checks can
 fail.
 
@@ -35,12 +39,22 @@ LISTING = "https://www.etsy.com/listing/"
 CUSTOM = (
     "A made-to-order tide print can show the predicted tide at a place you choose on one day, a king tide day included."
 )
+# The printed poster sentence (0062), as drafted for the owner's approval
+# (growth/king-tides-january-2027/POSTER-LINKS-FOR-APPROVAL.md, P1).
+POSTER = (
+    "The San Francisco Tide Poster 2027 is printed on matte paper and shipped to US addresses: "
+    "every predicted high and low tide of 2027 at the Golden Gate, with the year's highest marked, January 21 and "
+    "22 among them."
+)
+POSTER_LINK = ("4623311905", "San Francisco Tide Poster 2027")
 # The recommended wording, as drafted for the owner's approval
 # (growth/king-tides-january-2027/FOR-APPROVAL-dec29.md), approved 2026-11-21.
 WORDS = {
     "king-tides/": [
         "On the West Coast, the 2027 tide rings prints for Long Beach, Newport, San Francisco, Half Moon Bay "
-        "and Monterey show this January's king tides in an accent color."
+        "and Monterey show this January's king tides in an accent color.",
+        POSTER,
+        CUSTOM,
     ],
     "king-tides/washington/": [
         "The 2027 tide rings print for Long Beach draws every predicted tide of the year at the south end of "
@@ -55,6 +69,7 @@ WORDS = {
     "king-tides/california/": [
         "The 2027 tide rings prints for San Francisco, Half Moon Bay and Monterey draw every predicted tide of "
         "the year, with the highest, this January's king tides among them, in an accent color.",
+        POSTER,
         CUSTOM,
     ],
 }
@@ -65,6 +80,7 @@ LINKS = {
         ("4617280124", "San Francisco"),
         ("4617279303", "Half Moon Bay"),
         ("4617240419", "Monterey"),
+        POSTER_LINK,
     ],
     "king-tides/washington/": [("4617391319", "2027 tide rings print for Long Beach")],
     "king-tides/oregon/": [("4617389139", "2027 tide rings print for Newport")],
@@ -72,6 +88,7 @@ LINKS = {
         ("4617280124", "San Francisco"),
         ("4617279303", "Half Moon Bay"),
         ("4617240419", "Monterey"),
+        POSTER_LINK,
     ],
 }
 # The standing wording rules for tide copy, no urgency, no claim, no safety
@@ -131,8 +148,9 @@ def test_each_page_reads_as_drafted(on: Path, rel: str) -> None:
     assert [p.text for p in found] == WORDS[rel]
     links = [link for p in found for link in p.links]
     want = [(LISTING + listing, text) for listing, text in LINKS[rel]]
-    if rel != "king-tides/":
-        want.append((LISTING + "4614557132", "made-to-order tide print"))
+    # Every page ends with the made-to-order print's link (the hub since
+    # 2026-11-23, approved by the owner after the first custom-print sale).
+    want.append((LISTING + "4614557132", "made-to-order tide print"))
     assert links == want
 
 
@@ -141,7 +159,9 @@ def test_inside_prints_after_the_other_sentences(on: Path, rel: str) -> None:
     els = elements(on, rel)
     (shop,) = htmlq.marked(els, "data-print-shop", "section")
     start = els.index(shop)
-    end = next(i for i, el in enumerate(els) if i > start and el.tag == "section")
+    # The section ends at the next section or box: on the hub, since 0067,
+    # the places' table follows Prints in a box of its own.
+    end = next(i for i, el in enumerate(els) if i > start and el.tag in ("section", "div"))
     paras = htmlq.tagged(els[start + 1 : end], "p")
     marked = [p for p in paras if "data-king-prints" in p.attrs]
     assert marked and paras[-len(marked) :] == marked  # last in the section
@@ -191,6 +211,41 @@ def test_every_print_reaches_its_threshold_in_january() -> None:
         high = printshop.january_high(cat, p["station"], january[0], january[1])
         assert high >= p["thresholdFt"], listing
         assert abs(high - noaa[listing]) <= 0.02, (listing, high)
+
+
+def test_the_poster_marks_the_days_its_sentence_names() -> None:
+    """The claim behind the poster sentence, from this site's engine: the
+    year's highest predicted tide at San Francisco (Golden Gate) rounds to
+    7.1 ft on the five days the listing names (January 21 and 22, July 3,
+    July 31 and August 1), and the two the sentence names fall in
+    California's January king tides."""
+    cat = load()
+    seasons = site.king_tide_context(cat)["seasons"]
+    text = json.loads(printshop.COPY.read_text(encoding="utf-8"))["kingPrints"]
+    (p,) = text["posters"].values()
+    assert printshop.year_highest_days(cat, p["station"], p["year"]) == (
+        7.1,
+        ["2027-01-21", "2027-01-22", "2027-07-03", "2027-07-31", "2027-08-01"],
+    )
+    (january,) = [m.span for m in kingtides.calendar(seasons, "CA") if (m.year, m.month) == (2027, 1) and m.span]
+    assert all(january[0] <= day <= january[1] for day in p["marked"])
+    assert "January 21 and 22" in "".join(w for w in text["lines"]["poster"] if isinstance(w, str))
+
+
+def test_the_build_fails_when_the_poster_claim_is_wrong() -> None:
+    """Negative controls: a day the poster does not mark, and a marked day
+    outside the January king tides (July 3), are each refused."""
+    cat = load()
+    seasons = site.king_tide_context(cat)["seasons"]
+    shop = printshop.block(URL)
+    assert shop is not None
+    for day in ("2027-01-20", "2027-07-03"):
+        bad = copy.deepcopy(shop)
+        bad["text"]["kingPrints"]["posters"]["4623311905"]["marked"] = ["2027-01-21", day]
+        with pytest.raises(ValueError, match=f"does not mark {day}"):
+            printshop.king_prints(bad, cat, seasons)
+    with pytest.raises(ValueError, match="not a harmonic station"):
+        printshop.year_highest_days(cat, "0000000", 2027)
 
 
 def test_the_build_fails_when_a_print_misses_its_threshold() -> None:

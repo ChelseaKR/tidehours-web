@@ -3068,6 +3068,97 @@ alone; and `check_site.main` calls the check.
 
 **For the app:** nothing changes.
 
+## 0049: Maine and Massachusetts each have a king-tide calendar (owner, 2026-11-17 and 2026-11-18)
+
+(0044, 0047 and 0048 are reserved for other branches.) The king-tide pages
+are the only pages of this site that reached page 1 of Google in its first
+two weeks, and they took 13 of its 14 search visits
+(growth/traffic-2026-11-17/tidehours.md). The engine's ranking works for
+any harmonic station. In New England the year's highest predicted tides
+fall in the same winter weeks as on the West Coast: November 24 to 28,
+December 23 to 27 and January 21 to 25. On 2026-11-17 the owner asked for a
+calendar page for Maine and for Massachusetts, the two states whose printed
+tide tables and calendars she sells, in time for the January run. Hawaii
+waits for May.
+
+**The pages.** `/king-tides/maine/` and `/king-tides/massachusetts/`, from
+the template the Washington, Oregon and California calendars use (0024,
+0028, 0045): the same title and description rule, the same heading, lead,
+summary, month sections, tables, warning and notes. What differs:
+
+- **Stations** (`kingtides.EAST_STATIONS`, harmonic only): Eastport, Bar
+  Harbor, Rockland, Portland, Kennebunkport and Wells; Newburyport,
+  Gloucester, Boston, Plymouth, Provincetown, Chatham and Nantucket. Each
+  row links its station page, as on the other calendars.
+- **Time zone.** A calendar state has one zone (`kingtides.STATE_ZONES`),
+  and `season()` refuses a station outside it. The page says "Eastern time"
+  where the others say "Pacific time", and its title and description are
+  written for the date in Eastern time (`kingtides.today_in`).
+- **Not on the king-tide page.** `/king-tides/` stays the West Coast's: its
+  31 stations, its counts, its title and description, the California
+  Coastal Commission's dates and the three state programs. So these two
+  pages do not say their runs "are the ones on the king-tide page". They
+  say the runs "are picked the way the West Coast king-tide page picks its
+  own", link that page's method, and end "Runs at other times of year are
+  not listed on this page." Their last line links the other New England
+  calendar, the West Coast page and the state's tide times. The West Coast
+  calendars link each other as before and not these two.
+- **Search words** (`kingtides.CALENDAR_SEARCH`), approved by the owner on
+  2026-11-18 with every other new sentence on these pages
+  (growth/traffic-2026-11-17/tidehours-W1-W2-FOR-APPROVAL.md):
+  "Maine king tides 2026–27: Portland, Bar Harbor, Eastport" and
+  "Massachusetts king tides 2026–27: Boston, Cape Cod"; in season, "Maine
+  king tides Jan 21–25, 2027: Portland, Bar Harbor". Every place named is a
+  listed station's place or its NOAA region (Chatham's is "Cape Cod"), as
+  0028 requires. The descriptions say "Massachusetts's next king tides",
+  as approved.
+
+**Links in.** The English king-tide page gains one line under its calendar
+links, "On the East Coast, by month: Maine · Massachusetts"
+(`copy/king_tides.json`, `calendarLinksEast`); the Spanish page does not,
+the line having had no native-Spanish review (as 0029). Each state page
+links its calendar with the sentence the West Coast state pages use
+(`kingtides.calendar_path_for`). `/llms.txt` lists both after California.
+Station pages in Maine and Massachusetts are unchanged: the king-tide
+callout and section on a station page (0015) are the king-tide page's.
+
+**Accuracy.** `scripts/fetch_king_tides.py` (network, by hand) fetched
+NOAA's published high and low predictions for the 13 stations for
+2026-11-01 to 2027-10-31 and ranked them with this site's rule
+(`tests/fixtures/king-tides-noaa-2026-27-east.json`).
+`tests/test_king_calendar_east.py` holds the site's computed runs to them
+with the West Coast test's tolerances: the same days at every station,
+times within a minute, heights within 0.02 ft. Measured on 2026-11-17: no
+day differs, the largest time difference is 1 minute and the largest
+height difference 0.009 ft (Newburyport). Nothing was added to
+`KNOWN_DIVERGENCES`.
+
+**Data.** `datums.json` gains MHHW above MLLW and the datum epoch
+(1983–2001) for the 13 stations, fetched with `scripts/refresh_data.py
+--add-datums`, a new mode that adds only the stations the file lacks. The
+31 entries already there and the file's `retrieved` date are unchanged;
+each new entry has its own. `docs/DATA.md` has the new SHA-256.
+
+**What this is not.** A king tide here is a prediction of the tide alone,
+as 0006 says: no storm surge, waves or flooding, which in New England
+winters decide whether water reaches a street. The pages carry the same
+"A prediction, not a flood forecast" section as the others.
+
+**Checked.** `check_site.check_king_calendar` covers the two pages (runs,
+months, title and description on the state's own build day) and now fails
+any calendar whose times are not named in its own zone. Tests read the
+pages with `tidehours.htmlq` (the standard library's HTML parser).
+`scripts/site_sample.py` adds every state calendar to the accessibility
+sample.
+
+**With 0048.** The owner decided on 2026-11-18 that the "Prints" section
+0048 adds to the state calendars goes on all five, Maine and Massachusetts
+included. 0048 builds its list of pages from `CALENDAR_STATES`, so once
+both are merged the two new calendars carry it with no further change.
+
+**Reversible.** Yes: remove the two states from `CALENDAR_STATES` and
+`CALENDAR_SEARCH`.
+
 ## 0051: Prints near the top of the king-tide pages, and the calendar towns on the state calendars (owner, 2026-11-19)
 
 (0049 and 0050 are reserved for other branches.) Search Console and GA4,
@@ -3215,6 +3306,85 @@ options and the dark pass.
 **For the app:** nothing changes. The app's own accessibility audit is in
 its repository.
 
+## 0055: The Next line on the West Coast calendars, and Prints on Maine and Massachusetts (owner, 2026-11-21)
+
+(0052 and 0053 are reserved for other branches.) The owner approved the
+king-tide plan for December and January on 2026-11-21
+(growth/king-tides-january-2027, decisions D1 and D3, option A each), to
+ship on Dec 17, after the freeze (0051) ends and before the Dec 20 to 30
+run.
+
+**Prints on the Maine and Massachusetts calendars (D3).** 0049 recorded the
+owner's decision of 2026-11-18 that the Prints section goes on all five
+calendars, and expected the list of pages to come from `CALENDAR_STATES`.
+0051, which shipped first, names its pages in `printshop.CALENDAR_PAGES`
+and left Maine and Massachusetts out as the owner's call. Both are now in
+it. They carry the hub's shop sentence and 0051's calendar-towns sentence,
+built by the same code from what `tide-calendars/` lists for the state, so
+no word is new: "Printable 2027 tide calendars and posters for Bar Harbor,
+Eastport, Kennebunkport, Ogunquit, Old Orchard Beach and Portland are
+listed under Maine on Tide calendars and posters." The privacy page already
+says the king-tide pages link to the shop. `check_site.check_print_shop`
+holds each to exactly one shop link, as on the other three.
+
+**The Next line (D1).** `/king-tides/washington/` takes most of the site's
+search impressions, but from Dec 2 its "When are the king tides in
+Washington?" box opens with a run that is over. The IA plan
+(growth/ia-redesign-2026-11-21, phase 3) proposed one line at the top of
+that box, written by the page's script; the owner moved it forward from
+Jan 6 to Dec 17, for Washington, Oregon and California
+(`kingtides.NEXT_LINE_STATES`). The words are the plan's:
+
+- before a stretch: "Next: Dec 20–30, 2026, highest Dec 23–26 depending on
+  the place." ("highest on Dec 24." when every station peaks the same day)
+- during one: "Under way: Jan 18–27, 2027, highest Jan 20–25 depending on
+  the place."
+- after the calendar's last stretch, and without the script: no line.
+
+How it works:
+
+- **Stretches, not months.** A month line can hold two runs: Washington's
+  December is Dec 8–16 at three stations and Dec 20–30 at all ten, and the
+  month line says "Dec 8–30". `kingtides.stretches` merges the calendar's
+  runs where they overlap or touch, so on Dec 17 the line names Dec 20–30.
+  Each stretch's dates and peaks are its runs' own, the ones in the tables.
+- **The build writes no words for the line.** The box gains one empty,
+  hidden `<p data-kt-next-line>` carrying the state's zone, the two lead
+  words from `copy/king_tides.json` (`nextLine`), and each stretch as
+  [first, last, its dates, the rest of the sentence]. The HTML stays pinned
+  to the season (0024), and the page needs no rebuild for the line to move
+  on.
+- **The script never computes a date or a tide.** It takes today on the
+  state's own clock (its IANA zone), picks the first stretch not yet over,
+  and leads with "Next:" or "Under way:", in bold, as the station page's
+  next-tide line does (0038).
+- Maine and Massachusetts have no line and no script.
+
+**Checked.** `tests/test_king_next_line.py` runs the page's real script
+under Node with a pinned clock: Dec 17 on each of the three calendars,
+during and after the December run, the January run, February, after the
+last stretch, and 11:30 PM against half past midnight Pacific time. The
+dates expected are the ones checked against NOAA's published predictions
+on 2026-11-21 (the plan's section 1). It also checks that the line is built
+empty and hidden right under the box's heading, that every run in the
+tables falls in one stretch, the wording rules (fishing, boating, surfing,
+clamming, tide-pool, swimming and diving words, urgency, safety claims) with
+a negative control, and no line on Maine or Massachusetts.
+`check_site.check_king_calendar` now also requires, on each of the three,
+exactly one line, empty and hidden, in the state's zone, with the build's
+stretches, whose days are the page's own runs merged (worked out again
+from the rows), and its script; and no line elsewhere. Negative controls
+for each.
+
+**Not changed.** No title, description, heading or body text. The IA
+plan's buttons and the datum move stay on Jan 6 to 8. The Dec 17 search
+fixes (growth/tidehours-search-fixes-2026-12) are a separate branch.
+
+**Measured next.** Washington's engaged landings Dec 17 to 27 against 1 in
+6 before (the Dec 28 read).
+
+**Reversible.** Yes: empty `NEXT_LINE_STATES`, or drop the element, the
+script, `stretches`, the copy key and the tests.
 ## 0057: A click on a link to the Tide Hours shop on Etsy is counted (owner, 2026-11-21)
 
 (0055 and 0056 are reserved for other branches.) This entry supersedes one
@@ -3501,8 +3671,6 @@ their `lastmod.json` entries.
 **Reversible.** Yes: build `king_span` and the per-state spans from every
 run again and drop the two functions and the tests.
 
-**For the app:** nothing changes.
-
 ## 0061: Three-town poster sets on the tide gifts page, and the 2027 calendar and moon copy brought up to date (owner, 2026-11-28)
 
 **What changed on Etsy.** On 2026-11-28 the shop listed four Year of
@@ -3531,3 +3699,200 @@ listings now include. Titles in `copy/calendars.json` keep the short
 section copy, and the added words.
 
 **For the app:** nothing changes.
+## 0062: The printed posters on the king-tide pages and the tide gifts page (owner, 2026-11-22)
+
+**Status: approved by the owner on 2026-11-22 (all six decisions as recommended).** Drafted for the owner
+(growth/king-tides-january-2027/POSTER-LINKS-FOR-APPROVAL.md, the
+Recommended options only). It
+joins the Dec 17 king-tide pull request (0067), after the freeze.
+
+On 2026-11-22 the shop listed four printed posters, printed for each order
+by its production partner and shipped to US addresses:
+the San Francisco Tide Poster 2027 (4623311905), Lake Tahoe, Above and
+Below (4623316311), the Moon Phase Calendar 2027 (4623323737) and Denali
+In Profile (4623317837). The owner asked (2026-11-22, item 3 of her plan)
+for one sentence and links on the king-tide pages, for her approval, in
+the Dec 17 pull request.
+
+**King-tide pages.** Only the San Francisco poster draws the tide, so only
+it is named there: on the hub and the California calendar, inside the
+Prints section, after the tide rings sentence (`copy/print_shop.json`,
+`kingPrints.lines.poster`):
+
+- "The San Francisco Tide Poster 2027 is printed on matte paper and
+  shipped to US addresses: every predicted high and low
+  tide of 2027 at the Golden Gate, with the year's highest marked, January
+  21 and 22 among them."
+
+Washington and Oregon are unchanged: no poster is of a place there. The
+moon, Lake Tahoe and Denali posters are not tide products and are not
+named on a king-tide page.
+
+The claim is checked, never assumed (`printshop.year_highest_days`): the
+build fails unless each day the sentence names is a day whose highest
+tide rounds to the year's highest at 9414290 (7.1 ft on January 21 and 22,
+July 3, July 31 and August 1, as the poster marks them), and falls in
+California's January king tides (Jan 19 to 23).
+
+**The tide gifts page.** A "Printed posters" section, second, right after
+the custom prints, lists all four. Its sentence: "Posters printed on matte
+paper for each order and shipped unframed to US addresses. Not digital downloads." Each line's words after its link are
+the first sentence of the listing's own description. The 2027 tide poster
+and moon calendar leave the page on 2028-01-01 (`until`). "first quarter"
+(a moon phase) joins the claim-word exceptions.
+
+**No date, no gift wording, no price, no packaging.** Printful ships smaller
+sizes such as 8x10 flat, not in a tube, so no string names the packaging. The pages go live on Dec 17, after
+the printer's Christmas order-by date (Dec 10), so no sentence names
+Christmas, a delivery date, a gift or a price. Each reads the same on any
+day.
+
+**Privacy and terms.** Unchanged: the privacy page already names the king
+tides pages and the tide gifts page among the pages that link to the shop
+on Etsy, and 0057's sentence covers a click on any of these links, which
+count as `shop_click` `listing`.
+
+**Reversible.** Yes: drop `posters` and the `poster` line from
+`copy/print_shop.json` and the `printed` entries, kind and section.
+
+**For the app:** nothing changes.
+
+## 0063: The made-to-order tide print on the king-tide hub and the tide gifts page (owner, 2026-11-23)
+
+**Status: approved by the owner on 2026-11-23 (P1 and P2 as recommended; P3 not now).** Drafted in
+growth/site-custom-print-2026-11-23/README.md after the shop's first customer sale, an order of the
+original custom tide chart print (listing 4614557132), on 2026-11-23. It joins the Dec 17 king-tide
+pull request (0067, 0062).
+
+**P1, the hub.** `/king-tides/` now ends its Prints section with the made-to-order sentence the WA, OR
+and CA calendars already carry (`kingPrints.lines.custom`, word for word, approved 2026-11-21): "A
+made-to-order tide print can show the predicted tide at a place you choose on one day, a king tide day
+included." `KING_PRINT_PAGES["king-tides/"]` is `("hub", "poster", "custom")`. The hub was the only
+king-tide page that did not link the print and is the top search landing page of the site.
+
+**P2, /tide-gifts/.** The original custom tide chart print is listed first among the custom prints in
+`copy/gifts.json`, with the words "The predicted tide at a place and on a day you choose, with a line of
+your own words, made to order as a digital file that you print." The page says it lists every Tide
+Hours product; before this it reached that listing only through the shop link.
+
+**Not done (P3).** No line on `/tide-calendars/`; look again after the Dec 3 `shop_click` read.
+
+Both add listing links, not shop links, so every page keeps exactly one shop link. Tests:
+`test_king_prints.py` (the hub now ends with the print's link, like the state calendars) and
+`test_gifts.py` (seven made-to-order listings; 76 listings on the page).
+
+## 0067: King-tide search fixes and wording for the December and January runs, and the hub's Prints after the state lines (owner, 2026-11-17, 11-19 and 11-22)
+
+**Number and date.** Drafted as 0061; renumbered 0067 when the poster-sets change took 0061 on main (#70). Held for Dec 17, it ships early: on 2026-11-29 the owner granted an exception to the December freeze for this change and the ones it carries (0049, 0055, 0062, 0063).
+
+(0056 was reserved for the Dec 29 branch, whose change shipped early as
+0058. It was not used.) This carries three approvals, to ship with 0055 on
+Dec 17, before the Dec 20 to 30 run:
+
+- search fixes 1 to 5 (owner, 2026-11-17; growth/tidehours-search-fixes-2026-12);
+- their two amendments (2026-11-19; th-search-opportunities-2026-11-19 items 2 and 4);
+- decisions D2 to D6 of growth/king-tides-january-2027/CTR-2026-11-22.md (2026-11-22, option A each).
+
+Where they overlap, the 11-22 text is used. They build on 0060, which
+names only the king tides under way late in a run.
+
+**The next run and one place's highest tide (fix 1, with the 11-19
+tails).** The Washington, Oregon and California descriptions name the
+state's next run and one place's highest tide in it, from the page's own
+table and datum: "Washington's next king tides are Dec 20–30, 2026.
+Seattle's highest: Dec 26, 7:22 AM, 13.0 ft above MLLW. Times for 10
+places, Puget Sound to Neah Bay." The places are Seattle, Newport (South
+Beach) and San Francisco (Golden Gate), `lead_station` in
+`kingtides.CALENDAR_SEARCH`. The tails keep the searched place words:
+Oregon's ends "Times and heights for 5 places on the Oregon coast.", and
+California's "Times and heights for 16 places.". When the place has no
+run in the days named, the description is 0045's.
+
+**Headings (fix 2, with the 11-19 season).** The three calendars' H1s read
+"Washington king tide schedule 2026–2027, by month" (likewise Oregon and
+California). The hub's H1 reads "King tides 2026–2027 on the West Coast",
+and its next-run H2 before a run reads "When is the next king tide? Dec
+20–30, 2026". "King tides now: …" stays during a run. The Spanish page,
+Maine, Massachusetts and the `id` anchors are unchanged.
+
+**Only the runs still ahead (fix 4).** A calendar's title and description
+take the month's runs that have not ended on the build day, not the
+month's whole span. On Dec 17 Washington's title is "Washington king tides
+Dec 20–30, 2026: Seattle, Puget Sound", not "Dec 8–30". The page body stays
+pinned (0024).
+
+**The hub's state lines link to the calendars (fix 5).** Each English
+state line goes on to "Washington king tide schedule by month", linking
+`/king-tides/washington/`, and likewise Oregon and California. The line's
+own link to the station list stays.
+
+**The hub description (fix 3 and D3).** D3 amends fix 3. The hub
+description is D3's, below, without Seattle's tide.
+
+**"Now" in the calendar descriptions (D2).** On every day of a run, the
+Washington, Oregon and California calendars' descriptions said "next king
+tides are …", while the hub's heading said "King tides now". The searches
+ask "today", "now" and "when is the next". While one of the page's own
+stretches of king-tide days (`kingtides.stretches`, the Next line's of
+0055) is under way on the state's clock, the description leads with
+"Washington king tides now: Dec 20–30, 2026." and names that stretch's
+days, as the Next line's "Under way:" does. Washington's Dec 8–16 stretch
+is over by Dec 17, so "now: Dec 8–30" never occurs. The rest is fix 1's.
+Otherwise it keeps fix 1's "Washington's next king tides are …". Late in a
+run the title (fix 4, runs not ended) can start later than the
+description (the stretch): on Dec 28, "Dec 22–30" and "now: Dec 20–30".
+Maine and Massachusetts are unchanged (`kingtides.NOW_DESCRIPTION_STATES`).
+
+**One date range per state on the hub (D3).** The English description
+was one span for three states. It is now, before a run, "Next king tides:
+Washington Dec 20–30, Oregon and California Dec 21–26, 2026. Day, time and
+height at 31 NOAA stations." and, during one, "King tides now: …" with
+only the states whose runs are under way (0060's runs): from Dec 27,
+"King tides now: Washington Dec 22–30, 2026. …", never Oregon's January
+dates after "now". States share a range only when theirs are equal; the
+year is said once when every range is in one year. The Spanish page is
+unchanged: it has had no native-Spanish review.
+
+**Oregon's title (D4).** "Oregon coast king tides Dec 21–26, 2026: schedule
+by month" (58 characters), from a per-state `title_name` in
+`kingtides.CALENDAR_SEARCH`. "Oregon coast" is in 12 of the 29 visible
+Oregon query impressions. All five stations, Astoria to Port Orford, are on
+the coast. The season title is unchanged.
+
+**California's title (D5).** No change.
+
+**The hub's Prints (D6).** The Prints section moves, word for word, from
+after the 31-place table to right after the three state lines (about
+screen 2 on a phone, not 6.7), the order the calendars already use:
+answer, Prints, detail. This amends 0051 item 1. Sections do not nest, so
+the table, its note and the count of stations without a run follow in a
+box of their own with the same look. `check_site` now refuses a hub whose
+Prints is anywhere else (with a negative control).
+
+**No new claims.** Every date, time and height is the page's own. The new
+words are the approved strings: fix 1's and its tails, fix 2's headings,
+fix 5's link text, D2's "now", D3's "Next king tides:" and "Day, time and
+height at {count} NOAA stations.", and D4's "Oregon coast". No banned word,
+deadline or price. "Now" appears only while the page's own runs are under
+way, and switches by build date, as the hub's heading already does.
+
+**Checked.** `tests/test_king_now_wording.py` covers:
+
+- the calendars' titles and descriptions and the hub's English and Spanish descriptions, exactly, at Dec 17, Dec 21, Dec 28, Jan 5 and Jan 25, and on every day of the Dec 20 to 30 and Jan 18 to 27 runs;
+- each named highest tide against the place's own run;
+- the titles' runs still ahead, and "now" exactly on the days of each stretch, every day from October to March, never on Maine or Massachusetts;
+- the headings and the hub's calendar links, on two builds (Dec 21 and Jan 25) read back.
+
+**Measured next.** The Dec 28 read: king-tide pages Dec 17 to 27 against
+Nov 23 to Dec 1, and the hub's `shop_click` against its Nov 23 to Dec 1
+"before".
+
+**Reversible.** Yes, piece by piece:
+
+- empty `NOW_DESCRIPTION_STATES`;
+- drop `title_name`, the `lead_*` and `h1` fields, `king_hub_states` and the new copy keys;
+- restore the two headings and the month's whole span;
+- move the Prints include back after the table.
+
+**For the app:** nothing changes.
+

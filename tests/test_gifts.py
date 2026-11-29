@@ -449,6 +449,9 @@ LIVE = {
     "4616888829": ("moon", "2027 Moon Phase Poster: US Time Zones", "2026-11-13"),
     "4616911593": ("moon", "2027 Moon Phase Calendar: US Time Zones", "2026-11-13"),
     "4616923752": ("moon", "2027 Moon Phase Poster: Southern Hemisphere", "2026-11-13"),
+    "4628375641": ("moon", "2027 Moon Phase Poster: Full Moon Names", "2026-11-29"),
+    "4628376323": ("moon", "2027 Moon Phase Calendar: Desk Cards", "2026-11-29"),
+    "4628387650": ("moon", "2027 Moon Phase Calendar: Planner Inserts", "2026-11-29"),
     "4617489617": ("sky", "2027 Night Sky Print: New York", "2026-11-14"),
     "4617500424": ("sky", "2027 Night Sky Print: Seattle", "2026-11-14"),
     "4617481843": ("river", "Water Year 2026 Print: Yellowstone River", "2026-11-14"),
@@ -836,11 +839,11 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     custom = main[main.find('id="g-custom"') : main.find('id="g-printed"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 80 listings and the shop.
+    # once each: 40 + 8 + 83 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 80 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 83 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)

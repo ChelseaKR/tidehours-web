@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- The tide gifts page lists three more 2027 moon phase calendars: a full
+  moon names poster, desk calendar cards and planner inserts. The moon
+  section names the four US time zones, the colors (four or five) and the
+  Southern Hemisphere poster's Australia and New Zealand (DECISIONS 0068).
 - Each state page but Florida's shows one place's high and low tide times
   for the day under its first paragraph, dated and in that place's time
   zone, from the same numbers as the station page it links to, and its

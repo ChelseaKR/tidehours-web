@@ -3969,3 +3969,128 @@ here.
 **Reversible.** Yes: remove the three entries and restore the sentence.
 
 **For the app:** nothing changes.
+
+## 0069: A 2027 moon calendar page, with a labeled section that links to the moon posters (2026-11-29)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**Why.** The shop's search demand is in moon calendars, not tide
+calendars, by about 50 to 1 (Etsy Marketplace insights, 30 days to
+2026-11-29: "moon calendar 2027" 1.9k, "lunar calendar 2027" 1.2k, "moon
+phase calendar 2027" 628, against "tide calendar 2027" 47;
+growth/etsy-search-2026-11-29/REPORT.md). tidehours.com ranks for nothing
+about the moon: in Search Console's 28 days to 2026-11-27 no query in the
+reported list names the moon (growth/tidehours-search-2026-11-29.md), and `/tide-calendars/` is the one page that converts (8 clicks
+in 106 impressions at 6.9) because it answers a year-and-calendar query
+("2027 tide calendar" at 1.8). The site already computes the moon for every
+station page (0019), so a year of full moons, phases and eclipses is a
+page it can answer from its own engine.
+
+**A new page, not a section.** The tide gifts page is a list of products
+by kind, titled for tide gifts (0041); a section there could not carry a
+"moon calendar 2027" title or heading, and would put the answer under a
+sales page. The site's pattern for a year-and-calendar search is its own
+page with a footer link (`tide-calendars/`, 0037; `tide-gifts/`, 0041).
+So `moon-calendar/`, from `moon.py`, `copy/moon_page.json` and
+`templates/moon.html.jinja`. The address has no year, as `king-tides/` and
+`tide-calendars/` do not: the year is `moon.YEAR` (2027), and a new year
+is an edit to it and the copy, never the clock (0006).
+
+**What it shows.** Title "Moon calendar 2027: full moon dates and phases |
+Tide Hours" (59 characters); heading "Moon calendar 2027: full moons, moon
+phases and eclipses"; a description that answers first ("2027 full moon
+dates by name, Wolf Moon (January 22) to Cold Moon (December 13), with
+every moon phase and the five eclipses, in US time zones.", 143). Then three
+tables: the 12 full moons by their traditional names with their dates
+and notes (the closest full moon of the year, January 22, "often called a
+supermoon"; the three penumbral eclipses of the moon); every new moon,
+first quarter, full moon and last quarter by month; and the five eclipses.
+Every date is Eastern Time's, and a cell names any of the other five US
+zones (Central, Mountain, Pacific, Alaska, Hawaii) whose date differs
+("August 17 (August 16 in Alaska and Hawaii)"). A short method section
+says how the dates are made and checked, and that the site is not a USNO or
+NASA product.
+
+**Dates, not times.** sky.py's phase instants are within 2 minutes of
+USNO's (0019), and 24 of the 49 in 2027 round to a different minute than
+USNO's, which the shop's moon products print. Every date agrees with USNO's
+in all six zones. The page shows dates only, and sends a reader who wants a
+time to the station page for that day, which names it.
+
+**Names and the supermoon.** The names are the North American almanac
+names in `copy/moon_page.json`, one a month. `moon.full_moons` stops the
+build if a month in any of the six zones has a second full moon, or if the
+full moon nearest the September equinox (computed) is not September's, so
+that a year the names do not fit is edited, not mislabeled. The closest
+full moon is computed (`moon.closest_full`): January 22, over 5,000 km
+nearer than the next.
+
+**Eclipses.** Not computed: they are NASA's (Fred Espenak's eclipse
+tables, instants of greatest eclipse), as the shop's moon products mark
+them (growth/moon-2027-events-2026-11-28/EVENTS.md). `moon.eclipse_problems`
+checks the list against the site's own moon and the build fails on any
+problem: each eclipse falls within an hour of a new moon (the sun) or a
+full moon (the moon), close enough to a node of the moon's orbit for its
+kind, the annular one with the moon's disk smaller than the sun's and the
+total one larger, and no other full or new moon of 2027 is near enough to a
+node to be one (0.05 degrees of slack for the shortened lunar series; July
+18's penumbral eclipse is 0.012 degrees inside the limit and January 22's
+full moon 0.065 outside it). The page says neither eclipse of the sun can
+be seen from the lower 48 states, the listings' approved wording.
+
+**Checked.** `tests/test_moon.py`: all 49 phases of 2027 within 2 minutes of
+USNO's (`tests/fixtures/usno-moon-phases-2027.json`, USNO's
+`api/moon/phases/year?year=2027`, fetched by hand 2026-11-14, SHA-256
+cd7746fc...c560), and every date USNO's in all six zones; the tables word for
+word; the names rule on 2026 (two May full moons) and an October equinox;
+six negative controls on the eclipse list. `scripts/check_site.py`
+`check_moon` recomputes the page and fails the build if its title, heading,
+lead or any table row differs, and the tests sabotage a built page 14 ways
+and show it fails each one.
+
+**The shop section.** Last on the page, under its own heading, "Moon posters
+and calendars from Tide Hours", with "Tide Hours sells 2027 moon phase
+posters and calendars, computed the same way, in its shop on Etsy." and two
+labeled lists: "Printed on matte paper for each order and shipped unframed
+to US addresses:" (the printed grid poster, 4623323737, and the printed
+spiral, 4627403342) and "Digital files that you print:" (the six `moon`
+entries). The lines are the moon entries of `copy/gifts.json` that show in
+the build (`moon.is_moon_gift`: kind `moon`, and `printed` entries titled
+"Moon Phase ..."), with the tide gifts page's titles and plain links (0041):
+no slug, query string, price, image, claim or click event. `check_moon`
+fails the build if the page links to Etsy anywhere else, to a listing the
+build does not show, or twice, and `check_print_shop` leaves the page to it
+while it links to Etsy, as it does the gifts page. With no moon gift showing
+(the test builds, and from 2028), the section and every mention of Etsy
+leave the page.
+
+**The printed spiral joins the gift list.** The printed Moon Phase Spiral
+2027 poster (4627403342, live since 2026-11-28, per the shop's
+Dec 10 edit notes) is added as a `printed` entry, "Moon Phase
+Calendar 2027 Poster: Spiral", `until` 2028-01-01 as the printed grid
+poster. Its `about` is the first sentence of the listing's own description
+as saved in the conversion inventory of 2026-11-29 (the live listing has
+since gained a one-line summary above it). The tide gifts page lists it
+after the grid poster. The digital spiral (4627216628) is not on the gift
+list and is not added here.
+
+**Links to it.** The footer of every English page, after "Tide gifts":
+"Moon calendar 2027". `llms.txt` lists it (it names no shop). In the
+sitemap and `lastmod.json`; the footer link changes every English page
+once, so the first build with it dates every page and IndexNow announces
+every page once (0011, 0028), as 0037's and 0041's footer links did.
+
+**Structured data.** A `Dataset` for the year, named and described by the
+heading and lead, `temporalCoverage` 2027-01-01/2027-12-31, `spatialCoverage`
+the United States (a `Country`, added to the checked vocabulary). No
+`Event`: 0034 rules it out, and nobody organizes a full moon.
+
+**Privacy.** While the page links to Etsy, the privacy page names it among
+the pages that do ("the tide gifts page, the moon calendar page, and the
+station pages ..."). The terms page is unchanged.
+
+**Reversible.** Yes: drop the page from `site.render`, the footer link and
+the `llms.txt` line, `moon.py`, its copy, template, test and fixture,
+`check_moon` and the privacy words; the spiral's gift entry can stay.
+
+**For the app:** nothing changes.

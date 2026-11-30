@@ -182,3 +182,25 @@ def king_tide_nodes(base_url: str, path: str, copy: dict[str, Any], first: str, 
             "dateModified": DATE_MODIFIED,
         }
     ]
+
+
+def moon_nodes(base_url: str, path: str, page: dict[str, Any]) -> list[dict[str, Any]]:
+    """The moon calendar page's Dataset (docs/DECISIONS.md 0069): its
+    year, named and described by the page's own heading and lead. No
+    `Event`: a full moon or an eclipse is not an event anyone organizes
+    (0034)."""
+    year = page["year"]
+    return [
+        {
+            "@context": CONTEXT,
+            "@type": "Dataset",
+            "name": page["heading"],
+            "description": page["lead"],
+            "url": base_url + path,
+            "creator": tide_hours(base_url),
+            "isAccessibleForFree": True,
+            "temporalCoverage": f"{year}-01-01/{year}-12-31",
+            "spatialCoverage": {"@type": "Country", "name": "United States"},
+            "dateModified": DATE_MODIFIED,
+        }
+    ]

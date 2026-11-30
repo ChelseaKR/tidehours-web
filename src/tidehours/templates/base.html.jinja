@@ -74,7 +74,7 @@
     </section>
     <p>{{ t.notice }} {{ t.credit }} <a href="https://tidesandcurrents.noaa.gov/">NOAA Tides and Currents</a></p>
     <p class="foot-read"><a href="/about/#reading"{% if lang != "en" %} hreflang="en"{% endif %}>{{ "Cómo leer una página de mareas" if lang == "es" else "How to read a tide page" }}</a></p>
-    <p><a href="/privacy/">{{ t.privacy }}</a> · <a href="/terms/">{{ t.terms }}</a> · <a href="/about/">{{ t.about }}</a>{% if printables and lang == "en" %} · <a href="/{{ printables.path }}">{{ printables.label }}</a>{% endif %}{% if gifts and lang == "en" %} · <a href="/{{ gifts.path }}">{{ gifts.label }}</a>{% endif %}</p>
+    <p><a href="/privacy/">{{ t.privacy }}</a> · <a href="/terms/">{{ t.terms }}</a> · <a href="/about/">{{ t.about }}</a>{% if printables and lang == "en" %} · <a href="/{{ printables.path }}">{{ printables.label }}</a>{% endif %}{% if gifts and lang == "en" %} · <a href="/{{ gifts.path }}">{{ gifts.label }}</a>{% endif %}{% if moon_link is defined and moon_link and lang == "en" %} · <a href="/{{ moon_link.path }}">{{ moon_link.label }}</a>{% endif %}</p>
     {% if ga4_measurement_id %}
     {#- The control and its messages are in English (_ga4.html.jinja), so a
         page in another language marks them as English (WCAG 3.1.2). -#}

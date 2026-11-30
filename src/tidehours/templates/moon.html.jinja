@@ -1,0 +1,76 @@
+{% extends "base.html.jinja" %}
+{#-
+  One year's full moons, moon phases and eclipses, by date in US time zones
+  (docs/DECISIONS.md 0069, moon.py), computed at build time. The last
+  section, when copy/gifts.json has a moon poster or calendar that shows,
+  links to each with the tide gifts page's plain link (0041): no slug, no
+  query string, no price, no claim, no image and no click event.
+-#}
+{% block title %}{{ moon_page.title }} | Tide Hours{% endblock %}
+{% block description %}{{ moon_page.description }}{% endblock %}
+{% block content %}
+<h1>{{ moon_page.heading }}</h1>
+<p class="lead">{{ moon_page.lead }}</p>
+<p>{{ moon_page.zones }}</p>
+<section aria-labelledby="m-full">
+  <h2 id="m-full">{{ moon_page.full.heading }}</h2>
+  <p>{{ moon_page.full.text }}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="m-full">
+  <table class="events moon" data-moon="full">
+    <thead><tr>{% for c in moon_page.full.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for name, when, also in moon_page.full.rows %}
+      <tr><th scope="row">{{ name }}</th><td>{{ when }}</td><td>{{ also }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<section aria-labelledby="m-phases">
+  <h2 id="m-phases">{{ moon_page.phases.heading }}</h2>
+  <p>{{ moon_page.phases.text }}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="m-phases">
+  <table class="events moon" data-moon="phases">
+    <thead><tr>{% for c in moon_page.phases.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in moon_page.phases.rows %}
+      <tr><th scope="row">{{ row.month }}</th>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<section aria-labelledby="m-eclipses">
+  <h2 id="m-eclipses">{{ moon_page.eclipses.heading }}</h2>
+  <p>{{ moon_page.eclipses.text }}</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="m-eclipses">
+  <table class="events moon" data-moon="eclipses">
+    <thead><tr>{% for c in moon_page.eclipses.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for when, what in moon_page.eclipses.rows %}
+      <tr><th scope="row">{{ when }}</th><td>{{ what }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<section aria-labelledby="m-method">
+  <h2 id="m-method">{{ moon_page.method.heading }}</h2>
+  <p>{{ moon_page.method.text }}</p>
+  <p>{{ moon_page.method.zones }}</p>
+</section>
+{% if moon_page.shop %}
+<section aria-labelledby="m-shop" data-moon-shop>
+  <h2 id="m-shop">{{ moon_page.shop.heading }}</h2>
+  <p>{{ moon_page.shop.text }}</p>
+  {% for label, lines in moon_page.shop.groups %}
+  <p>{{ label }}</p>
+  <ul class="printables">
+  {% for line in lines %}
+    <li data-moon-gift="{{ line.key }}"><a href="{{ line.url }}" rel="{{ moon_page.rel }}">{{ line.title }}</a></li>
+  {% endfor %}
+  </ul>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

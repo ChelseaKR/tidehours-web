@@ -33,6 +33,7 @@ from . import (
     kingtides,
     ktformat,
     llms,
+    moon,
     posters,
     printables,
     printshop,
@@ -1265,6 +1266,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     printed = printables.kind(bool(calendar_of), bool(poster_of))
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
+    moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
     base = cfg.base_url if cfg.base_url.endswith("/") else cfg.base_url + "/"
     common: dict[str, Any] = {
         "ui": {lang: kt["copy"][lang]["chrome"] for lang in ("en", "es")},
@@ -1275,7 +1277,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "amazon_links": bool(cfg.amazon_tag),
         "print_shop": shop,
         "booklet_links": gifts.book_notice(booklets.notice(bool(booklet_of)), gifts.has_books(gift_page)),
-        "shop_links": gifts.shop_notice(printed, shop, gifts.has_etsy(gift_page)),
+        "shop_links": gifts.shop_notice(printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None),
         "printables": printables.link(printed),
         # The state king-tide calendars' Prints section (docs/DECISIONS.md 0051).
         "king_shop_pages": printshop.CALENDAR_PAGES,
@@ -1283,6 +1285,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         # The king-tide print sentences inside those Prints sections (0058).
         "king_prints": printshop.king_prints(shop, cat, kt["seasons"]),
         "gifts": gifts.link(gift_page),
+        "moon_link": moon.link(),
         "retrieved": cat.retrieved,
         "built": now.astimezone(dt.UTC).date().isoformat(),
         "station_count": len(cat.stations),
@@ -1329,6 +1332,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     page("terms/", "terms.html.jinja")
     printables_page(page, calendar_of, poster_of, by_id)
     gifts_page(page, gift_page)
+    page(moon.PATH, "moon.html.jinja", moon_page=moon_page, schema_nodes=schema.moon_nodes(base, moon.PATH, moon_page))
     for lang in ("en", "es"):
         page(
             "king-tides/" if lang == "en" else "es/king-tides/",
@@ -1528,6 +1532,7 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
         "print_shop": printshop.block(cfg.print_shop_url),
         "printables": printables.link(printed),
         "gifts": gifts.link(gift_page),
+        "moon_link": moon.link(),
         "retrieved": cat.retrieved,
         "built": built,
         "station_count": len(cat.stations),
@@ -1543,6 +1548,7 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
         app_store_url=cfg.app_store_url,
         printables_page=printed is not None,
         gifts_page=gift_page is not None,
+        moon_page=True,
     )
     (out / "llms.txt").write_text(llms_txt, encoding="utf-8")
     shutil.copyfile(Path(__file__).parent / "templates" / "style.css", out / "style.css")

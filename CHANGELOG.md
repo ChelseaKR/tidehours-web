@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- The tide gifts page lists seven more printed Above and Below posters,
+  of Crater Lake, Crystal Lake, Glen Lake, Higgins Lake, Lake Huron, Lake
+  Michigan and Lake Superior, and the Ramadan 2027 moon calendar, which
+  the moon calendar page lists too. The moon section says whose Ramadan
+  dates it prints and that the start and end of Ramadan depend on local
+  sighting or the authority you follow (DECISIONS 0071).
 - The tide gifts page lists the printed 2027 moon wall calendar, a
   Gardening by the Moon 2027 calendar, four Sky Almanac 2027 posters (one
   per US time zone) and Temperature Stripes prints of eight towns, in a

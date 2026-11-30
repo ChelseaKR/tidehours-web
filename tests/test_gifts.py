@@ -136,6 +136,27 @@ PRINTED = (
     '<li data-gift="4623311905"><a href="https://www.etsy.com/listing/4623311905" rel="noopener">Tide Poster 2027: '
     "San Francisco</a>. A year of tides at San Francisco, California, printed on matte poster paper and shipped to "
     "you: every predicted high and low tide of 2027, drawn as twelve ribbons, one for each month.</li>\n    "
+    '<li data-gift="4628635091"><a href="https://www.etsy.com/listing/4628635091" rel="noopener">Above and Below '
+    "Poster: Crater Lake</a>. Crater Lake, Oregon, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
+    '<li data-gift="4628655287"><a href="https://www.etsy.com/listing/4628655287" rel="noopener">Above and Below '
+    "Poster: Crystal Lake</a>. Crystal Lake, Benzie County, Michigan, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
+    '<li data-gift="4628668596"><a href="https://www.etsy.com/listing/4628668596" rel="noopener">Above and Below '
+    "Poster: Glen Lake</a>. Glen Lake, Leelanau County, Michigan, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
+    '<li data-gift="4628661618"><a href="https://www.etsy.com/listing/4628661618" rel="noopener">Above and Below '
+    "Poster: Higgins Lake</a>. Higgins Lake, Michigan, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
+    '<li data-gift="4628648155"><a href="https://www.etsy.com/listing/4628648155" rel="noopener">Above and Below '
+    "Poster: Lake Huron</a>. Lake Huron, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
+    '<li data-gift="4628651026"><a href="https://www.etsy.com/listing/4628651026" rel="noopener">Above and Below '
+    "Poster: Lake Michigan</a>. Lake Michigan, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
+    '<li data-gift="4628654922"><a href="https://www.etsy.com/listing/4628654922" rel="noopener">Above and Below '
+    "Poster: Lake Superior</a>. Lake Superior, drawn as 80 stacked profiles of the land and the lake floor: the lake&#39;s shape "
+    "above and below its surface, line by line.</li>\n    "
     '<li data-gift="4623316311"><a href="https://www.etsy.com/listing/4623316311" rel="noopener">Above and Below '
     "Poster: Lake Tahoe</a>. Lake Tahoe, California and Nevada, drawn as 80 stacked profiles of the land and the "
     "lake floor, printed on matte poster paper and shipped to you: the lake&#39;s shape above and below its "
@@ -416,6 +437,18 @@ MOON = (
     '<li data-gift="4616923752"><a href="https://www.etsy.com/listing/4616923752" rel="noopener">2027 Moon Phase '
     "Poster: Southern Hemisphere</a></li>"
 )
+# The Ramadan moon calendar (2026-11-29): its line, and the moon section's
+# sentence that says whose dates it prints and that they are not an
+# announcement.
+RAMADAN = (
+    '<li data-gift="4628666484"><a href="https://www.etsy.com/listing/4628666484" rel="noopener">2027 Moon Phase '
+    "Calendar: Ramadan</a></li>"
+)
+RAMADAN_TEXT = (
+    "The Ramadan calendar shows the moon for the weeks around Ramadan 1448, with the calculated dates of two "
+    "published calendars and room to write your own: the start and end of Ramadan depend on the sighting of the "
+    "new crescent moon where you live, or on the authority you follow."
+)
 SHOP_PRIVACY = (
     "The About and king tides pages, the tide calendars and posters page, the tide gifts page, the moon calendar "
     "page, and the station pages of towns with a printable calendar or poster, link to the Tide Hours shop on Etsy. This site sends "
@@ -474,6 +507,7 @@ LIVE = {
     "4628376323": ("moon", "2027 Moon Phase Calendar: Desk Cards", "2026-11-29"),
     "4628387650": ("moon", "2027 Moon Phase Calendar: Planner Inserts", "2026-11-29"),
     "4628649572": ("moon", "2027 Moon Phase Calendar: Gardening by the Moon", "2026-11-29"),
+    "4628666484": ("moon", "2027 Moon Phase Calendar: Ramadan", "2026-11-29"),
     "4617489617": ("sky", "2027 Night Sky Print: New York", "2026-11-14"),
     "4617500424": ("sky", "2027 Night Sky Print: Seattle", "2026-11-14"),
     "4628622597": ("sky", "2027 Sky Almanac: Eastern Time", "2026-11-29"),
@@ -536,6 +570,13 @@ LIVE = {
     "4618178774": ("normals", "Your Town's Typical Year", "2026-11-15"),
     "4623311905": ("printed", "Tide Poster 2027: San Francisco", "2026-11-22"),
     "4623316311": ("printed", "Above and Below Poster: Lake Tahoe", "2026-11-22"),
+    "4628635091": ("printed", "Above and Below Poster: Crater Lake", "2026-11-29"),
+    "4628655287": ("printed", "Above and Below Poster: Crystal Lake", "2026-11-29"),
+    "4628668596": ("printed", "Above and Below Poster: Glen Lake", "2026-11-29"),
+    "4628661618": ("printed", "Above and Below Poster: Higgins Lake", "2026-11-29"),
+    "4628648155": ("printed", "Above and Below Poster: Lake Huron", "2026-11-29"),
+    "4628651026": ("printed", "Above and Below Poster: Lake Michigan", "2026-11-29"),
+    "4628654922": ("printed", "Above and Below Poster: Lake Superior", "2026-11-29"),
     "4623317837": ("printed", "In Profile Poster: Denali", "2026-11-22"),
     "4623323737": ("printed", "Moon Phase Calendar 2027 Poster: US Time Zones", "2026-11-22"),
     "4627403342": ("printed", "Moon Phase Calendar 2027 Poster: Spiral", "2026-11-28"),
@@ -707,7 +748,7 @@ def test_the_committed_list_is_exactly_the_listings_marked_live() -> None:
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind in NO_YEAR)
     assert {kind: sum(g.kind == kind for g in listed) for kind in NO_YEAR} == {
         "custom": 7, "river": 13, "aurora": 1, "sealevel": 2, "seatemp": 5, "land": 10, "depth": 4,
-        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "stripes": 8, "normals": 1, "printed": 6,
+        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "stripes": 8, "normals": 1, "printed": 13,
     }  # fmt: skip
     assert all(g.station is None and g.about for g in listed if g.kind in ("sunrise", "sky"))
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind == "custom")
@@ -860,7 +901,7 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
         CUSTOM, SOLSTICE, RINGS, SAN_FRANCISCO, MOON, YEAR_IN_TIDES, WEDDING_SIGN, NEW_HOME, NEW_GRANDPARENTS,
         BEACH_VACATION, ADOPTION_DAY, ANY_CITY, OGUNQUIT_RINGS, SUNRISE, SKY, RIVER, TWO_RIVERS, AURORA, SEA_LEVEL,
         SEA_TEMP, LAND, ABOVE_AND_BELOW, TYPICAL_YEAR, RIVER_PROFILE, WATER_LINE, SNOW, ICE, STRIPES, PUGET_SOUND,
-        PRINTED,
+        PRINTED, RAMADAN, RAMADAN_TEXT,
     ):  # fmt: skip
         assert line in main
     # The land and data prints line comes right after the second paragraph.
@@ -878,11 +919,11 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     custom = main[main.find('id="g-custom"') : main.find('id="g-printed"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 98 listings and the shop.
+    # once each: 40 + 8 + 106 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 98 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 106 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)
@@ -1050,8 +1091,9 @@ def test_in_2028_the_page_lists_only_the_entries_with_no_year(tmp_path: Path, ch
     custom prints (the shop's own sentence and the seven made-to-order
     listings), the thirteen river prints, the northern lights print, the
     sea level, sea temperature, land and Above and Below prints, the land
-    and data prints of 0059, the typical year print, and the printed Lake
-    Tahoe and Denali posters (0062); the printed 2027 tide poster and moon
+    and data prints of 0059, the typical year print, and the printed Above
+    and Below posters (Lake Tahoe and the seven lakes of 2026-11-29) and the
+    Denali poster (0062); the printed 2027 tide poster and moon
     calendar leave on their `until` day.
     The made-to-order year-of-daylight print, the sunrise and sunset
     calendars and the night sky prints are of 2027 and leave."""
@@ -1070,7 +1112,7 @@ def test_in_2028_the_page_lists_only_the_entries_with_no_year(tmp_path: Path, ch
         for ref, (kind, _, _) in LIVE.items()
         if kind in NO_YEAR and ref not in PRINTED_2027
     ]
-    assert len(no_year) == 7 + 13 + 1 + 2 + 5 + 10 + 4 + 3 + 2 + 4 + 1 + 8 + 1 + 2
+    assert len(no_year) == 7 + 13 + 1 + 2 + 5 + 10 + 4 + 3 + 2 + 4 + 1 + 8 + 1 + 9
     assert sorted(ETSY_OR_AMAZON.findall(text)) == sorted([SHOP, *no_year])
     assert "amazon" not in "".join(f.read_text(encoding="utf-8").lower() for f in pages(root))
     assert problems(check_site, root, shop=SHOP) == []

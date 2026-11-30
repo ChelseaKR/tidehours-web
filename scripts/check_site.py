@@ -61,6 +61,11 @@ and ClaudeBot fetch every page in the sitemap, read the way those crawlers
 read it (the group that names the crawler, else "*"; the longest matching
 rule wins), and no sitemap page tells a crawler not to keep or quote it
 (noarchive, nocache, nosnippet, max-snippet:0) (0048).
+moon-calendar/ shows exactly the full moons, moon phases and eclipses
+moon.py computes for its year, and links, in its labeled last section only,
+to exactly the moon posters and calendars of copy/gifts.json that show in
+the build, each once with the tide gifts page's plain link; every English
+page's footer links to it once (0069).
 
     uv run python scripts/check_site.py SITE_DIR [--amazon-tag TAG] [--print-shop-url URL] [--booklets FILE]
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
@@ -86,6 +91,7 @@ from tidehours import (
     htmlq,
     kingtides,
     ktformat,
+    moon,
     posters,
     printables,
     printshop,
@@ -1389,6 +1395,7 @@ def check_print_shop(
     calendar_links: dict[str, calendars.Calendar] | None = None,
     poster_links: dict[str, posters.Poster] | None = None,
     gift_etsy: bool = False,
+    moon_etsy: bool | None = None,
 ) -> list[str]:
     """With no shop address, "etsy" appears nowhere. With one, the About page
     and the English king-tide page each link to it exactly once, with that
@@ -1410,7 +1417,12 @@ def check_print_shop(
     page that lists them all, tide-calendars/, is left to check_printables
     and is not held to the rules above (docs/DECISIONS.md 0037). So is the
     tide gifts page while it links to Etsy (`gift_etsy`), which is left to
-    check_gifts (0041)."""
+    check_gifts (0041), and the moon calendar page while it links to a moon
+    poster or calendar (`moon_etsy`; when not given, whether the built page
+    has an Etsy link), which is left to check_moon (0069)."""
+    if moon_etsy is None:
+        moon_file = root / moon.PATH / "index.html"
+        moon_etsy = moon_file.is_file() and ETSY_A.search(moon_file.read_text(encoding="utf-8")) is not None
     want = calendar_links or {}
     want_poster = poster_links or {}
     which = printables.kind(bool(want), bool(want_poster))
@@ -1435,6 +1447,8 @@ def check_print_shop(
             continue
         if gift_etsy and rel == gifts.PATH + "index.html":
             continue
+        if moon_etsy and rel == moon.PATH + "index.html":
+            continue
         if "etsy" not in text.lower():
             if url and rel in link_pages:
                 problems.append(f"{rel}: no shop link with a shop address set")
@@ -1446,7 +1460,7 @@ def check_print_shop(
             text, found = _check_king_prints(rel, text)
             problems += found
             problems += _check_print_shop_page(rel, text, url, rel in link_pages)
-    problems += _check_shop_notice(root, url, which, gift_etsy)
+    problems += _check_shop_notice(root, url, which, gift_etsy, moon_etsy)
     return problems
 
 
@@ -1534,7 +1548,9 @@ def _check_king_prints(rel: str, text: str) -> tuple[str, list[str]]:
 SHOP_NOTICE = re.compile(r'<h2 id="shop">(.*?)</h2>\s*<p>(.*?)</p>', re.S)
 
 
-def _check_shop_notice(root: Path, url: str, which: str | None, gift_etsy: bool = False) -> list[str]:
+def _check_shop_notice(
+    root: Path, url: str, which: str | None, gift_etsy: bool = False, moon_etsy: bool = False
+) -> list[str]:
     """The privacy page's section on the Etsy links is exactly the one
     printables.notice gives for this build: none with no Etsy link, the print
     shop's own sentence with only the shop link, and the sentence that names
@@ -1544,7 +1560,7 @@ def _check_shop_notice(root: Path, url: str, which: str | None, gift_etsy: bool 
     f = root / "privacy" / "index.html"
     if not f.is_file():
         return []
-    expect = gifts.shop_notice(which, printshop.block(url), gift_etsy)
+    expect = gifts.shop_notice(which, printshop.block(url), gift_etsy, moon_etsy)
     found = [(htmllib.unescape(h), htmllib.unescape(p)) for h, p in SHOP_NOTICE.findall(f.read_text(encoding="utf-8"))]
     want = [(expect["heading"], expect["body"])] if expect else []
     if found != want:
@@ -1574,6 +1590,107 @@ def _check_print_shop_page(rel: str, text: str, url: str, link_page: bool) -> li
         tokens = set(found.group(1).split()) if found else set()
         if tokens != set(printshop.REL.split()):
             problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+    return problems
+
+
+MOON_TABLE = re.compile(r'<table class="events moon" data-moon="([a-z]+)">.*?<tbody>(.*?)</tbody>', re.S)
+MOON_ROW = re.compile(r"<tr>(.*?)</tr>", re.S)
+MOON_CELL = re.compile(r"<t[hd][^>]*>(.*?)</t[hd]>", re.S)
+MOON_SHOP = re.compile(r"<section [^>]*data-moon-shop>(.*?)</section>", re.S)
+
+
+def moon_gifts(root: Path, cat: Catalog, listed: list[gifts.Gift]) -> list[gifts.Gift]:
+    """The entries of `listed` that show in this build, worked out from the
+    build as gift_listing does; none when no station page says when the build
+    was made (gift_listing reports that)."""
+    built = build_date(root, cat)
+    if built is None:
+        return []
+    today = until_day(root, cat, built)
+    return [g for g in listed if g.station is None and gifts.shown(g, built, today)]
+
+
+def _cells(row: str) -> list[str]:
+    return [" ".join(htmllib.unescape(TAG.sub("", c)).split()) for c in MOON_CELL.findall(row)]
+
+
+def check_moon(root: Path, html: list[Path], shown: list[gifts.Gift]) -> list[str]:
+    """moon-calendar/ is exactly the page moon.block gives for this build
+    (docs/DECISIONS.md 0069): its title, heading and lead; each full moon's
+    name, date and notes; each month's phase dates; each eclipse. Its only
+    links to Etsy are in its last, labeled section, one for each moon poster
+    or calendar of `shown`, in order, with its title and rel="noopener", no
+    click event, no price, sale or claim word, and Etsy is not in its
+    JSON-LD. Every English page links to it once, and the Spanish page does
+    not."""
+    rel = moon.PATH + "index.html"
+    f = root / rel
+    if not f.is_file():
+        return [f"{rel}: no moon calendar page"]
+    want = moon.block(shown)
+    text = f.read_text(encoding="utf-8")
+    main = text[text.find("<main") : text.find("</main>")]
+    problems: list[str] = []
+    title = [htmllib.unescape(t) for t in TITLE.findall(text)]
+    if title != [f"{want['title']} | Tide Hours"]:
+        problems.append(f"{rel}: title {title}")
+    words = [htmllib.unescape(x) for x in (*H1.findall(main), *MAIN_P.findall(main)[:1])]
+    if words != [want["heading"], want["lead"]]:
+        problems.append(f"{rel}: the heading and lead are {words}")
+    tables = {kind: [_cells(r) for r in MOON_ROW.findall(body)] for kind, body in MOON_TABLE.findall(main)}
+    expect = {
+        "full": [list(r) for r in want["full"]["rows"]],
+        "phases": [[r.month, *r.cells] for r in want["phases"]["rows"]],
+        "eclipses": [list(r) for r in want["eclipses"]["rows"]],
+    }
+    for kind, rows in expect.items():
+        if tables.get(kind) != rows:
+            problems.append(f"{rel}: the {kind} table reads {tables.get(kind)}, expected {rows}")
+    problems += _check_moon_shop(rel, text, main, want)
+    problems += _check_moon_footer(root, html)
+    return problems
+
+
+def _check_moon_shop(rel: str, text: str, main: str, want: dict[str, Any]) -> list[str]:
+    """The moon page's shop section and every Etsy link on the page."""
+    problems: list[str] = []
+    shop = MOON_SHOP.findall(main)
+    lines = want["shop"]["groups"] if want["shop"] else []
+    due = [(line.url, line.title) for _, group in lines for line in group]
+    if (len(shop) == 1) != bool(due):
+        problems.append(f"{rel}: {len(shop)} shop sections for {len(due)} moon gifts")
+    inside = (
+        [(htmllib.unescape(h), htmllib.unescape(TAG.sub("", t))) for h, t in LINK_TEXT.findall(shop[0])] if shop else []
+    )
+    if inside != due:
+        problems.append(f"{rel}: the shop section links to {inside}, expected {due}")
+    outbound = list(ETSY_A.finditer(text))
+    if len(outbound) != len(due):
+        problems.append(f"{rel}: {len(outbound)} links to Etsy, one for each of the {len(due)} moon gifts")
+    for m in outbound:
+        rel_attr = REL_ATTR.search(m.group(0))
+        if rel_attr is None or set(rel_attr.group(1).split()) != set(want["rel"].split()):
+            problems.append(f"{rel}: {htmllib.unescape(m.group(1))} rel is not {want['rel']}")
+        if "data-ga" in m.group(0):
+            problems.append(f"{rel}: a moon gift link carries a click event")
+    if any("etsy" in block.lower() for block in JSON_LD.findall(text)):
+        problems.append(f"{rel}: etsy in JSON-LD")
+    bad = GIFT_FORBIDDEN.findall(htmllib.unescape(TAG.sub(" ", main)))
+    if bad:
+        problems.append(f"{rel}: a price, sale or claim word: {bad}")
+    return problems
+
+
+def _check_moon_footer(root: Path, html: list[Path]) -> list[str]:
+    """Every English page links to the moon page once; the Spanish one not."""
+    problems: list[str] = []
+    href = f'href="/{moon.PATH}"'
+    for page in html:
+        page_text = page.read_text(encoding="utf-8")
+        count = 1 if '<html lang="en">' in page_text else 0
+        if page_text.count(href) != count:
+            where = page.relative_to(root).as_posix()
+            problems.append(f"{where}: {page_text.count(href)} links to {moon.PATH}, exactly {count} expected")
     return problems
 
 
@@ -1611,9 +1728,14 @@ def main(
     problems += undated
     problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page))
     problems += _check_book_notice(root, booklet_links, gifts.has_books(gift_page))
-    problems += check_print_shop(root, html, print_shop_url, calendar_links, poster_links, gifts.has_etsy(gift_page))
+    shown = moon_gifts(root, cat, gifts.load(gifts_file))
+    moon_etsy = any(moon.is_moon_gift(g) for g in shown)
+    problems += check_print_shop(
+        root, html, print_shop_url, calendar_links, poster_links, gifts.has_etsy(gift_page), moon_etsy
+    )
     problems += check_printables(root, html, cat, calendar_links, poster_links)
     problems += check_gifts(root, html, gift_page)
+    problems += check_moon(root, html, shown)
     problems += check_sky(root, cat)
     problems += check_next(root, cat)
     problems += check_hubs(root, cat)

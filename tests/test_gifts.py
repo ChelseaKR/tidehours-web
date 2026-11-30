@@ -143,10 +143,14 @@ PRINTED = (
     '<li data-gift="4623323737"><a href="https://www.etsy.com/listing/4623323737" rel="noopener">Moon Phase '
     "Calendar 2027 Poster: US Time Zones</a>. The phases of the moon for 2027 on one sheet, printed on matte poster "
     "paper and shipped to you: a drawn moon for every day of the year in twelve month rows, with the date and time "
-    "of every new moon, first quarter, full moon and last quarter.</li>\n  </ul>"
+    "of every new moon, first quarter, full moon and last quarter.</li>\n    "
+    '<li data-gift="4627403342"><a href="https://www.etsy.com/listing/4627403342" rel="noopener">Moon Phase '
+    "Calendar 2027 Poster: Spiral</a>. A year of moons as one spiral, printed on matte poster paper and shipped to "
+    "you: every night of 2027 drawn as the real face of the moon, lit to that night&#39;s phase, beginning with "
+    "January 1 at the center and winding clockwise outward to December 31.</li>\n  </ul>"
 )
 # The printed posters that leave the page when 2027 is over (their `until`).
-PRINTED_2027 = ("4623311905", "4623323737")
+PRINTED_2027 = ("4623311905", "4623323737", "4627403342")
 # The custom section's lines, in list order.
 CUSTOMS = [
     "Custom Tide Chart Print",
@@ -396,8 +400,8 @@ MOON = (
     "Poster: Southern Hemisphere</a></li>"
 )
 SHOP_PRIVACY = (
-    "The About and king tides pages, the tide calendars and posters page, the tide gifts page, and the station "
-    "pages of towns with a printable calendar or poster, link to the Tide Hours shop on Etsy. This site sends "
+    "The About and king tides pages, the tide calendars and posters page, the tide gifts page, the moon calendar "
+    "page, and the station pages of towns with a printable calendar or poster, link to the Tide Hours shop on Etsy. This site sends "
     "nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
 )
 BOOKLET_PRIVACY = (
@@ -504,6 +508,7 @@ LIVE = {
     "4623316311": ("printed", "Above and Below Poster: Lake Tahoe", "2026-11-22"),
     "4623317837": ("printed", "In Profile Poster: Denali", "2026-11-22"),
     "4623323737": ("printed", "Moon Phase Calendar 2027 Poster: US Time Zones", "2026-11-22"),
+    "4627403342": ("printed", "Moon Phase Calendar 2027 Poster: Spiral", "2026-11-28"),
 }
 NEW_STATIONS = {
     "4617388180": "8419317", "4617381055": "8536110", "4617393736": "8661070", "4617387277": "8670870",
@@ -671,7 +676,7 @@ def test_the_committed_list_is_exactly_the_listings_marked_live() -> None:
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind in NO_YEAR)
     assert {kind: sum(g.kind == kind for g in listed) for kind in NO_YEAR} == {
         "custom": 7, "river": 13, "aurora": 1, "sealevel": 2, "seatemp": 5, "land": 10, "depth": 4,
-        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "normals": 1, "printed": 4,
+        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "normals": 1, "printed": 5,
     }  # fmt: skip
     assert all(g.station is None and g.about for g in listed if g.kind in ("sunrise", "sky"))
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind == "custom")
@@ -839,11 +844,11 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     custom = main[main.find('id="g-custom"') : main.find('id="g-printed"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 83 listings and the shop.
+    # once each: 40 + 8 + 84 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 83 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 84 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)
@@ -962,7 +967,8 @@ def test_with_the_shop_off_there_is_no_custom_print(tmp_path: Path, lists: dict[
     assert 'data-gift="custom"' not in text and "etsy.com/shop" not in text
     privacy = read(root, "privacy/index.html").replace("&#39;", "'")
     assert (
-        "<p>The tide gifts page links to listings in the Tide Hours shop on Etsy. This site sends nothing to Etsy."
+        "<p>The tide gifts page and the moon calendar page link to listings in the Tide Hours shop on Etsy. This site "
+        "sends nothing to Etsy."
     ) in privacy
     assert problems(check_site, root, gifts_file=lists["test"], calendars_file=lists["no calendars"],
                     posters_file=lists["no posters"]) == []  # fmt: skip
@@ -984,7 +990,10 @@ def test_a_one_town_book_and_the_guam_list(guam: Path, lists: dict[str, Path], c
     ) in text
     assert "Amazon" in read(guam, "terms/index.html")
     privacy = read(guam, "privacy/index.html").replace("&#39;", "'")
-    assert "<p>The About and king tides pages and the tide gifts page link to the Tide Hours shop on Etsy." in privacy
+    assert (
+        "<p>The About and king tides pages, the tide gifts page, and the moon calendar page, link to the Tide Hours "
+        "shop on Etsy."
+    ) in privacy
     assert f"<p>{BOOK_PRIVACY}</p>" in privacy
     assert problems(check_site, guam, shop=SHOP, gifts_file=lists["test"], calendars_file=lists["no calendars"],
                     posters_file=lists["no posters"]) == []  # fmt: skip
@@ -1239,7 +1248,7 @@ SABOTAGE: dict[str, Callable[[Path], None]] = {
     "a footer link on the Spanish page": edit(
         "es/king-tides/index.html", "</footer>", '<a href="/tide-gifts/">Regalos</a></footer>'
     ),
-    "privacy leaves out the page": edit("privacy/index.html", " and the tide gifts page", ""),
+    "privacy leaves out the page": edit("privacy/index.html", " the tide gifts page,", ""),
     "privacy leaves out the book": edit("privacy/index.html", '<h2 id="booklets">', '<h2 id="other">'),
     "about links a listing": edit(
         "about/index.html", "</main>", f'<p><a href="{NOT_LIVE}" rel="noopener">x</a></p></main>'

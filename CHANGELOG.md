@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+- A moon calendar page, `/moon-calendar/`: the 2027 full moons by their
+  traditional names, every moon phase by month and the five eclipses, by
+  date in the six US time zones, computed by the site's own moon and
+  checked against USNO's 2027 phases. Its last section, labeled, links to
+  the printed and digital moon posters and calendars of the gift list. The
+  printed moon spiral poster joins the tide gifts page. Every English
+  page's footer links to the new page (DECISIONS 0069).
 - The tide gifts page lists three more 2027 moon phase calendars: a full
   moon names poster, desk calendar cards and planner inserts. The moon
   section names the four US time zones, the colors (four or five) and the

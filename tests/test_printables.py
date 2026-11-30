@@ -32,6 +32,8 @@ SHOP = "https://www.etsy.com/shop/TideHours"
 # The states of the committed lists' stations.
 STATES = "ME,CA,OR,MA,GA,MD,WA,FL,NH,NC,AK,SC,NJ,DE"
 HUB = "tide-calendars/index.html"
+# Every English footer ends with the moon calendar page (DECISIONS 0069).
+MOON_FOOTER = ' · <a href="/moon-calendar/">Moon calendar 2027</a>'
 FOOTER = ' · <a href="/tide-calendars/">Tide calendars and posters</a>'
 TITLE = "Printable 2027 tide calendars and posters | Tide Hours"
 DESCRIPTION = (
@@ -377,7 +379,7 @@ def test_every_english_footer_links_to_the_page(committed: Path) -> None:
         footer = html[html.index('<footer class="site-footer">') :]
         assert (
             '<p><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/about/">About</a>'
-            f"{FOOTER}</p>" in footer
+            f"{FOOTER}{MOON_FOOTER}</p>" in footer
         ), rel
 
 
@@ -453,10 +455,12 @@ def test_the_words_name_only_what_the_build_has(
     assert [plain(p) for p in re.findall(r"<p[ >].*?</p>", main, re.S)] == [intro, how]
     assert [plain(h) for h in H2.findall(main)] == ["Guam"]
     assert len(LI.findall(main)) == 1 and len(ETSY_A.findall(html)) == 1
-    assert f' · <a href="/tide-calendars/">{footer}</a></p>' in read(root, "")
+    assert f' · <a href="/tide-calendars/">{footer}</a>{MOON_FOOTER}</p>' in read(root, "")
     assert privacy in plain(read(root, "privacy"))
     other = "poster" if fixture == "calendars_only" else "calendar"
-    assert other not in plain(main).lower() and other not in plain(read(root, "privacy")).lower()
+    # The footer's "Moon calendar 2027" (DECISIONS 0069) is not a tide calendar.
+    privacy_text = plain(read(root, "privacy")).lower().replace("moon calendar 2027", "")
+    assert other not in plain(main).lower() and other not in privacy_text
     calendar_file = lists["calendar" if fixture == "calendars_only" else "no calendars"]
     poster_file = lists["poster" if fixture == "posters_only" else "no posters"]
     assert problems(check_site, root, "", calendar_file, poster_file) == []

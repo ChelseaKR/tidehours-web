@@ -35,6 +35,7 @@ TAG = re.compile(r"<[^>]+>")
 VOCABULARY: dict[str, set[str]] = {
     "AdministrativeArea": {"name"},
     "BreadcrumbList": {"itemListElement"},
+    "Country": {"name"},
     "Dataset": {
         "creator",
         "creditText",

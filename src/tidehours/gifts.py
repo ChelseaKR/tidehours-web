@@ -568,11 +568,14 @@ def has_books(listing: dict[str, Any] | None) -> bool:
     return listing is not None and "Amazon" in stores(listing["sections"])
 
 
-def shop_notice(which: str | None, print_shop: dict[str, Any] | None, gift_etsy: bool) -> dict[str, str] | None:
+def shop_notice(
+    which: str | None, print_shop: dict[str, Any] | None, gift_etsy: bool, moon_etsy: bool = False
+) -> dict[str, str] | None:
     """The privacy page's words about the links to Etsy. Without an Etsy
     link on this page, printables.notice's, unchanged (0029, 0035, 0037);
     with one, a sentence that names this page among the pages that link to
-    Etsy. `which` is printables.kind's value."""
+    Etsy, and the moon calendar page while it links to a moon poster or
+    calendar (0069). `which` is printables.kind's value."""
     if not gift_etsy:
         return printables.notice(which, print_shop)
     text = _copy()
@@ -584,6 +587,7 @@ def shop_notice(which: str | None, print_shop: dict[str, Any] | None, gift_etsy:
         *(["the About and king tides pages"] if print_shop else []),
         *([f"the tide {plural} page"] if which else []),
         "the tide gifts page",
+        *(["the moon calendar page"] if moon_etsy else []),
         *([f"the station pages of towns with a printable {one}"] if which else []),
     ]
     joined = places[0] if len(places) == 1 else _join(places) if len(places) == 2 else ", ".join(places[:-1])

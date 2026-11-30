@@ -1,0 +1,49 @@
+{
+  "title": "Moon calendar {year}: full moon dates and phases",
+  "heading": "Moon calendar {year}: full moons, moon phases and eclipses",
+  "description": "{year} full moon dates by name, {firstName} ({firstDate}) to {lastName} ({lastDate}), with every moon phase and the {eclipseCount} eclipses, in US time zones.",
+  "lead": "A lunar calendar for {year}: the {fullCount} full moons by their traditional names, every new moon, first quarter, full moon and last quarter, the year's closest full moon and its {eclipseCount} eclipses, by date in US time zones.",
+  "zones": "Dates are the local date in Eastern Time. Where a date is different in another US time zone, the table says so.",
+  "footer": "Moon calendar {year}",
+  "full": {
+    "heading": "Full moons in {year}",
+    "text": "The names are the traditional ones popularized by North American almanacs. The Harvest Moon is the full moon nearest the September equinox, and the Hunter's Moon is the one after it.",
+    "columns": ["Full moon", "Date", "Also"],
+    "closest": "The closest full moon of {year}, often called a supermoon",
+    "eclipse": "A penumbral eclipse of the moon"
+  },
+  "phases": {
+    "heading": "Moon phases in {year}",
+    "text": "The date of every new moon, first quarter, full moon and last quarter, month by month.",
+    "columns": ["Month", "New moon", "First quarter", "Full moon", "Last quarter"]
+  },
+  "eclipses": {
+    "heading": "Eclipses in {year}",
+    "text": "A penumbral eclipse of the moon is a faint shading that is easy to miss. Neither eclipse of the sun can be seen from the lower 48 states. Eclipse dates are from NASA's eclipse tables by Fred Espenak.",
+    "columns": ["Date", "Eclipse"],
+    "kinds": {
+      "penumbral": "Penumbral eclipse of the moon",
+      "annular": "Annular eclipse of the sun",
+      "total": "Total eclipse of the sun"
+    }
+  },
+  "method": {
+    "heading": "How these dates are made",
+    "text": "Tide Hours computes the moon's phases with the same method as its station pages, after Jean Meeus's astronomical algorithms, and checks every {year} date against the U.S. Naval Observatory's published moon phases in all six time zones. Not a USNO or NASA product. For the time of a phase at one place, see its station page on that day, which gives the time of a new moon, quarter or full moon that falls on it.",
+    "zones": "The time zones are Eastern, Central, Mountain, Pacific, Alaska and Hawaii Time, with daylight saving time where it applies."
+  },
+  "shop": {
+    "heading": "Moon posters and calendars from Tide Hours",
+    "text": "Tide Hours sells {year} moon phase posters and calendars, computed the same way, in its shop on Etsy.",
+    "printed": "Printed on matte paper for each order and shipped unframed to US addresses:",
+    "digital": "Digital files that you print:"
+  },
+  "names": ["Wolf Moon", "Snow Moon", "Worm Moon", "Pink Moon", "Flower Moon", "Strawberry Moon", "Buck Moon", "Sturgeon Moon", "Harvest Moon", "Hunter's Moon", "Beaver Moon", "Cold Moon"],
+  "eclipseList": [
+    {"kind": "annular", "greatest": "2027-02-06T15:59Z"},
+    {"kind": "penumbral", "greatest": "2027-02-20T23:12Z"},
+    {"kind": "penumbral", "greatest": "2027-07-18T16:03Z"},
+    {"kind": "total", "greatest": "2027-08-02T10:06Z"},
+    {"kind": "penumbral", "greatest": "2027-08-17T07:13Z"}
+  ]
+}

@@ -48,7 +48,7 @@ DESCRIPTION = (
     "sets, 2027 tide calendars, moon phase calendars, night sky prints, a northern lights print, river year prints, "
     "sea level prints, sea "
     "temperature prints, land prints, Above and Below prints, River in Profile prints, Water Line prints, Typical "
-    "Year of Snow prints, an Ice Edge by Year print and typical year prints."
+    "Year of Snow prints, an Ice Edge by Year print, Temperature Stripes prints and typical year prints."
 )
 INTRO = (
     "Each one is made by Tide Hours. The tide gifts are drawn from the same tide predictions as this site: art, "
@@ -80,6 +80,7 @@ SECTIONS = [
     "Water Line prints",
     "Typical Year of Snow prints",
     "Ice Edge by Year print",
+    "Temperature Stripes prints",
     "Typical year prints",
 ]
 # The line under the second paragraph that links to the land and data
@@ -87,7 +88,8 @@ SECTIONS = [
 FAMILIES = (
     '<p data-families>Land and data prints on this page: <a href="#g-land">In Profile</a>, <a href="#g-depth">Above '
     'and Below</a>, <a href="#g-riverprofile">River in Profile</a>, <a href="#g-waterline">Water Line</a>, <a '
-    'href="#g-snow">Typical Year of Snow</a> and <a href="#g-ice">Ice Edge by Year</a>.</p>'
+    'href="#g-snow">Typical Year of Snow</a>, <a href="#g-ice">Ice Edge by Year</a> and <a '
+    'href="#g-stripes">Temperature Stripes</a>.</p>'
 )
 # The made-to-order prints of the list: each line's words after the link
 # are the listing's own approved description.
@@ -128,8 +130,9 @@ ADOPTION_DAY = (
 # sentence, then each line, whose words after the link are the first
 # sentence of the listing's own description, in list order.
 PRINTED = (
-    '<h2 id="g-printed">Printed posters</h2>\n  <p>Posters printed on matte paper for each order and shipped '
-    'unframed to US addresses. Not digital downloads.</p>\n  <ul class="printables">\n    '
+    '<h2 id="g-printed">Printed posters</h2>\n  <p>Posters and a wall calendar, printed for each order and shipped '
+    "to US addresses: the posters on matte paper and unframed, the calendar wire-bound, with a hanging loop. Not "
+    'digital downloads.</p>\n  <ul class="printables">\n    '
     '<li data-gift="4623311905"><a href="https://www.etsy.com/listing/4623311905" rel="noopener">Tide Poster 2027: '
     "San Francisco</a>. A year of tides at San Francisco, California, printed on matte poster paper and shipped to "
     "you: every predicted high and low tide of 2027, drawn as twelve ribbons, one for each month.</li>\n    "
@@ -147,10 +150,13 @@ PRINTED = (
     '<li data-gift="4627403342"><a href="https://www.etsy.com/listing/4627403342" rel="noopener">Moon Phase '
     "Calendar 2027 Poster: Spiral</a>. A year of moons as one spiral, printed on matte poster paper and shipped to "
     "you: every night of 2027 drawn as the real face of the moon, lit to that night&#39;s phase, beginning with "
-    "January 1 at the center and winding clockwise outward to December 31.</li>\n  </ul>"
+    "January 1 at the center and winding clockwise outward to December 31.</li>\n    "
+    '<li data-gift="4628633328"><a href="https://www.etsy.com/listing/4628633328" rel="noopener">Moon Phase Wall '
+    "Calendar 2027: US Time Zones</a>. A printed 2027 moon calendar arrives at your door: one 11 x 17 inch wall "
+    "calendar with a cover and twelve month pages, wire-bound at the top with a hanging loop.</li>\n  </ul>"
 )
 # The printed posters that leave the page when 2027 is over (their `until`).
-PRINTED_2027 = ("4623311905", "4623323737", "4627403342")
+PRINTED_2027 = ("4623311905", "4623323737", "4627403342", "4628633328")
 # The custom section's lines, in list order.
 CUSTOMS = [
     "Custom Tide Chart Print",
@@ -183,8 +189,9 @@ SUNRISE = (
     "of the year, a month to a page, with its sunrise, its sunset and how long the sun is up.</li>"
 )
 SKY = (
-    '<h2 id="g-sky">Night sky prints</h2>\n  <p>The 2027 night sky over one city. They show the sky, not the tide. '
-    'Not a USNO or NASA product.</p>\n  <ul class="printables">\n    <li data-gift="4617489617"><a '
+    '<h2 id="g-sky">Night sky prints</h2>\n  <p>The 2027 night sky over one city, or, on a Sky Almanac, over one '
+    "US time zone, computed for a city in it. They show the sky, not the tide. Not a USNO or NASA product.</p>"
+    '\n  <ul class="printables">\n    <li data-gift="4617489617"><a '
     'href="https://www.etsy.com/listing/4617489617" rel="noopener">2027 Night Sky Print: New York</a>. The night '
     "sky of 2027 over New York, New York, on one sheet: every full and new moon, the year&#39;s five eclipses, the "
     "peaks of seven meteor showers, and when each of the five bright planets is up after dusk or before dawn.</li>"
@@ -350,6 +357,16 @@ RIVER_PROFILES = [
     "River in Profile Print: Snake River",
 ]
 WATER_LINES = ["Water Line Print: Great Salt Lake", "Water Line Print: Lake Mead"]
+STRIPES = (
+    '<h2 id="g-stripes">Temperature Stripes prints</h2>\n  <p>Art made from NOAA weather station data. Each stripe '
+    "is one year&#39;s average temperature at one station, as NOAA&#39;s Global Summary of the Year gives it, not "
+    "adjusted for changes of site or instrument; a year with no average from NOAA is left without color. They show "
+    'the temperature of past years, not the tide. Not a forecast. Not a NOAA product.</p>\n  <ul class="printables">'
+    '\n    <li data-gift="4628636714"><a href="https://www.etsy.com/listing/4628636714" rel="noopener">Temperature '
+    "Stripes Print: Ann Arbor</a>. Ann Arbor, Michigan, one stripe per year: an instant download of two ZIP files "
+    "(navy with gold, and cream), each with seven print-ready PDFs from 8 x 10 to 24 x 36 inches.</li>"
+)
+STRIPES_TOWNS = ["Ann Arbor", "Bozeman", "Champaign", "Cheyenne", "Fort Collins", "Green Bay", "Knoxville", "Milton"]
 SNOWS = [
     "Typical Year of Snow Print: Aspen",
     "Typical Year of Snow Print: Jackson",
@@ -359,7 +376,7 @@ SNOWS = [
 # The entries with no year, which the build of January 1, 2028 still lists.
 NO_YEAR = (
     "custom", "river", "aurora", "sealevel", "seatemp", "land", "depth", "riverprofile", "waterline", "snow", "ice",
-    "normals", "printed",
+    "stripes", "normals", "printed",
 )  # fmt: skip
 # The solstice print's sentence: the wording of its live Etsy listing,
 # adapted only to join its first two sentences of the second paragraph.
@@ -456,8 +473,13 @@ LIVE = {
     "4628375641": ("moon", "2027 Moon Phase Poster: Full Moon Names", "2026-11-29"),
     "4628376323": ("moon", "2027 Moon Phase Calendar: Desk Cards", "2026-11-29"),
     "4628387650": ("moon", "2027 Moon Phase Calendar: Planner Inserts", "2026-11-29"),
+    "4628649572": ("moon", "2027 Moon Phase Calendar: Gardening by the Moon", "2026-11-29"),
     "4617489617": ("sky", "2027 Night Sky Print: New York", "2026-11-14"),
     "4617500424": ("sky", "2027 Night Sky Print: Seattle", "2026-11-14"),
+    "4628622597": ("sky", "2027 Sky Almanac: Eastern Time", "2026-11-29"),
+    "4628623251": ("sky", "2027 Sky Almanac: Central Time", "2026-11-29"),
+    "4628623955": ("sky", "2027 Sky Almanac: Mountain Time", "2026-11-29"),
+    "4628624587": ("sky", "2027 Sky Almanac: Pacific Time", "2026-11-29"),
     "4617481843": ("river", "Water Year 2026 Print: Yellowstone River", "2026-11-14"),
     "4617492188": ("river", "Water Year 2026 Print: Russian River", "2026-11-14"),
     "4617493412": ("river", "Water Year 2026 Print: Mississippi River", "2026-11-14"),
@@ -503,12 +525,21 @@ LIVE = {
     "4622949353": ("snow", "Typical Year of Snow Print: Lake Tahoe", "2026-11-21"),
     "4622958854": ("snow", "Typical Year of Snow Print: Park City", "2026-11-21"),
     "4622953483": ("ice", "Ice Edge by Year Print: Grinnell Glacier", "2026-11-21"),
+    "4628636714": ("stripes", "Temperature Stripes Print: Ann Arbor", "2026-11-29"),
+    "4628629499": ("stripes", "Temperature Stripes Print: Bozeman", "2026-11-29"),
+    "4628638016": ("stripes", "Temperature Stripes Print: Champaign", "2026-11-29"),
+    "4628639036": ("stripes", "Temperature Stripes Print: Cheyenne", "2026-11-29"),
+    "4628638470": ("stripes", "Temperature Stripes Print: Fort Collins", "2026-11-29"),
+    "4628627193": ("stripes", "Temperature Stripes Print: Green Bay", "2026-11-29"),
+    "4628626047": ("stripes", "Temperature Stripes Print: Knoxville", "2026-11-29"),
+    "4628635498": ("stripes", "Temperature Stripes Print: Milton", "2026-11-29"),
     "4618178774": ("normals", "Your Town's Typical Year", "2026-11-15"),
     "4623311905": ("printed", "Tide Poster 2027: San Francisco", "2026-11-22"),
     "4623316311": ("printed", "Above and Below Poster: Lake Tahoe", "2026-11-22"),
     "4623317837": ("printed", "In Profile Poster: Denali", "2026-11-22"),
     "4623323737": ("printed", "Moon Phase Calendar 2027 Poster: US Time Zones", "2026-11-22"),
     "4627403342": ("printed", "Moon Phase Calendar 2027 Poster: Spiral", "2026-11-28"),
+    "4628633328": ("printed", "Moon Phase Wall Calendar 2027: US Time Zones", "2026-11-29"),
 }
 NEW_STATIONS = {
     "4617388180": "8419317", "4617381055": "8536110", "4617393736": "8661070", "4617387277": "8670870",
@@ -676,7 +707,7 @@ def test_the_committed_list_is_exactly_the_listings_marked_live() -> None:
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind in NO_YEAR)
     assert {kind: sum(g.kind == kind for g in listed) for kind in NO_YEAR} == {
         "custom": 7, "river": 13, "aurora": 1, "sealevel": 2, "seatemp": 5, "land": 10, "depth": 4,
-        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "normals": 1, "printed": 5,
+        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "stripes": 8, "normals": 1, "printed": 6,
     }  # fmt: skip
     assert all(g.station is None and g.about for g in listed if g.kind in ("sunrise", "sky"))
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind == "custom")
@@ -828,7 +859,8 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     for line in (
         CUSTOM, SOLSTICE, RINGS, SAN_FRANCISCO, MOON, YEAR_IN_TIDES, WEDDING_SIGN, NEW_HOME, NEW_GRANDPARENTS,
         BEACH_VACATION, ADOPTION_DAY, ANY_CITY, OGUNQUIT_RINGS, SUNRISE, SKY, RIVER, TWO_RIVERS, AURORA, SEA_LEVEL,
-        SEA_TEMP, LAND, ABOVE_AND_BELOW, TYPICAL_YEAR, RIVER_PROFILE, WATER_LINE, SNOW, ICE, PUGET_SOUND, PRINTED,
+        SEA_TEMP, LAND, ABOVE_AND_BELOW, TYPICAL_YEAR, RIVER_PROFILE, WATER_LINE, SNOW, ICE, STRIPES, PUGET_SOUND,
+        PRINTED,
     ):  # fmt: skip
         assert line in main
     # The land and data prints line comes right after the second paragraph.
@@ -839,16 +871,18 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
         ("Water Year", RIVERS), ("Sea Level Print", SEA_LEVELS), ("2025 Sea Temperature", SEA_TEMPS),
         ("In Profile Print", LANDS), ("Above and Below Print", DEPTHS), ("River in Profile", RIVER_PROFILES),
         ("Water Line Print", WATER_LINES), ("Typical Year of Snow", SNOWS),
+        ("Temperature Stripes", [f"Temperature Stripes Print: {town}" for town in STRIPES_TOWNS]),
+        ("2027 Sky Almanac", [f"2027 Sky Almanac: {zone} Time" for zone in ("Eastern", "Central", "Mountain", "Pacific")]),
     ):  # fmt: skip
         assert [t for t in titles if t.startswith(prefix)] == want_titles
     custom = main[main.find('id="g-custom"') : main.find('id="g-printed"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 84 listings and the shop.
+    # once each: 40 + 8 + 98 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 84 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 98 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)
@@ -886,7 +920,7 @@ def test_the_land_and_data_prints_words_break_no_wording_rule() -> None:
     copy = json.loads(gifts.COPY.read_text(encoding="utf-8"))
     words = [copy["families"], *(str(v) for k in gifts.FAMILIES for v in copy["sections"][k].values())]
     words += [f"{g.title}. {g.about}" for g in gifts.load(COMMITTED) if g.kind in gifts.FAMILIES]
-    assert len(words) == 1 + 6 * 4 + 24
+    assert len(words) == 1 + 7 * 4 + 24 + 8
     for text in words:
         assert BANNED.search(text) is None, (BANNED.search(text), text)
     for bad in ("Lake Mead in a drought", "the glacier's retreat", "Buy now", "no tracking", "swimming", "surfing"):
@@ -1027,7 +1061,8 @@ def test_in_2028_the_page_lists_only_the_entries_with_no_year(tmp_path: Path, ch
     assert H2.findall(text) == [
         "Custom tide chart prints", "Printed posters", "Northern lights print", "River year prints", "Sea level prints",
         "Sea temperature prints", "Land prints", "Above and Below prints", "River in Profile prints",
-        "Water Line prints", "Typical Year of Snow prints", "Ice Edge by Year print", "Typical year prints",
+        "Water Line prints", "Typical Year of Snow prints", "Ice Edge by Year print", "Temperature Stripes prints",
+        "Typical year prints",
     ]  # fmt: skip
     assert re.findall(r'rel="noopener">(Water Year[^<]*)</a>', text) == RIVERS
     no_year = [
@@ -1035,7 +1070,7 @@ def test_in_2028_the_page_lists_only_the_entries_with_no_year(tmp_path: Path, ch
         for ref, (kind, _, _) in LIVE.items()
         if kind in NO_YEAR and ref not in PRINTED_2027
     ]
-    assert len(no_year) == 7 + 13 + 1 + 2 + 5 + 10 + 4 + 3 + 2 + 4 + 1 + 1 + 2
+    assert len(no_year) == 7 + 13 + 1 + 2 + 5 + 10 + 4 + 3 + 2 + 4 + 1 + 8 + 1 + 2
     assert sorted(ETSY_OR_AMAZON.findall(text)) == sorted([SHOP, *no_year])
     assert "amazon" not in "".join(f.read_text(encoding="utf-8").lower() for f in pages(root))
     assert problems(check_site, root, shop=SHOP) == []

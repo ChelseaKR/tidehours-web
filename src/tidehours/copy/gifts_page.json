@@ -17,7 +17,7 @@
     "printed": {
       "heading": "Printed posters",
       "short": "printed posters",
-      "text": "Posters printed on matte paper for each order and shipped unframed to US addresses. Not digital downloads."
+      "text": "Posters and a wall calendar, printed for each order and shipped to US addresses: the posters on matte paper and unframed, the calendar wire-bound, with a hanging loop. Not digital downloads."
     },
     "daylight": {
       "heading": "Winter solstice print",
@@ -74,12 +74,12 @@
     "moon": {
       "heading": "Moon phase calendars",
       "short": "moon phase calendars",
-      "text": "The {year} phases of the moon, with the year's eclipses, its supermoon and the traditional full moon names marked: the US ones for Eastern, Central, Mountain and Pacific Time, each in four or five colors, and the Southern Hemisphere poster for Australia and New Zealand. They show the moon, not the tide."
+      "text": "The {year} phases of the moon, with the year's eclipses, its supermoon and the traditional full moon names marked: the US ones for Eastern, Central, Mountain and Pacific Time, each in four or five colors, and the Southern Hemisphere poster for Australia and New Zealand. The gardening calendar marks the traditional moon-gardening windows instead, as garden folklore. They show the moon, not the tide."
     },
     "sky": {
       "heading": "Night sky prints",
       "short": "night sky prints",
-      "text": "The {year} night sky over one city. They show the sky, not the tide. Not a USNO or NASA product."
+      "text": "The {year} night sky over one city, or, on a Sky Almanac, over one US time zone, computed for a city in it. They show the sky, not the tide. Not a USNO or NASA product."
     },
     "aurora": {
       "heading": "Northern lights print",
@@ -136,6 +136,12 @@
       "short": "an Ice Edge by Year print",
       "family": "Ice Edge by Year",
       "text": "Art made from U.S. Geological Survey glacier outlines and elevation data. It shows the edge of the ice as mapped in each year printed on it, not the tide. Not a USGS product."
+    },
+    "stripes": {
+      "heading": "Temperature Stripes prints",
+      "short": "Temperature Stripes prints",
+      "family": "Temperature Stripes",
+      "text": "Art made from NOAA weather station data. Each stripe is one year's average temperature at one station, as NOAA's Global Summary of the Year gives it, not adjusted for changes of site or instrument; a year with no average from NOAA is left without color. They show the temperature of past years, not the tide. Not a forecast. Not a NOAA product."
     },
     "normals": {
       "heading": "Typical year prints",

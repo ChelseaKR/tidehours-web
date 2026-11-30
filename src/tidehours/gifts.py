@@ -15,7 +15,8 @@ have no town and no year either (the northern lights print, sea level
 prints, sea temperature prints, land prints and Above and Below prints,
 of the land and the lake floor or seafloor, and the land and data prints
 of 0059: River in Profile, Water Line, Typical Year of Snow and Ice Edge
-by Year), the printed posters of 0062 (printed for each order and shipped,
+by Year, and the Temperature Stripes prints of 0070), the printed posters
+and wall calendar of 0062 and 0070 (printed for each order and shipped,
 no town; a dated one carries `until`), the made-to-order
 typical year print (no town, no year) and printed tide tables on Amazon
 (one or more towns). Every entry there carries `live`, the date its
@@ -72,12 +73,12 @@ COPY = Path(__file__).parent / "copy" / "gifts_page.json"
 ORDER = (
     "custom", "printed", "daylight", "sun", "sunrise", "rings", "posters", "sets", "calendars", "blanket", "stitch", "book", "moon",
     "sky", "aurora", "river", "sealevel", "seatemp", "land", "depth", "riverprofile", "waterline", "snow", "ice",
-    "normals",
+    "stripes", "normals",
 )  # fmt: skip
 # The land and data prints (0059): the sections the line under the page's
 # second paragraph links to, in ORDER. Each one's copy carries `family`, the
 # set's own name, as that line shows it.
-FAMILIES = ("land", "depth", "riverprofile", "waterline", "snow", "ice")
+FAMILIES = ("land", "depth", "riverprofile", "waterline", "snow", "ice", "stripes")
 # The zone an entry's `until` date is read in: the shop's own.
 UNTIL_ZONE = ZoneInfo("America/Los_Angeles")
 # The kinds copy/gifts.json may list, with the keys an entry has and the
@@ -93,7 +94,9 @@ TITLES = {
     # A year of daylight: one city, or "Any City" for the made-to-order one.
     "sun": re.compile(rf"(20[0-9]{{2}}) Year of Daylight Print: {_PLACE}"),
     "sunrise": re.compile(rf"(20[0-9]{{2}}) Sunrise and Sunset Calendar: {_PLACE}"),
-    "sky": re.compile(rf"(20[0-9]{{2}}) Night Sky Print: {_PLACE}"),
+    # A night sky print is of one city; a Sky Almanac (2026-11-29) is of one
+    # US time zone, computed for a city in it.
+    "sky": re.compile(rf"(20[0-9]{{2}}) (?:Night Sky Print|Sky Almanac): {_PLACE}"),
     # Three towns' year-of-tides posters sold together (2026-11-28): the
     # set's own name, not a town, so it has no station page to link.
     "sets": re.compile(rf"(20[0-9]{{2}}) Year of Tides Poster Set: {_PLACE}"),
@@ -123,6 +126,9 @@ TITLES = {
     "waterline": re.compile(rf"Water Line Print: {_PLACE}"),
     "snow": re.compile(rf"Typical Year of Snow Print: {_PLACE}"),
     "ice": re.compile(rf"Ice Edge by Year Print: {_PLACE}"),
+    # One town's temperature stripes (2026-11-29): a stripe for each year of
+    # a NOAA station's record, already over, so no year.
+    "stripes": re.compile(rf"Temperature Stripes Print: {_PLACE}"),
     # A made-to-order year of climate normals: no year, and its title is the
     # listing's own name for it, as a custom print's.
     "normals": re.compile(r"[A-Z][A-Za-z' ]{2,48}[a-z]"),
@@ -130,7 +136,8 @@ TITLES = {
     # downloads. A dated one leaves the page on its `until` day, not by a
     # year of its own, so the title's year is not read.
     "printed": re.compile(
-        rf"(?:Tide Poster 20[0-9]{{2}}|Moon Phase Calendar 20[0-9]{{2}} Poster|Above and Below Poster|"
+        rf"(?:Tide Poster 20[0-9]{{2}}|Moon Phase Calendar 20[0-9]{{2}} Poster|Moon Phase Wall Calendar 20[0-9]{{2}}|"
+        rf"Above and Below Poster|"
         rf"In Profile Poster): {_PLACE}"
     ),
 }
@@ -156,6 +163,7 @@ KEYS = {
     "waterline": {"kind", "listing", "title", "about", "live"},
     "snow": {"kind", "listing", "title", "about", "live"},
     "ice": {"kind", "listing", "title", "about", "live"},
+    "stripes": {"kind", "listing", "title", "about", "live"},
     "normals": {"kind", "listing", "title", "about", "live"},
     "printed": {"kind", "listing", "title", "about", "live"},
 }
@@ -165,15 +173,18 @@ TOWN_KINDS = ("rings", "blanket", "stitch")
 # The kinds with no town, one line each, in list order.
 NO_TOWN = (
     "moon", "daylight", "sun", "sunrise", "sky", "sets", "river", "custom", "aurora", "sealevel", "seatemp", "land", "depth",
-    "riverprofile", "waterline", "snow", "ice", "normals", "printed",
+    "riverprofile", "waterline", "snow", "ice", "stripes", "normals", "printed",
 )  # fmt: skip
 ABOUT = re.compile(r"[A-Z][^<>{}$%\u2605]{19,398}[.]")
 # Phrases in a listing's own words that hold a claim word but name a thing,
 # not a claim: "first home" is the home, not the print, and "the first
 # peaks of the Olympic Mountains" (Puget Sound, 0059) are the land, and
-# "first quarter" (the printed moon calendar, 0062) is a phase of the moon.
+# "first quarter" (the printed moon calendar, 0062) is a phase of the moon,
+# and "at the top" (the printed moon wall calendar, 0070) is where it is bound.
 # Only these are taken out before `about` is checked for a claim.
-NOT_CLAIMS = re.compile(r"\bfirst home\b|\bthe first peaks of the Olympic Mountains\b|\bfirst quarter\b")
+NOT_CLAIMS = re.compile(
+    r"\bfirst home\b|\bthe first peaks of the Olympic Mountains\b|\bfirst quarter\b|\bwire-bound at the top\b"
+)
 # Every kind may carry `until`: the first day, in UNTIL_ZONE, on which the
 # entry no longer shows. A made-to-order seasonal print must carry one.
 OPTIONAL = {"until"}
@@ -198,6 +209,7 @@ ART = (
     "waterline",
     "snow",
     "ice",
+    "stripes",
     "normals",
     "printed",
 )

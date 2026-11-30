@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- The tide gifts page lists the printed 2027 moon wall calendar, a
+  Gardening by the Moon 2027 calendar, four Sky Almanac 2027 posters (one
+  per US time zone) and Temperature Stripes prints of eight towns, in a
+  new section among the land and data prints. The moon calendar page lists
+  the wall calendar and the gardening calendar. The Moon Sign Calendar is
+  left out (DECISIONS 0070).
 - A moon calendar page, `/moon-calendar/`: the 2027 full moons by their
   traditional names, every moon phase by month and the five eclipses, by
   date in the six US time zones, computed by the site's own moon and

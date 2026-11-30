@@ -4094,3 +4094,87 @@ the `llms.txt` line, `moon.py`, its copy, template, test and fixture,
 `check_moon` and the privacy words; the spiral's gift entry can stay.
 
 **For the app:** nothing changes.
+
+## 0070: The moon wall calendar, a gardening moon calendar, four Sky Almanacs and eight Temperature Stripes prints on the tide gifts page (2026-11-29)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**What changed on Etsy.** On the night of 2026-11-29 the shop listed a
+printed 2027 moon wall calendar, 11 x 17, wire-bound, one edition per US
+time zone (4628633328, Printful product 500772609); a printable Gardening by
+the Moon 2027 calendar (4628649572); a Moon Sign Calendar 2027 (4628639759);
+four printable Sky Almanac 2027 posters, one per US time zone (Eastern
+4628622597, Central 4628623251, Mountain 4628623955, Pacific 4628624587);
+and printable Temperature Stripes prints of eight towns (Ann Arbor
+4628636714, Bozeman 4628629499, Champaign 4628638016, Cheyenne 4628639036,
+Fort Collins 4628638470, Green Bay 4628627193, Knoxville 4628626047, Milton
+4628635498). The almanac and stripes ids are the shop's own read-back
+(growth/late-apply-2026-11-29/B-results.json); the wall calendar's is in its
+Printful sync record; the gardening and moon sign ids were given by the
+owner's session and are in no kit file, so they are checked live before
+merge. Ithaca and Spokane stripes were built and held, and the Ramadan moon
+calendar was not listed; none of the three is added. The listings were not
+fetched for this change. A 24 x 36 size was also added to the printed
+posters; the site names no poster size and no price, so nothing changes
+for it.
+
+**The wall calendar** is a `printed` entry, "Moon Phase Wall Calendar 2027:
+US Time Zones" (a new title form beside the printed posters'), `until`
+2028-01-01 as the dated posters. Its `about` is the first sentence of its
+listing's description. Its title starts "Moon Phase ", so the moon calendar
+page (0069) lists it among the printed moon products. The calendar is not a
+poster and its listing does not say matte, so the gifts page's printed
+sentence becomes "Posters and a wall calendar, printed for each order and
+shipped to US addresses: the posters on matte paper and unframed, the
+calendar wire-bound, with a hanging loop. Not digital downloads." and the
+moon page's printed label "Printed for each order and shipped to US
+addresses:". "wire-bound at the top" joins the claim-word exceptions
+("top" is where it is bound).
+
+**Gardening by the Moon** joins the `moon` kind as "2027 Moon Phase
+Calendar: Gardening by the Moon", and so the moon page's digital list. Its
+phases are the same USNO-checked phases. It marks the traditional
+moon-gardening windows, not the eclipses, supermoon or full moon names, so
+the moon section adds: "The gardening calendar marks the traditional
+moon-gardening windows instead, as garden folklore."
+
+**The Sky Almanacs** join the `sky` kind (night sky prints), with a second
+title form, "2027 Sky Almanac: Eastern Time" (and Central, Mountain,
+Pacific). Each is computed for one city in its zone (New York, Chicago,
+Denver, Los Angeles), so the section's sentence becomes "The 2027 night sky
+over one city, or, on a Sky Almanac, over one US time zone, computed for a
+city in it." Each `about` is its listing's first sentence. They are not moon
+products and are not on the moon calendar page.
+
+**The Temperature Stripes prints** are a new no-town, no-year kind,
+`stripes` ("Temperature Stripes Print: Town"), one of the land and data
+prints of 0059: their section, "Temperature Stripes prints", sits after
+the Ice Edge by Year print and before the typical year prints, and the
+line under the second paragraph names it. The section's sentence says what
+they show and no more, as 0059 asks ("no claim about climate"): "Art made
+from NOAA weather station data. Each stripe is one year's average
+temperature at one station, as NOAA's Global Summary of the Year gives it,
+not adjusted for changes of site or instrument; a year with no average from
+NOAA is left without color. They show the temperature of past years, not
+the tide. Not a forecast. Not a NOAA product." Each `about` is the
+listing's first sentence. The site already lists NOAA weather data art (the
+typical year print, the snow prints), so these are comparable gifts.
+
+**Left out: the Moon Sign Calendar.** It shows the moon's zodiac sign, from
+its own longitude series, not the site's moon. The `moon` kind's title form
+("Moon Phase Calendar: ...") would misname it, the moon section's sentence
+does not describe it, and the moon calendar page's shop sentence says its
+products are "computed the same way" as the page. Adding it would need its
+own kind and wording, for the owner to decide.
+
+**Tests.** `tests/test_gifts.py`: the committed list (98 entries), the
+page word for word (the printed, sky and stripes sections, the families
+line, the description, 40 + 8 + 98 listings and the shop), the 2028 build
+(the stripes stay; the dated wall calendar leaves), and the land and data
+prints' wording rule over the stripes copy. `tests/test_moon.py`: the moon
+page's shop links.
+
+**Reversible.** Yes: remove the 14 entries, the `stripes` kind and section,
+the two title forms, the claim-word exception and the added words.
+
+**For the app:** nothing changes.

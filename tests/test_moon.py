@@ -67,6 +67,7 @@ SHOP_LINKS = [
     ("https://www.etsy.com/listing/4628376323", "2027 Moon Phase Calendar: Desk Cards"),
     ("https://www.etsy.com/listing/4628387650", "2027 Moon Phase Calendar: Planner Inserts"),
     ("https://www.etsy.com/listing/4628649572", "2027 Moon Phase Calendar: Gardening by the Moon"),
+    ("https://www.etsy.com/listing/4628666484", "2027 Moon Phase Calendar: Ramadan"),
 ]
 
 

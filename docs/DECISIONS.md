@@ -4178,3 +4178,60 @@ page's shop links.
 the two title forms, the claim-word exception and the added words.
 
 **For the app:** nothing changes.
+
+## 0071: Seven printed Above and Below lake posters and the Ramadan 2027 moon calendar on the tide gifts page (2026-11-29)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**What changed on Etsy.** Late on 2026-11-29, after 0070, the shop listed
+seven printed Above and Below posters in the Lake Tahoe layout (4623316311,
+0062), each printed for the order by its production partner and shipped to
+US addresses: Crater Lake (4628635091), Crystal Lake, Benzie County
+(4628655287), Glen Lake, Leelanau County (4628668596), Higgins Lake
+(4628661618), Lake Huron (4628648155), Lake Michigan (4628651026) and Lake
+Superior (4628654922). Each id and its Active state are in the shop's own
+read-back (growth/lake-depth-series-2026-11-29/_listing-live/readback/), and
+each description there matches the kit's. It also listed the printable
+Ramadan 2027 Moon Calendar (4628666484), whose copy is
+growth/moon-adjacent-2026-11-29/ramadan-moon-calendar/FIELDS.txt. Its id was
+given by the owner's session and is in no kit file, so it is checked live
+before merge. The listings were not fetched for this change.
+
+**The lake posters** are `printed` entries with the Tahoe poster's title
+form, "Above and Below Poster: Lake", listed before it in order by place
+(Crater Lake to Lake Superior, then Lake Tahoe). Each `about` is the first
+sentence of the listing's second paragraph, word for word ("Crater Lake,
+Oregon, drawn as 80 stacked profiles of the land and the lake floor: the
+lake's shape above and below its surface, line by line."). The listing's
+first paragraph is what arrives and how it ships, which the section's own
+sentence already says. The section's sentence, title form and claim-word
+exceptions are unchanged, and no size, price or exaggeration is named. They
+are not moon products and are not on the moon calendar page; the digital
+Crater Lake Above and Below print (4618908156) stays where it is.
+
+**The Ramadan calendar** joins the `moon` kind as "2027 Moon Phase
+Calendar: Ramadan", after the gardening calendar, and so the moon calendar
+page's list of digital files (0069). It fits where the Moon Sign Calendar
+did not (0070): it draws the moon each day from January 31 to March 13,
+2027, with the four phases, from the same USNO-checked phases as the other
+moon calendars, so the title form names it and the moon page's "computed
+the same way" is true of it. Its Ramadan dates are not the site's: they are
+the published Fiqh Council of North America and Umm al-Qura calendars',
+which the calendar names, as the moon page's eclipses are NASA's. So the
+moon section adds a sentence in the listing's own terms: "The Ramadan
+calendar shows the moon for the weeks around Ramadan 1448, with the
+calculated dates of two published calendars and room to write your own:
+the start and end of Ramadan depend on the sighting of the new crescent
+moon where you live, or on the authority you follow." No page names a
+Ramadan date. It has no `until`: it is a 2027 calendar and leaves with the
+year, as the others do, so the sentence and the line leave together.
+
+**Tests.** `tests/test_gifts.py`: the committed list (106 entries), the
+printed section word for word with the seven new lines, the Ramadan line
+and sentence, 40 + 8 + 106 listings and the shop, and the 2028 build (the
+seven lake posters stay; the Ramadan calendar leaves). `tests/test_moon.py`:
+the moon page's shop links.
+
+**Reversible.** Yes: remove the eight entries and the moon sentence.
+
+**For the app:** nothing changes.

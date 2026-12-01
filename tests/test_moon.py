@@ -175,11 +175,11 @@ def test_date_text() -> None:
 
 def test_title_and_description_fit() -> None:
     block = moon.block([])
-    assert block["title"] == "Moon calendar 2027: full moon dates and phases"
+    assert block["title"] == "Moon calendar 2027: full moon names and phases"
     assert len(block["title"] + " | Tide Hours") <= site.TITLE_MAX
     assert block["description"] == (
-        "2027 full moon dates by name, Wolf Moon (January 22) to Cold Moon (December 13), with every moon "
-        "phase and the five eclipses, in US time zones."
+        "2027 full moon dates and names, Wolf Moon (January 22) to Cold Moon (December 13), every moon "
+        "phase and the five eclipses, in Eastern to Pacific Time."
     )
     assert len(block["description"]) <= site.DESCRIPTION_MAX
 
@@ -224,8 +224,12 @@ def main_text(root: Path) -> str:
 
 def test_the_published_page(published: Path, check_site: Any) -> None:
     text = (published / PAGE).read_text(encoding="utf-8")
-    assert "<title>Moon calendar 2027: full moon dates and phases | Tide Hours</title>" in text
-    assert "<h1>Moon calendar 2027: full moons, moon phases and eclipses</h1>" in text
+    assert "<title>Moon calendar 2027: full moon names and phases | Tide Hours</title>" in text
+    assert "<h1>Moon calendar 2027: full moon names, moon phases and eclipses</h1>" in text
+    assert '<h2 id="m-full">Full moon names and dates in 2027</h2>' in text
+    assert '<h2 id="m-phases">Moon phases in 2027, month by month</h2>' in text
+    assert "Where the date is different in Central, Mountain, Pacific, Alaska or Hawaii Time" in text
+    assert '<p><a href="/#states">Find a station page by state</a></p>' in text
     links = [
         (htmllib.unescape(h), htmllib.unescape(TAG.sub("", t)))
         for h, t in re.findall(r'<a href="(https://www\.etsy\.com/[^"]*)" rel="noopener">(.*?)</a>', text)

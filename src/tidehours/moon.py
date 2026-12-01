@@ -374,6 +374,7 @@ def block(gifts_shown: list[Gift], year: int = YEAR) -> dict[str, Any]:
             "heading": copy["method"]["heading"],
             "text": fill(copy["method"]["text"]),
             "zones": copy["method"]["zones"],
+            "stations": copy["method"]["stations"],
         },
         "shop": shop(gifts_shown),
         "rel": REL,

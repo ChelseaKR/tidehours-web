@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- The moon calendar page's title, heading, description and section
+  headings name the full moon names and Pacific Time, which people search
+  for, and its method section links to the station pages by state, where
+  the time of a phase is given (DECISIONS 0072).
 - The tide gifts page lists seven more printed Above and Below posters,
   of Crater Lake, Crystal Lake, Glen Lake, Higgins Lake, Lake Huron, Lake
   Michigan and Lake Superior, and the Ramadan 2027 moon calendar, which

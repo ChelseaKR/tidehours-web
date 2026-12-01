@@ -4235,3 +4235,44 @@ the moon page's shop links.
 **Reversible.** Yes: remove the eight entries and the moon sentence.
 
 **For the app:** nothing changes.
+
+## 0072: Moon calendar page words that match the searches, and a link to the station pages (2026-11-30)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**Why.** The searches that reach the moon products are "moon calendar
+2027", "moon phase calendar 2027", "lunar calendar 2027", "full moon
+calendar 2027", "full moon names 2027" and "moon calendar 2027 pacific
+time" (0069). The page answered them, but its title and headings did not
+say "names", and "Pacific" appeared only in a table note and the method
+section. A search for "moon phase calendar 2027 pacific time" is led by
+Griffith Observatory's Pacific Time table and USNO's phases, both with
+times.
+
+**What changed.** Only words, one link and the tests that pin them:
+
+- Title "Moon calendar 2027: full moon names and phases | Tide Hours"
+  (59 characters, under TITLE_MAX); heading "Moon calendar 2027: full moon
+  names, moon phases and eclipses".
+- Description "2027 full moon dates and names, Wolf Moon (January 22) to
+  Cold Moon (December 13), every moon phase and the five eclipses, in
+  Eastern to Pacific Time." (150, under DESCRIPTION_MAX). The page's
+  Dataset JSON-LD takes the new heading as its name, as before.
+- The line under the lead names the five other zones, Pacific among them,
+  and says a date with no note is the same in all six.
+- Section headings "Full moon names and dates in 2027" and "Moon phases in
+  2027, month by month".
+- The method section, which already sends a reader to a station page for
+  the time of a phase, links to the home page's states list
+  ("Find a station page by state").
+
+**Not changed.** No times: the page shows dates only (0069), and a
+Pacific Time table with times would repeat what each station page gives.
+No new JSON-LD type, no `Event` or `FAQPage` (0034). The share image is
+still the site's tide curve; a moon share image is a separate change. The
+tide gifts page's moon section does not link to this page: every English
+page links to it once, in the footer, and check_site holds that count.
+
+**Reversible.** Yes: restore the copy and drop the link.
+
+**For the app:** nothing changes.

@@ -1,19 +1,19 @@
 {
-  "title": "Moon calendar {year}: full moon dates and phases",
-  "heading": "Moon calendar {year}: full moons, moon phases and eclipses",
-  "description": "{year} full moon dates by name, {firstName} ({firstDate}) to {lastName} ({lastDate}), with every moon phase and the {eclipseCount} eclipses, in US time zones.",
+  "title": "Moon calendar {year}: full moon names and phases",
+  "heading": "Moon calendar {year}: full moon names, moon phases and eclipses",
+  "description": "{year} full moon dates and names, {firstName} ({firstDate}) to {lastName} ({lastDate}), every moon phase and the {eclipseCount} eclipses, in Eastern to Pacific Time.",
   "lead": "A lunar calendar for {year}: the {fullCount} full moons by their traditional names, every new moon, first quarter, full moon and last quarter, the year's closest full moon and its {eclipseCount} eclipses, by date in US time zones.",
-  "zones": "Dates are the local date in Eastern Time. Where a date is different in another US time zone, the table says so.",
+  "zones": "Dates are the local date in Eastern Time. Where the date is different in Central, Mountain, Pacific, Alaska or Hawaii Time, the table says so; any date with no note is the same in all six.",
   "footer": "Moon calendar {year}",
   "full": {
-    "heading": "Full moons in {year}",
+    "heading": "Full moon names and dates in {year}",
     "text": "The names are the traditional ones popularized by North American almanacs. The Harvest Moon is the full moon nearest the September equinox, and the Hunter's Moon is the one after it.",
     "columns": ["Full moon", "Date", "Also"],
     "closest": "The closest full moon of {year}, often called a supermoon",
     "eclipse": "A penumbral eclipse of the moon"
   },
   "phases": {
-    "heading": "Moon phases in {year}",
+    "heading": "Moon phases in {year}, month by month",
     "text": "The date of every new moon, first quarter, full moon and last quarter, month by month.",
     "columns": ["Month", "New moon", "First quarter", "Full moon", "Last quarter"]
   },
@@ -30,7 +30,8 @@
   "method": {
     "heading": "How these dates are made",
     "text": "Tide Hours computes the moon's phases with the same method as its station pages, after Jean Meeus's astronomical algorithms, and checks every {year} date against the U.S. Naval Observatory's published moon phases in all six time zones. Not a USNO or NASA product. For the time of a phase at one place, see its station page on that day, which gives the time of a new moon, quarter or full moon that falls on it.",
-    "zones": "The time zones are Eastern, Central, Mountain, Pacific, Alaska and Hawaii Time, with daylight saving time where it applies."
+    "zones": "The time zones are Eastern, Central, Mountain, Pacific, Alaska and Hawaii Time, with daylight saving time where it applies.",
+    "stations": "Find a station page by state"
   },
   "shop": {
     "heading": "Moon posters and calendars from Tide Hours",

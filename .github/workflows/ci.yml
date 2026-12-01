@@ -28,7 +28,12 @@ permissions:
 jobs:
   verify:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
-    timeout-minutes: 20
+    # Measured 2026-11-30 on a hosted runner: 16.7 to 19.2 minutes a run,
+    # nearly all of it the tests (1,901 tests, 17:51 of an 18:41 run), up
+    # from about 14 a week before. At the old limit of 20 a run was cut off
+    # with every test passing, which reads as "cancelled" and blocks the
+    # merge. 40 is twice the measured time; raise it before a run nears 30.
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:

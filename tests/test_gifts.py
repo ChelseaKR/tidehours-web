@@ -130,8 +130,9 @@ ADOPTION_DAY = (
 # sentence, then each line, whose words after the link are the first
 # sentence of the listing's own description, in list order.
 PRINTED = (
-    '<h2 id="g-printed">Printed posters</h2>\n  <p>Posters and a wall calendar, printed for each order and shipped '
-    "to US addresses: the posters on matte paper and unframed, the calendar wire-bound, with a hanging loop. Not "
+    '<h2 id="g-printed">Printed posters</h2>\n  <p>Posters, a canvas, a throw blanket, a jigsaw puzzle and a wall '
+    "calendar, printed for each order and shipped to US addresses: the posters on matte paper, unframed except the framed poster, which comes in a black "
+    "wood frame; the canvas stretched over wood; the calendar wire-bound, with a hanging loop. Not "
     'digital downloads.</p>\n  <ul class="printables">\n    '
     '<li data-gift="4623311905"><a href="https://www.etsy.com/listing/4623311905" rel="noopener">Tide Poster 2027: '
     "San Francisco</a>. A year of tides at San Francisco, California, printed on matte poster paper and shipped to "
@@ -172,12 +173,38 @@ PRINTED = (
     "Calendar 2027 Poster: Spiral</a>. A year of moons as one spiral, printed on matte poster paper and shipped to "
     "you: every night of 2027 drawn as the real face of the moon, lit to that night&#39;s phase, beginning with "
     "January 1 at the center and winding clockwise outward to December 31.</li>\n    "
+    '<li data-gift="4632353130"><a href="https://www.etsy.com/listing/4632353130" rel="noopener">Moon Phase '
+    "Calendar 2027 Framed Poster: Spiral</a>. A year of moons as one spiral, printed on matte poster paper, framed "
+    "in black wood and shipped to you ready to hang: every night of 2027 drawn as the real face of the moon, lit to "
+    "that night&#39;s phase, beginning with January 1 at the center and winding clockwise outward to December "
+    "31.</li>\n    "
+    '<li data-gift="4632373313"><a href="https://www.etsy.com/listing/4632373313" rel="noopener">Moon Phase '
+    "Calendar 2027 Canvas: Spiral</a>. A year of moons as one spiral, printed on canvas: every night of 2027 drawn "
+    "as the real face of the moon, lit to that night&#39;s phase, beginning with January 1 at the center and "
+    "winding clockwise outward to December 31.</li>\n    "
+    '<li data-gift="4632379653"><a href="https://www.etsy.com/listing/4632379653" rel="noopener">Moon Phase '
+    "Calendar 2027 Blanket: Spiral</a>. A year of moons as one spiral, printed on a soft throw blanket: every night "
+    "of 2027 drawn as the real face of the moon, lit to that night&#39;s phase, beginning with January 1 at the "
+    "center and winding clockwise outward to December 31.</li>\n    "
+    '<li data-gift="4632382751"><a href="https://www.etsy.com/listing/4632382751" rel="noopener">Moon Phase '
+    "Calendar 2027 Puzzle: Spiral</a>. A year of moons as one spiral, printed as a jigsaw puzzle: every night of "
+    "2027 drawn as the real face of the moon, lit to that night&#39;s phase, beginning with January 1 at the "
+    "center and winding clockwise outward to December 31.</li>\n    "
     '<li data-gift="4628633328"><a href="https://www.etsy.com/listing/4628633328" rel="noopener">Moon Phase Wall '
     "Calendar 2027: US Time Zones</a>. A printed 2027 moon calendar arrives at your door: one 11 x 17 inch wall "
     "calendar with a cover and twelve month pages, wire-bound at the top with a hanging loop.</li>\n  </ul>"
 )
 # The printed posters that leave the page when 2027 is over (their `until`).
-PRINTED_2027 = ("4623311905", "4623323737", "4627403342", "4628633328")
+PRINTED_2027 = (
+    "4623311905",
+    "4623323737",
+    "4627403342",
+    "4632353130",
+    "4632373313",
+    "4632379653",
+    "4632382751",
+    "4628633328",
+)
 # The custom section's lines, in list order.
 CUSTOMS = [
     "Custom Tide Chart Print",
@@ -582,6 +609,10 @@ LIVE = {
     "4623323737": ("printed", "Moon Phase Calendar 2027 Poster: US Time Zones", "2026-11-22"),
     "4627403342": ("printed", "Moon Phase Calendar 2027 Poster: Spiral", "2026-11-28"),
     "4628633328": ("printed", "Moon Phase Wall Calendar 2027: US Time Zones", "2026-11-29"),
+    "4632353130": ("printed", "Moon Phase Calendar 2027 Framed Poster: Spiral", "2026-12-04"),
+    "4632373313": ("printed", "Moon Phase Calendar 2027 Canvas: Spiral", "2026-12-04"),
+    "4632379653": ("printed", "Moon Phase Calendar 2027 Blanket: Spiral", "2026-12-04"),
+    "4632382751": ("printed", "Moon Phase Calendar 2027 Puzzle: Spiral", "2026-12-04"),
 }
 NEW_STATIONS = {
     "4617388180": "8419317", "4617381055": "8536110", "4617393736": "8661070", "4617387277": "8670870",
@@ -750,7 +781,7 @@ def test_the_committed_list_is_exactly_the_listings_marked_live() -> None:
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind in NO_YEAR)
     assert {kind: sum(g.kind == kind for g in listed) for kind in NO_YEAR} == {
         "custom": 7, "river": 13, "aurora": 1, "sealevel": 2, "seatemp": 5, "land": 10, "depth": 4,
-        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "stripes": 8, "normals": 1, "printed": 13,
+        "riverprofile": 3, "waterline": 2, "snow": 4, "ice": 1, "stripes": 8, "normals": 1, "printed": 17,
     }  # fmt: skip
     assert all(g.station is None and g.about for g in listed if g.kind in ("sunrise", "sky"))
     assert all(g.year is None and g.station is None and g.about for g in listed if g.kind == "custom")
@@ -921,11 +952,11 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
     custom = main[main.find('id="g-custom"') : main.find('id="g-printed"')]
     assert re.findall(r'listing/\d+" rel="noopener">([^<]*)</a>', custom) == CUSTOMS
     # Every calendar and poster the station pages show, and every live gift,
-    # once each: 40 + 8 + 106 listings and the shop.
+    # once each: 40 + 8 + 110 listings and the shop.
     hrefs = ETSY_OR_AMAZON.findall(main)
     want = {c.url for c in calendars.load().values()} | {p.url for p in posters.load().values()}
     want |= {g.url for g in gifts.load(COMMITTED)} | {SHOP}
-    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 106 + 1
+    assert sorted(hrefs) == sorted(want) and len(hrefs) == 40 + 8 + 110 + 1
     # Within a kind, by town.
     section = main[main.find('id="g-calendars"') : main.find('id="g-moon"')]
     towns = re.findall(r'<a href="/stations/\d+/">([^<]*)</a>', section)
@@ -936,14 +967,17 @@ def test_the_published_page_word_for_word(published: Path, check_site: Any) -> N
 def test_no_page_links_to_a_paused_pattern_listing(published: Path) -> None:
     """The tide blanket and cross-stitch pattern listings are paused on
     Etsy: no file of the published build names one, and the page has no
-    pattern section or pattern words in its description."""
+    pattern section or pattern words in its description. The printed moon
+    spiral throw blanket (0074) is not a pattern, so only the patterns'
+    own words are refused, not the word "blanket"."""
     for f in published.rglob("*"):
         if f.is_file() and f.suffix in {".html", ".xml", ".txt", ".json"}:
             text = f.read_text(encoding="utf-8")
             assert not [ref for ref in PAUSED if ref in text], f
     page = read(published, PAGE)
     assert 'id="g-blanket"' not in page and 'id="g-stitch"' not in page
-    assert "blanket" not in page.lower() and "cross-stitch" not in page.lower()
+    lower = page.lower()
+    assert "tide blanket" not in lower and "blanket pattern" not in lower and "cross-stitch" not in lower
 
 
 # The standing wording rules (as tests/test_king_prints.py, with "surface" a

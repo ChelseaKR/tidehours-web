@@ -59,6 +59,10 @@ ECLIPSE_ROWS = [
 SHOP_LINKS = [
     ("https://www.etsy.com/listing/4623323737", "Moon Phase Calendar 2027 Poster: US Time Zones"),
     ("https://www.etsy.com/listing/4627403342", "Moon Phase Calendar 2027 Poster: Spiral"),
+    ("https://www.etsy.com/listing/4632353130", "Moon Phase Calendar 2027 Framed Poster: Spiral"),
+    ("https://www.etsy.com/listing/4632373313", "Moon Phase Calendar 2027 Canvas: Spiral"),
+    ("https://www.etsy.com/listing/4632379653", "Moon Phase Calendar 2027 Blanket: Spiral"),
+    ("https://www.etsy.com/listing/4632382751", "Moon Phase Calendar 2027 Puzzle: Spiral"),
     ("https://www.etsy.com/listing/4628633328", "Moon Phase Wall Calendar 2027: US Time Zones"),
     ("https://www.etsy.com/listing/4616888829", "2027 Moon Phase Poster: US Time Zones"),
     ("https://www.etsy.com/listing/4616911593", "2027 Moon Phase Calendar: US Time Zones"),

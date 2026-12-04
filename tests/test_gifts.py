@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 
-from tidehours import booklets, calendars, catalog, cli, gifts, posters
+from tidehours import booklets, calendars, catalog, cli, gifts, posters, rings
 
 # The committed list. tests/conftest.py points gifts.load() with no path at
 # an empty one for the other test modules; here the site as published names
@@ -451,7 +451,8 @@ RAMADAN_TEXT = (
 )
 SHOP_PRIVACY = (
     "The About and king tides pages, the tide calendars and posters page, the tide gifts page, the moon calendar "
-    "page, and the station pages of towns with a printable calendar or poster, link to the Tide Hours shop on Etsy. This site sends "
+    "page, and the station pages of towns with a printable calendar, poster or tide rings art print, link to the Tide "
+    "Hours shop on Etsy. This site sends "
     "nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
 )
 BOOKLET_PRIVACY = (
@@ -722,10 +723,11 @@ def problems(
     cal, undated = check.calendar_pages(root, calendars.load(calendars_file))
     pos, more = check.poster_pages(root, posters.load(posters_file))
     book, most = check.booklet_pages(root, booklets.load())
+    ring, unring = check.rings_pages(root, rings.load(gifts_file))
     listing, last = check.gift_listing(root, cat, gifts.load(gifts_file), shop, cal, pos)
-    out: list[str] = [*undated, *more, *most, *last]
+    out: list[str] = [*undated, *more, *most, *unring, *last]
     out += check.check_gifts(root, html, listing)
-    out += check.check_print_shop(root, html, shop, cal, pos, gifts.has_etsy(listing))
+    out += check.check_print_shop(root, html, shop, cal, pos, gifts.has_etsy(listing), None, ring)
     out += check.check_affiliate(root, html, tag, book, gifts.has_books(listing))
     out += check._check_book_notice(root, book, gifts.has_books(listing))
     out += check.check_printables(root, html, cat, cal, pos)
@@ -1042,8 +1044,8 @@ def test_with_the_shop_off_there_is_no_custom_print(tmp_path: Path, lists: dict[
     assert 'data-gift="custom"' not in text and "etsy.com/shop" not in text
     privacy = read(root, "privacy/index.html").replace("&#39;", "'")
     assert (
-        "<p>The tide gifts page and the moon calendar page link to listings in the Tide Hours shop on Etsy. This site "
-        "sends nothing to Etsy."
+        "<p>The tide gifts page, the moon calendar page, and the station pages of towns with a printable tide rings "
+        "art print, link to listings in the Tide Hours shop on Etsy. This site sends nothing to Etsy."
     ) in privacy
     assert problems(check_site, root, gifts_file=lists["test"], calendars_file=lists["no calendars"],
                     posters_file=lists["no posters"]) == []  # fmt: skip
@@ -1066,8 +1068,8 @@ def test_a_one_town_book_and_the_guam_list(guam: Path, lists: dict[str, Path], c
     assert "Amazon" in read(guam, "terms/index.html")
     privacy = read(guam, "privacy/index.html").replace("&#39;", "'")
     assert (
-        "<p>The About and king tides pages, the tide gifts page, and the moon calendar page, link to the Tide Hours "
-        "shop on Etsy."
+        "<p>The About and king tides pages, the tide gifts page, the moon calendar page, and the station pages of towns "
+        "with a printable tide rings art print, link to the Tide Hours shop on Etsy."
     ) in privacy
     assert f"<p>{BOOK_PRIVACY}</p>" in privacy
     assert problems(check_site, guam, shop=SHOP, gifts_file=lists["test"], calendars_file=lists["no calendars"],

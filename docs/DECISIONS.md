@@ -4276,3 +4276,81 @@ page links to it once, in the footer, and check_site holds that count.
 **Reversible.** Yes: restore the copy and drop the link.
 
 **For the app:** nothing changes.
+
+## 0073: Station pages link to their towns' tide rings art prints (2026-12-03)
+
+**Status: approved by the owner on 2026-12-03 ("add them"); the wording below is for her review before merge.**
+
+**Why.** The ten printable 2027 tide rings art prints in the Tide Hours
+shop on Etsy, listed on 2026-11-14 and on the tide gifts page since 0041,
+get almost no views. A town's own tide page is the best-matched place on
+this site to point to that town's print, as 0035 and 0037 do for the
+calendars and posters. The listings were not fetched for this change.
+
+**The list.** There is no new list. The prints are the `rings` entries of
+`src/tidehours/copy/gifts.json`, each with its listing id, year, title
+("2027 Tide Rings: Cape May"), station and the date it was marked live:
+Bar Harbor (8413320), Monterey (9413450), San Francisco (9414290), Half
+Moon Bay (9414131), Ogunquit (8419317), Cape May (8536110), Myrtle Beach
+(8661070), Tybee Island (8670870), Newport, Oregon (9435380) and Long
+Beach, Washington (9440581). `rings.py` reads them from that list, with
+the checks `gifts.load` already makes, and they stay on the tide gifts
+page. An entry with no `live` date stops the build, so a draft cannot be
+linked.
+
+**The sentence.** On that station's own page, right after the poster
+sentence (0037), or the calendar sentence (0035) when the town has no
+poster: "A printable 2027 tide rings art print for this station, the whole
+tide year drawn as rings with one ring for each lunar month, is in the
+Tide Hours shop on Etsy: 2027 Tide Rings: Cape May." with the title as the
+link. The words are in `copy/rings_link.json`, the markup in
+`templates/_rings.html.jinja`. The link is exactly
+`https://www.etsy.com/listing/ID` with `rel="noopener"`, as in 0035 and
+0037: no slug, no query string, no tracking parameter, no click event of
+its own, no price, image or claim, and nothing in JSON-LD, the sitemap,
+robots.txt, lastmod.json or llms.txt.
+
+**When it shows.** Under a gift's rules (0041), read on the station's own
+date as the calendar and poster links are: the entry is live, its year is
+not over on the page's first day, its `until`, if any, has not come, and
+the build has the station's page. So the ten links leave with the builds of
+January 1, 2028, without anyone editing a file. Should a station ever have
+two tide rings prints showing, its page links to the one of the earlier
+year.
+
+**Privacy page.** While a station page links to a tide rings print, the
+privacy page's shop section names those pages: "the station pages of towns
+with a printable calendar, poster or tide rings art print" as published
+(with no calendar or poster, "a printable tide rings art print").
+`gifts.shop_notice` composes it, and it is unchanged in a build with no
+such link.
+
+**Clicks.** With GA4 on, a station page that links to Etsy already carries
+the one `shop_click` handler (0057), which sends `link_kind` "listing" and
+never the address. A tide rings link is counted the way a poster link is;
+nothing about the handler changes.
+
+**Checks.** `scripts/check_site.py` works out the pages due the sentence
+from the gift list and each page's own date (`rings_pages`) and holds it
+to the poster sentence's rules (`_check_rings`): exactly one on each due
+page and none elsewhere, one link with exactly the listing's address and
+`rel="noopener"`, no click event, between the tide tables and the closing
+notes, after any booklet, calendar or poster sentence, and, new here, the
+sentence word for word. The privacy page must say what `shop_notice` says
+for the build.
+
+**Tests.** `tests/test_station_rings.py`: the ten committed prints, read
+from the gift list; a draft refused; an empty list leaves no trace; one
+print adds one plain link to its page and the tide gifts page and nothing
+else but the footer, privacy, terms, sitemap, llms.txt and fingerprints;
+the order after a calendar and poster; Cape May and Bar Harbor as
+published; the year boundary on the station's own date; the privacy
+words when only station pages link to one; and negative
+controls, each asserting its sabotage changed the build, for every
+check_site rule above. `tests/test_gifts.py`: the published privacy
+sentence.
+
+**Reversible.** Yes: drop the station template's include, or set an
+entry's `until`.
+
+**For the app:** nothing changes.

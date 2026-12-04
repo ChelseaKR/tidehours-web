@@ -33,7 +33,11 @@ calendar sentence when there is one. While any station page shows a
 calendar or poster link, tide-calendars/ lists exactly those towns, by
 state and town, each with a link to its station page and the same plain
 link to each listing, and every English page's footer links to it once;
-otherwise there is no such page and no link to one (0037).
+otherwise there is no such page and no link to one (0037). A station whose
+tide rings art print is a live entry of src/tidehours/copy/gifts.json, its
+year not over on the page's own date, links to it in the same way, after
+the poster sentence, or the calendar sentence when there is no poster, and
+the privacy page names those station pages too (0073).
 While a live entry of src/tidehours/copy/gifts.json shows (its year not
 over), tide-gifts/ lists exactly those entries, the calendars and posters
 above, and the custom print when the shop address is set, by kind and
@@ -95,6 +99,7 @@ from tidehours import (
     posters,
     printables,
     printshop,
+    rings,
     site,
 )
 from tidehours.catalog import Catalog, Station, load
@@ -135,6 +140,7 @@ TAG = re.compile(r"<[^>]+>")
 BOOKLET_P = re.compile(r'<p class="booklet"[^>]*>.*?</p>', re.S)
 CALENDAR_P = re.compile(r'<p class="calendar"[^>]*>.*?</p>', re.S)
 POSTER_P = re.compile(r'<p class="poster"[^>]*>.*?</p>', re.S)
+RINGS_P = re.compile(r'<p class="rings"[^>]*>.*?</p>', re.S)
 PRINTABLE_LI = re.compile(r'<li data-printable="([^"]*)">(.*?)</li>', re.S)
 LINK_TEXT = re.compile(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', re.S)
 H1 = re.compile(r"<h1>(.*?)</h1>", re.S)
@@ -1109,6 +1115,70 @@ def _check_poster(rel: str, text: str, want: posters.Poster | None) -> tuple[str
     return text[: found.start()] + text[found.end() :], problems
 
 
+def rings_pages(root: Path, listed: dict[str, tuple[gifts.Gift, ...]]) -> tuple[dict[str, gifts.Gift], list[str]]:
+    """The station pages of this build that must link to a tide rings print,
+    as page path -> print: each station of a live tide rings entry of the
+    gift list that has a page, unless the page's own date is past the
+    print's year or on or after its `until` (docs/DECISIONS.md 0073)."""
+    want: dict[str, gifts.Gift] = {}
+    problems: list[str] = []
+    for station_id in listed:
+        rel = f"stations/{station_id}/index.html"
+        if not (root / rel).is_file():
+            continue
+        dates = STATION_DATE.findall((root / rel).read_text(encoding="utf-8"))
+        if len(dates) != 1:
+            problems.append(f"{rel}: no date to tell whether its tide rings print's year is over")
+        elif (ring := rings.for_station(listed, station_id, dt.date.fromisoformat(dates[0]))) is not None:
+            want[rel] = ring
+    return want, problems
+
+
+def _check_rings(rel: str, text: str, want: gifts.Gift | None) -> tuple[str, list[str]]:
+    """One page's tide rings sentence, held to the poster sentence's rules
+    (_check_poster). Returns the page without the sentence, and the
+    problems: a sentence on a page that is due none; or, on a page that is
+    due one, none or more than one, more than one link in it, an address
+    that is not exactly the listing's, a rel other than noopener, a click
+    event, a place before the tide tables or after the page's closing
+    notes, or a place before the booklet, calendar or poster sentence. It
+    runs before _check_poster, on the page that still has the others."""
+    blocks = list(RINGS_P.finditer(text))
+    if want is None:
+        return text, ([f"{rel}: a tide rings link on a page that is due none"] if blocks else [])
+    if len(blocks) != 1:
+        return RINGS_P.sub("", text), [f"{rel}: {len(blocks)} tide rings links, exactly 1 expected"]
+    problems: list[str] = []
+    found = blocks[0]
+    anchors = ANY_A.findall(found.group(0))
+    if len(anchors) != 1 or found.group(0).count("http") != 1:
+        problems.append(f"{rel}: the tide rings sentence has {len(anchors)} links, exactly 1 expected")
+    for a in anchors:
+        href_attr = HREF_ATTR.search(a)
+        href = htmllib.unescape(href_attr.group(1)) if href_attr else ""
+        if href != want.url:
+            problems.append(f"{rel}: {href} is not the tide rings print's address, {want.url}")
+        rel_attr = REL_ATTR.search(a)
+        tokens = set(rel_attr.group(1).split()) if rel_attr else set()
+        if tokens != set(calendars.REL.split()):
+            problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+        if "data-ga" in a:
+            problems.append(f"{rel}: the tide rings link carries a click event")
+    block = rings.block(want)
+    if block is not None:
+        expect = f"{block['before']} {block['title']}{block['after']}"
+        words = htmllib.unescape(TAG.sub("", found.group(0)))
+        if words != expect:
+            problems.append(f"{rel}: the tide rings sentence reads {words!r}, expected {expect!r}")
+    last_day = text.rfind('<section class="day"')
+    if not 0 <= last_day < text.find("</section>", last_day) < found.start() < text.find('id="what"'):
+        problems.append(f"{rel}: the tide rings link is not between the tide tables and the closing notes")
+    earlier = [*BOOKLET_P.finditer(text), *CALENDAR_P.finditer(text), *POSTER_P.finditer(text)]
+    if any(m.start() > found.start() for m in earlier):
+        problems.append(f"{rel}: the tide rings link comes before the booklet, calendar or poster link")
+    return text[: found.start()] + text[found.end() :], problems
+
+
 def _station_ids(pages: dict[str, Any] | None) -> dict[str, Any]:
     """calendar_pages' or poster_pages' value, keyed by station id."""
     return {rel.split("/")[1]: item for rel, item in (pages or {}).items()}
@@ -1396,6 +1466,7 @@ def check_print_shop(
     poster_links: dict[str, posters.Poster] | None = None,
     gift_etsy: bool = False,
     moon_etsy: bool | None = None,
+    rings_links: dict[str, gifts.Gift] | None = None,
 ) -> list[str]:
     """With no shop address, "etsy" appears nowhere. With one, the About page
     and the English king-tide page each link to it exactly once, with that
@@ -1419,14 +1490,18 @@ def check_print_shop(
     tide gifts page while it links to Etsy (`gift_etsy`), which is left to
     check_gifts (0041), and the moon calendar page while it links to a moon
     poster or calendar (`moon_etsy`; when not given, whether the built page
-    has an Etsy link), which is left to check_moon (0069)."""
+    has an Etsy link), which is left to check_moon (0069).
+
+    The same holds for `rings_links`, from rings_pages, and the tide rings
+    sentence (_check_rings, docs/DECISIONS.md 0073)."""
     if moon_etsy is None:
         moon_file = root / moon.PATH / "index.html"
         moon_etsy = moon_file.is_file() and ETSY_A.search(moon_file.read_text(encoding="utf-8")) is not None
     want = calendar_links or {}
     want_poster = poster_links or {}
+    want_rings = rings_links or {}
     which = printables.kind(bool(want), bool(want_poster))
-    named = {p + "index.html" for p in printshop.MENTION_PAGES} if which or gift_etsy else set()
+    named = {p + "index.html" for p in printshop.MENTION_PAGES} if which or gift_etsy or want_rings else set()
     problems: list[str] = []
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
         f = root / name
@@ -1438,6 +1513,8 @@ def check_print_shop(
     for f in html:
         rel = f.relative_to(root).as_posix()
         text, found = _without_shop_click(rel, f.read_text(encoding="utf-8"))
+        problems += found
+        text, found = _check_rings(rel, text, want_rings.get(rel))
         problems += found
         text, found = _check_poster(rel, text, want_poster.get(rel))
         problems += found
@@ -1460,7 +1537,7 @@ def check_print_shop(
             text, found = _check_king_prints(rel, text)
             problems += found
             problems += _check_print_shop_page(rel, text, url, rel in link_pages)
-    problems += _check_shop_notice(root, url, which, gift_etsy, moon_etsy)
+    problems += _check_shop_notice(root, url, which, gift_etsy, moon_etsy, bool(want_rings))
     return problems
 
 
@@ -1549,18 +1626,20 @@ SHOP_NOTICE = re.compile(r'<h2 id="shop">(.*?)</h2>\s*<p>(.*?)</p>', re.S)
 
 
 def _check_shop_notice(
-    root: Path, url: str, which: str | None, gift_etsy: bool = False, moon_etsy: bool = False
+    root: Path, url: str, which: str | None, gift_etsy: bool = False, moon_etsy: bool = False, rings_etsy: bool = False
 ) -> list[str]:
     """The privacy page's section on the Etsy links is exactly the one
     printables.notice gives for this build: none with no Etsy link, the print
     shop's own sentence with only the shop link, and the sentence that names
     the list of calendars and posters and the station pages while a calendar
     or poster link shows (docs/DECISIONS.md 0035, 0037), and the tide gifts
-    page while it links to Etsy (0041). `which` is printables.kind's value."""
+    page while it links to Etsy (0041), and the station pages of towns with
+    a tide rings print while one links to it (0073). `which` is
+    printables.kind's value."""
     f = root / "privacy" / "index.html"
     if not f.is_file():
         return []
-    expect = gifts.shop_notice(which, printshop.block(url), gift_etsy, moon_etsy)
+    expect = gifts.shop_notice(which, printshop.block(url), gift_etsy, moon_etsy, rings_etsy)
     found = [(htmllib.unescape(h), htmllib.unescape(p)) for h, p in SHOP_NOTICE.findall(f.read_text(encoding="utf-8"))]
     want = [(expect["heading"], expect["body"])] if expect else []
     if found != want:
@@ -1724,6 +1803,8 @@ def main(
     problems += undated
     poster_links, undated = poster_pages(root, posters.load(posters_file))
     problems += undated
+    rings_links, undated = rings_pages(root, rings.load(gifts_file))
+    problems += undated
     gift_page, undated = gift_listing(root, cat, gifts.load(gifts_file), print_shop_url, calendar_links, poster_links)
     problems += undated
     problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page))
@@ -1731,7 +1812,7 @@ def main(
     shown = moon_gifts(root, cat, gifts.load(gifts_file))
     moon_etsy = any(moon.is_moon_gift(g) for g in shown)
     problems += check_print_shop(
-        root, html, print_shop_url, calendar_links, poster_links, gifts.has_etsy(gift_page), moon_etsy
+        root, html, print_shop_url, calendar_links, poster_links, gifts.has_etsy(gift_page), moon_etsy, rings_links
     )
     problems += check_printables(root, html, cat, calendar_links, poster_links)
     problems += check_gifts(root, html, gift_page)

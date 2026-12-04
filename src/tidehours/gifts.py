@@ -581,26 +581,38 @@ def has_books(listing: dict[str, Any] | None) -> bool:
 
 
 def shop_notice(
-    which: str | None, print_shop: dict[str, Any] | None, gift_etsy: bool, moon_etsy: bool = False
+    which: str | None,
+    print_shop: dict[str, Any] | None,
+    gift_etsy: bool,
+    moon_etsy: bool = False,
+    rings_etsy: bool = False,
 ) -> dict[str, str] | None:
     """The privacy page's words about the links to Etsy. Without an Etsy
-    link on this page, printables.notice's, unchanged (0029, 0035, 0037);
-    with one, a sentence that names this page among the pages that link to
-    Etsy, and the moon calendar page while it links to a moon poster or
-    calendar (0069). `which` is printables.kind's value."""
-    if not gift_etsy:
+    link on this page or a tide rings link on a station page,
+    printables.notice's, unchanged (0029, 0035, 0037); with one, a sentence
+    that names this page, while it links to Etsy, among the pages that link
+    to Etsy, the moon calendar page while it links to a moon poster or
+    calendar (0069), and the station pages of towns with a printable
+    calendar, poster or tide rings art print, by what they link to (0073).
+    `which` is printables.kind's value; `rings_etsy` is whether a station
+    page of this build links to a tide rings print."""
+    if not gift_etsy and not rings_etsy:
         return printables.notice(which, print_shop)
     text = _copy()
-    plural = one = ""
+    plural = ""
+    nouns: list[str] = []
     if which is not None:
-        words = json.loads(printables.COPY.read_text(encoding="utf-8"))["kinds"][which]
-        plural, one = words["plural"], words["one"]
+        plural = json.loads(printables.COPY.read_text(encoding="utf-8"))["kinds"][which]["plural"]
+        nouns = {"both": ["calendar", "poster"], "calendars": ["calendar"], "posters": ["poster"]}[which]
+    if rings_etsy:
+        nouns.append("tide rings art print")
+    one = nouns[0] if len(nouns) == 1 else ", ".join(nouns[:-1]) + " or " + nouns[-1] if nouns else ""
     places = [
         *(["the About and king tides pages"] if print_shop else []),
         *([f"the tide {plural} page"] if which else []),
-        "the tide gifts page",
+        *(["the tide gifts page"] if gift_etsy else []),
         *(["the moon calendar page"] if moon_etsy else []),
-        *([f"the station pages of towns with a printable {one}"] if which else []),
+        *([f"the station pages of towns with a printable {one}"] if one else []),
     ]
     joined = places[0] if len(places) == 1 else _join(places) if len(places) == 2 else ", ".join(places[:-1])
     if len(places) > 2:
@@ -608,7 +620,8 @@ def shop_notice(
     body = (
         text["privacyShop"]
         .replace("{places}", joined[0].upper() + joined[1:])
-        .replace("{verb}", "links to" if len(places) == 1 else "link to")
+        # One page links to; the station pages, like two or more places, link to.
+        .replace("{verb}", "links to" if len(places) == 1 and " pages" not in places[0] else "link to")
         .replace("{target}", "the Tide Hours shop on Etsy" if print_shop else "listings in the Tide Hours shop on Etsy")
     )
     heading = json.loads(printables.COPY.read_text(encoding="utf-8"))["privacyHeading"]

@@ -37,6 +37,7 @@ from . import (
     posters,
     printables,
     printshop,
+    rings,
     schema,
     subordinate,
 )
@@ -1174,6 +1175,15 @@ def posters_shown(cat: Catalog, stations: list[Station], cfg: Config, now: dt.da
     return {s.id: listed[s.id] for s in stations if s.id in listed and posters.shown(listed[s.id], local_today(s, now))}
 
 
+def rings_shown(cat: Catalog, stations: list[Station], cfg: Config, now: dt.datetime) -> dict[str, gifts.Gift]:
+    """Station id -> the tide rings print its page links to in this build:
+    a live tide rings entry of copy/gifts.json whose year is not over on
+    the station's own date (docs/DECISIONS.md 0073, as posters_shown).
+    gifts_shown refuses a station the catalog does not have."""
+    listed = rings.load(cfg.gifts_file)
+    return {s.id: r for s in stations if (r := rings.for_station(listed, s.id, local_today(s, now))) is not None}
+
+
 def printables_page(
     page: Callable[..., None],
     calendar_of: dict[str, calendars.Calendar],
@@ -1266,6 +1276,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     printed = printables.kind(bool(calendar_of), bool(poster_of))
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
+    rings_of = rings_shown(cat, stations, cfg, now)
     moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
     base = cfg.base_url if cfg.base_url.endswith("/") else cfg.base_url + "/"
     common: dict[str, Any] = {
@@ -1277,7 +1288,9 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "amazon_links": bool(cfg.amazon_tag),
         "print_shop": shop,
         "booklet_links": gifts.book_notice(booklets.notice(bool(booklet_of)), gifts.has_books(gift_page)),
-        "shop_links": gifts.shop_notice(printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None),
+        "shop_links": gifts.shop_notice(
+            printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None, bool(rings_of)
+        ),
         "printables": printables.link(printed),
         # The state king-tide calendars' Prints section (docs/DECISIONS.md 0051).
         "king_shop_pages": printshop.CALENDAR_PAGES,
@@ -1437,6 +1450,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             ),
             calendar=calendars.block(calendar_of.get(s.id)),
             poster=posters.block(poster_of.get(s.id)),
+            rings=rings.block(rings_of.get(s.id)),
             **twin,
         )
     return pages

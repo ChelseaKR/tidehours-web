@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- The station pages of the ten towns with a printable 2027 tide rings art
+  print (Bar Harbor, Monterey, San Francisco, Half Moon Bay, Ogunquit, Cape
+  May, Myrtle Beach, Tybee Island, Newport and Long Beach) link to it in
+  the Tide Hours shop on Etsy, in one sentence after the poster or
+  calendar sentence. The privacy page names those pages (DECISIONS 0073).
 - The moon calendar page's title, heading, description and section
   headings name the full moon names and Pacific Time, which people search
   for, and its method section links to the station pages by state, where

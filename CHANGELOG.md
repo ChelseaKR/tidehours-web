@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- The tide gifts page and the moon calendar page list the 2027 moon phase
+  spiral in a black wood frame, as a stretched canvas, as a throw blanket
+  and as a jigsaw puzzle, each printed for each order in four US time
+  zones. The printed section of the tide gifts page names them and says
+  which poster is framed (DECISIONS 0074).
 - The station pages of the ten towns with a printable 2027 tide rings art
   print (Bar Harbor, Monterey, San Francisco, Half Moon Bay, Ogunquit, Cape
   May, Myrtle Beach, Tybee Island, Newport and Long Beach) link to it in

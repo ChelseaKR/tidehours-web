@@ -134,9 +134,10 @@ TITLES = {
     "normals": re.compile(r"[A-Z][A-Za-z' ]{2,48}[a-z]"),
     # The printed posters (0062): printed for each order and shipped, not
     # downloads. A dated one leaves the page on its `until` day, not by a
-    # year of its own, so the title's year is not read.
+    # year of its own, so the title's year is not read. A moon calendar may
+    # be a framed poster, a canvas, a throw blanket or a jigsaw puzzle (0074).
     "printed": re.compile(
-        rf"(?:Tide Poster 20[0-9]{{2}}|Moon Phase Calendar 20[0-9]{{2}} Poster|Moon Phase Wall Calendar 20[0-9]{{2}}|"
+        rf"(?:Tide Poster 20[0-9]{{2}}|Moon Phase Calendar 20[0-9]{{2}} (?:Framed Poster|Poster|Canvas|Blanket|Puzzle)|Moon Phase Wall Calendar 20[0-9]{{2}}|"
         rf"Above and Below Poster|"
         rf"In Profile Poster): {_PLACE}"
     ),

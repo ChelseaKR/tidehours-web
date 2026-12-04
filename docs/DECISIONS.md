@@ -4354,3 +4354,65 @@ sentence.
 entry's `until`.
 
 **For the app:** nothing changes.
+
+## 0074: The framed moon spiral poster, the spiral canvas, blanket and puzzle on the tide gifts page and the moon calendar page (2026-12-04)
+
+**Status: asked for by the owner on 2026-12-04 ("Link new items on Tide Hours"); the wording below is for her review before merge.**
+
+**What changed on Etsy.** On 2026-12-04 the shop listed the 2027 moon
+phase spiral framed, in a black wood frame, 11x14 to 24x36 inches, one
+edition per US time zone (Eastern, Central, Mountain, Pacific): Etsy
+4632353130, Printful product 503594468. The same day it listed the spiral
+as a stretched canvas, 16x20 to 24x36 inches, the same four zones: Etsy
+4632373313, Printful product 503605147. Later that day it listed the
+spiral as a throw blanket, 50x60 or 60x80 inches (4632379653, Printful
+503608959), and as a jigsaw puzzle, 252 or 520 pieces (4632382751,
+Printful 503608958), each in the same four zones. All four ids and
+"live" dates are the owner's to-do record of 2026-12-04. The listings
+were not fetched for this change; each `about` was read from the shop's
+own editor read-back saved at go-live.
+
+**The entries** are four `printed` entries, `until` 2028-01-01 as the
+other dated printed posters: "Moon Phase Calendar 2027 Framed Poster:
+Spiral", "Moon Phase Calendar 2027 Canvas: Spiral", "Moon Phase Calendar
+2027 Blanket: Spiral" and "Moon Phase Calendar 2027 Puzzle: Spiral". The
+`printed` title form "Moon Phase Calendar 2027 Poster" now also takes
+"Framed Poster", "Canvas", "Blanket" and "Puzzle" in place of "Poster";
+nothing else about the kind changes. Each `about` is the first sentence of its listing's description
+that says what it shows, as for the unframed spiral (0068): for the
+framed poster, the description's second sentence, since its first gives
+sizes and shipping; for the canvas, blanket and puzzle, the same, since
+their first says what arrives. All four titles start "Moon Phase ", so the moon calendar page
+(0069) lists them among its printed moon products, after the unframed
+spiral and before the wall calendar, in list order.
+
+**The section sentence.** The printed section said "the posters on
+matte paper and unframed", which a framed poster would make untrue, and
+named no canvas, blanket or puzzle. It becomes "Posters, a canvas, a
+throw blanket, a jigsaw puzzle and a wall calendar, printed for each order and shipped to US addresses: the posters on matte paper,
+unframed except the framed poster, which comes in a black wood frame; the
+canvas stretched over wood; the calendar wire-bound, with a hanging loop.
+Not digital downloads." The heading stays "Printed posters", as it did
+for the wall calendar (0070); renaming it is the owner's call. The moon
+page's label, "Printed for each order and shipped to US addresses:",
+already fits all four.
+
+**Links.** As every gift line: exactly
+`https://www.etsy.com/listing/ID` with `rel="noopener"`, no slug, query
+string, price, image or claim, and nothing in JSON-LD, the sitemap,
+robots.txt, lastmod.json or llms.txt.
+
+**Tests.** `tests/test_gifts.py`: the committed list (110 entries, 17
+printed), the printed section word for word, the dated printed posters
+that leave on 2028-01-01, and the page's 40 + 8 + 110 listings and the
+shop. The check that no page names the paused tide blanket patterns
+(0041) refused the word "blanket" anywhere on the page; it now refuses
+"tide blanket" and "blanket pattern", with the paused listing ids and
+the pattern sections still refused as before, since the throw blanket is
+a printed product, not a pattern. `tests/test_moon.py`: the moon page's
+shop links.
+
+**Reversible.** Yes: remove the four entries, the four title forms and
+the changed sentence, or set an entry's `until`.
+
+**For the app:** nothing changes.

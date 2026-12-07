@@ -609,7 +609,7 @@ def shop_notice(
         nouns.append("tide rings art print")
     one = nouns[0] if len(nouns) == 1 else ", ".join(nouns[:-1]) + " or " + nouns[-1] if nouns else ""
     places = [
-        *(["the About and king tides pages"] if print_shop else []),
+        *(["the home, About and king tides pages"] if print_shop else []),
         *([f"the tide {plural} page"] if which else []),
         *(["the tide gifts page"] if gift_etsy else []),
         *(["the moon calendar page"] if moon_etsy else []),

@@ -4416,3 +4416,38 @@ shop links.
 the changed sentence, or set an entry's `until`.
 
 **For the app:** nothing changes.
+
+## 0065: One line to the print shop on the home page (owner asked to prepare it, 2026-11-24; WORDING AWAITING HER APPROVAL)
+
+(0061 to 0064 are reserved for other branches.)
+
+**Why.** The home page had no link to anything for sale in its body, only the footer's links to the
+calendars and gifts pages. From Oct 27 to Nov 23 it was the landing page of 52 GA4 sessions, 8 of them
+engaged (bot filter on), second after the king-tide page. On 2026-11-24 the owner asked for a link to
+the Etsy shop on the home page, if the freeze allows.
+
+**The line.** With the print shop on (0029), under the find box and above the list of states: "Tide
+prints drawn from the same predictions as this site are in the Tide Hours shop on Etsy.", with "Tide
+Hours shop on Etsy" as the link, to the shop's own address, `rel="noopener"`, no query string. No
+price, image, date, sale or urgency word, so nothing in it goes out of date. The new words are the
+sentence's first part (`copy/print_shop.json`, `homeBefore`); the link text is the one the other shop
+links already carry.
+
+**Privacy.** The shop section now starts "The home, About and king tides pages", in each of its three
+forms (`copy/print_shop.json`, `copy/printables.json`, `gifts.shop_notice`). Nothing else in it changes.
+The terms page is unchanged.
+
+**Count.** The page now links to Etsy, so it carries the `shop_click` handler (0057), `link_kind`
+`shop`. Its address is `/`.
+
+**Amends** 0029, which put the link on About and the English king-tide page only. Station, state and
+region pages still have none.
+
+**The freeze.** Nothing was to change tidehours.com before 2026-12-16 (0051), the home and privacy pages
+included. No exception was given, so this ships on or after Dec 16.
+
+**Checked.** `check_site.check_print_shop` holds the home page to exactly one shop link, as the others.
+`tests/test_print_shop.py` holds the line word for word and its place, with a negative control.
+
+**Reversible.** Yes: drop the template's paragraph, the copy key, `HOME_PAGE` and the privacy words.
+

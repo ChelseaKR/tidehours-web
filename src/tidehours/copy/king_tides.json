@@ -5,11 +5,14 @@
     "titleNext": "King tides {months}: Washington, Oregon and California",
     "titleNextShorter": ["King tides {months}: Washington, Oregon, California", "King tides {months}: WA, OR and CA"],
     "descriptionNext": "The next West Coast king tides are {range}: peak day, time and height at {count} NOAA stations, from Puget Sound to Oregon and San Diego.",
+    "descriptionNow": "King tides now: {ranges}. Day, time and height at {count} NOAA stations.",
+    "descriptionSoon": "Next king tides: {ranges}. Day, time and height at {count} NOAA stations.",
     "next": {
-      "headingSoon": "The next king tides: {range}",
+      "headingSoon": "When is the next king tide? {range}",
       "headingNow": "King tides now: {range}",
       "intro": "The highest predicted tides of the season, place by place. Times are Pacific time. Heights are in feet above mean lower low water (MLLW). The high tides on the days around each peak are nearly as high.",
       "state": "{state}: {range}, peaking {peaks}.",
+      "stateCalendar": "{state} king tide schedule by month",
       "caption": "The next king tides by place",
       "cols": {
         "place": "Place",
@@ -27,10 +30,11 @@
         "A king tide is a prediction of the tide alone. It does not forecast storms, waves or flooding."
       ]
     },
-    "heading": "King tides 2026–27 on the West Coast",
+    "heading": "King tides 2026–2027 on the West Coast",
     "lead": "The days with the highest predicted tides of the year at 31 NOAA tide stations from Bellingham to San Diego, with times and heights.",
     "updated": "Computed from NOAA CO-OPS harmonic constants retrieved {date}.",
-    "calendarLinks": "King tide dates by month, November to February:",
+    "calendarLinks": "King tide dates by month, November to February:", "calendarLinksEast": "On the East Coast, by month:",
+    "nextLine": {"next": "Next:", "during": "Under way:", "peakOne": ", highest on {date}.", "peakRange": ", highest {range} depending on the place."},
     "california": {
       "heading": "California's 2026–27 king tide dates",
       "body": [

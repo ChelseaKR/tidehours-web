@@ -7,7 +7,7 @@ data change is always reviewed with this file.
 
 - `src/tidehours/data/stations.json`: NOAA CO-OPS harmonic constants (1,232 stations), MLLW-referenced Z0 and the offsets of 2,024 subordinate stations. A byte-for-byte copy of the Tide Hours app's bundle (ChelseaKR/tide-hours, `TideCore/Sources/TideCore/Resources/stations.json` at `cf49f2d`), which the app's `pipeline/build_bundle.py` builds from the CO-OPS Metadata API. NOAA data retrieved 2026-10-24. sha256 `83b123087e3e0a7c2d5dae77af1e0478047296dd018190b6954e76182397897a`
 - `src/tidehours/data/regions.json`: NOAA's region name for 3,461 tide prediction stations, from `mdapi/prod/webapi/tidepredstations.json`, field `region`. Retrieved 2026-10-31. 32 catalog stations are not in that list and are shown as "without a region". sha256 `31c8443054aedbc7c2ff560da71fe6639fe0ef0a3ea70668d8a9ec77dbaf11c4`
-- `src/tidehours/data/datums.json`: MHHW above MLLW for the 31 king-tide stations, from `mdapi/prod/webapi/stations/{id}/datums.json`. Retrieved 2026-10-31. sha256 `de62c86f7454b45370b85a2c317adad5ee4cb67507247d214c7beef3d4d351c0`
+- `src/tidehours/data/datums.json`: MHHW above MLLW for the 31 king-tide stations, from `mdapi/prod/webapi/stations/{id}/datums.json`. Retrieved 2026-10-31. The 13 stations of the Maine and Massachusetts king-tide calendars (DECISIONS 0049) were added on 2026-11-17 with `scripts/refresh_data.py --add-datums`, which fetches only the stations the file lacks; each of those entries carries its own `retrieved` date and the first 31 are unchanged. sha256 `c66f1809e1df5b4dfd405f96c65e2c7b26c0f17fca34c7d580cc2fca50ab85b1`
 
 Sunrise, sunset and the moon's phase need no data file: `src/tidehours/sky.py`
 computes them from published equations (DECISIONS 0019).

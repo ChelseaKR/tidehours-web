@@ -16,6 +16,134 @@
   page lists twenty places by the name each one's page leads with, under
   "Places people look up". The new checks and tests read built pages back
   with `tidehours.htmlq`.
+- With the print shop on, the home page
+  carries one sentence and one plain link to the Tide Hours shop on Etsy
+  under the find box, counted as `shop_click`, and the privacy page's shop
+  section names the home page (DECISIONS 0065).
+- The tide gifts page and the moon calendar page list the 2027 moon phase
+  spiral in a black wood frame, as a stretched canvas, as a throw blanket
+  and as a jigsaw puzzle, each printed for each order in four US time
+  zones. The printed section of the tide gifts page names them and says
+  which poster is framed (DECISIONS 0074).
+- The station pages of the ten towns with a printable 2027 tide rings art
+  print (Bar Harbor, Monterey, San Francisco, Half Moon Bay, Ogunquit, Cape
+  May, Myrtle Beach, Tybee Island, Newport and Long Beach) link to it in
+  the Tide Hours shop on Etsy, in one sentence after the poster or
+  calendar sentence. The privacy page names those pages (DECISIONS 0073).
+- The moon calendar page's title, heading, description and section
+  headings name the full moon names and Pacific Time, which people search
+  for, and its method section links to the station pages by state, where
+  the time of a phase is given (DECISIONS 0072).
+- The tide gifts page lists seven more printed Above and Below posters,
+  of Crater Lake, Crystal Lake, Glen Lake, Higgins Lake, Lake Huron, Lake
+  Michigan and Lake Superior, and the Ramadan 2027 moon calendar, which
+  the moon calendar page lists too. The moon section says whose Ramadan
+  dates it prints and that the start and end of Ramadan depend on local
+  sighting or the authority you follow (DECISIONS 0071).
+- The tide gifts page lists the printed 2027 moon wall calendar, a
+  Gardening by the Moon 2027 calendar, four Sky Almanac 2027 posters (one
+  per US time zone) and Temperature Stripes prints of eight towns, in a
+  new section among the land and data prints. The moon calendar page lists
+  the wall calendar and the gardening calendar. The Moon Sign Calendar is
+  left out (DECISIONS 0070).
+- A moon calendar page, `/moon-calendar/`: the 2027 full moons by their
+  traditional names, every moon phase by month and the five eclipses, by
+  date in the six US time zones, computed by the site's own moon and
+  checked against USNO's 2027 phases. Its last section, labeled, links to
+  the printed and digital moon posters and calendars of the gift list. The
+  printed moon spiral poster joins the tide gifts page. Every English
+  page's footer links to the new page (DECISIONS 0069).
+- The tide gifts page lists three more 2027 moon phase calendars: a full
+  moon names poster, desk calendar cards and planner inserts. The moon
+  section names the four US time zones, the colors (four or five) and the
+  Southern Hemisphere poster's Australia and New Zealand (DECISIONS 0068).
+- Each state page but Florida's shows one place's high and low tide times
+  for the day under its first paragraph, dated and in that place's time
+  zone, from the same numbers as the station page it links to, and its
+  description names them: "California tides Nov 29 at San Francisco: high
+  4:03 AM, 2:32 PM; low 8:49 AM, 9:27 PM. Tide times for 205 NOAA
+  stations, by region." The places are in `copy/state_day.json`
+  (DECISIONS 0066).
+- The English king-tide page and the
+  California calendar name the printed San Francisco Tide Poster 2027 in
+  their Prints section, and the tide gifts page lists the four printed
+  posters in a section of their own. No date, gift wording or price
+  (DECISIONS 0062).
+- The Washington, Oregon and California king-tide calendars' descriptions
+  name the next run and one place's highest tide in it ("Washington's next
+  king tides are Dec 20–30, 2026. Seattle's highest: Dec 26, 7:22 AM, 13.0
+  ft above MLLW. Times for 10 places, Puget Sound to Neah Bay."), and lead
+  with "Washington king tides now: …" while one of the page's own stretches
+  is under way. Titles name only the month's runs still ahead, and Oregon's
+  reads "Oregon coast king tides {dates}: schedule by month". The H1s read
+  "… king tide schedule 2026–2027, by month". On the English king-tide
+  page:
+  - the H1 reads "King tides 2026–2027 on the West Coast";
+  - the next-run H2 reads "When is the next king tide? {dates}" before a run;
+  - the description gives one date range per state, naming during a run
+    only the states under way;
+  - each state line links to its calendar;
+  - the Prints section comes right after the state lines, word for word.
+
+  Spanish, Maine and Massachusetts are unchanged (DECISIONS 0067).
+- The Washington, Oregon and California king-tide calendars open their
+  "When are the king tides" box with a Next line, written by the page's
+  script from the tables' own runs: "Next: Dec 20–30, 2026, highest Dec
+  23–26 depending on the place." before a stretch of king-tide days, "Under
+  way: …" during one, nothing after the last. The HTML gains only an empty,
+  hidden element; `check_site` holds its days to the page's runs
+  (DECISIONS 0055).
+- The Maine and Massachusetts king-tide calendars carry the same "Prints"
+  section as the West Coast ones, after the safety box, with the sentence
+  naming the state's calendar towns. No new words (DECISIONS 0055).
+- Maine and Massachusetts each have a winter king-tide calendar,
+  `/king-tides/maine/` and `/king-tides/massachusetts/`, built like the
+  Washington, Oregon and California ones: 6 and 7 harmonic stations, the
+  same ranking over the same twelve months, the runs that peak from
+  November to February, times in Eastern time. The computed runs match
+  NOAA's published predictions at all 13 stations (same days, times within
+  a minute, heights within 0.02 ft). The king-tide page links both under
+  "On the East Coast, by month:", each state page links its own, and
+  `/llms.txt` lists them. The stations are not on the king-tide page, whose
+  lists, counts and copy stay the West Coast's (DECISIONS 0049).
+- Late in a king-tide run, the king-tide page's heading, description and
+  state lines (English and Spanish), the home page's king-tide sentence
+  and the Washington, Oregon and California state pages' name only the
+  king tides under way, no longer merged with the next month's run: on
+  Nov 28, "Washington: Nov 24–Dec 1, 2026" in place of "Nov 24–Dec 26".
+  A state with none under way keeps its next run's line. No words
+  change; the station rows, the state calendars and every other page are
+  unchanged. The owner's exception to the freeze (DECISIONS 0060).
+- The tide gifts page lists the eleven land and data prints that went
+  live on 2026-11-21 (Puget Sound, Above and Below, and four new kinds:
+  River in Profile, Water Line, Typical Year of Snow and Ice Edge by
+  Year), each with the opening words of its approved Etsy description,
+  after the In Profile and Above and Below prints. A line under its second
+  paragraph links to each of the six land and data sections on the page.
+  No other page, the footer and the privacy page are unchanged
+  (DECISIONS 0059).
+- The Washington, Oregon and California king-tide calendars name, in their
+  "Prints" section, the 2027 tide rings prints of their state that draw
+  this January's king tides in an accent color, each linking straight to
+  its Etsy listing, then the made-to-order print; the king-tide page names
+  all five. The build fails unless each print's station reaches the
+  threshold printed on it during its state's January king tides. Shipped
+  now rather than Dec 29, at the owner's choice (DECISIONS 0058).
+- With analytics on, a click on a link to the Tide Hours shop on Etsy is
+  counted as `shop_click`, with only whether it went to the shop or to one
+  listing, never the link's address. The handler is only on pages that
+  link to Etsy, after the GPC, DNT and opt-out guards. The privacy page
+  says so in one new sentence (DECISIONS 0057).
+- An Accessibility Conformance Report, `docs/accessibility/ACR.md`, in
+  the form of the VPAT 2.5 Rev WCAG edition: every WCAG 2.2 Level A and AA
+  criterion, with what was measured and what still needs a screen-reader
+  walkthrough (listed in its appendix). One fix to the site: on the
+  Spanish king-tide page, the footer's English analytics opt-out is marked
+  `lang="en"` (WCAG 3.1.2); no words change, and English pages are
+  unchanged. The accessibility gate now also checks `terms/` and the three
+  state king-tide calendars, builds with a shop address and a GA4 ID so it
+  sees the Prints sections and the opt-out, and checks contrast in dark
+  mode (DECISIONS 0054).
 - The "Prints" section moves up on the king-tide page, from the end to
   right after the next run, before "What is a king tide?", word for word.
   The Washington, Oregon and California king-tide calendars carry the same

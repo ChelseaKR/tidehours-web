@@ -5,6 +5,7 @@
   "intro": "Each one is made by Tide Hours. The tide gifts are drawn from the same tide predictions as this site: art, not for navigation, and not a NOAA product.",
   "how": "They are listed by kind, and by town within each kind. A town's name links to its tide times on this site, and each gift links to where it is sold, on {stores}.",
   "footer": "Tide gifts",
+  "families": "Land and data prints on this page:",
   "sections": {
     "custom": {
       "heading": "Custom tide chart prints",
@@ -12,6 +13,11 @@
       "text": "A made-to-order print of the predicted tide at one place on one day, such as a wedding, a birth or the day you met, with a line of your own words. It is a digital file that you print. Order it in the",
       "link": "Tide Hours shop on Etsy",
       "after": "."
+    },
+    "printed": {
+      "heading": "Printed posters",
+      "short": "printed posters",
+      "text": "Posters, a canvas, a throw blanket, a jigsaw puzzle and a wall calendar, printed for each order and shipped to US addresses: the posters on matte paper, unframed except the framed poster, which comes in a black wood frame; the canvas stretched over wood; the calendar wire-bound, with a hanging loop. Not digital downloads."
     },
     "daylight": {
       "heading": "Winter solstice print",
@@ -38,10 +44,15 @@
       "short": "tide posters",
       "text": "A whole {year} year of predicted highs and lows at one town on one sheet, a ribbon for each month. A printable digital download."
     },
+    "sets": {
+      "heading": "Year-of-tides poster sets",
+      "short": "tide poster sets",
+      "text": "Three towns' {year} year-of-tides posters sold together, the same posters as the ones sold one town at a time. A printable digital download."
+    },
     "calendars": {
       "heading": "Printable {year} tide calendars",
       "short": "{year} tide calendars",
-      "text": "Every predicted high and low tide of the year at one town, a month to a page, with the lowest tides of each month marked. Printable PDFs in US Letter and A4."
+      "text": "Every predicted high and low tide of the year at one town, a month to a page, with the lowest tides of each month marked, sunrise and sunset on every day, and new and full moons in bold. Printable PDFs in US Letter and A4, as a 12-month edition and a 14-month edition that adds the December before and the January after."
     },
     "blanket": {
       "heading": "Tide blanket patterns",
@@ -63,12 +74,12 @@
     "moon": {
       "heading": "Moon phase calendars",
       "short": "moon phase calendars",
-      "text": "The {year} phases of the moon, for the time zones each one names. They show the moon, not the tide."
+      "text": "The {year} phases of the moon, with the year's eclipses, its supermoon and the traditional full moon names marked: the US ones for Eastern, Central, Mountain and Pacific Time, each in four or five colors, and the Southern Hemisphere poster for Australia and New Zealand. The gardening calendar marks the traditional moon-gardening windows instead, as garden folklore. The Ramadan calendar shows the moon for the weeks around Ramadan 1448, with the calculated dates of two published calendars and room to write your own: the start and end of Ramadan depend on the sighting of the new crescent moon where you live, or on the authority you follow. They show the moon, not the tide."
     },
     "sky": {
       "heading": "Night sky prints",
       "short": "night sky prints",
-      "text": "The {year} night sky over one city. They show the sky, not the tide. Not a USNO or NASA product."
+      "text": "The {year} night sky over one city, or, on a Sky Almanac, over one US time zone, computed for a city in it. They show the sky, not the tide. Not a USNO or NASA product."
     },
     "aurora": {
       "heading": "Northern lights print",
@@ -93,12 +104,44 @@
     "land": {
       "heading": "Land prints",
       "short": "land prints",
+      "family": "In Profile",
       "text": "Art made from U.S. Geological Survey elevation data. They show the shape of the land, not the tide. Not a USGS product."
     },
     "depth": {
       "heading": "Above and Below prints",
       "short": "Above and Below prints",
+      "family": "Above and Below",
       "text": "Art made from U.S. Geological Survey and NOAA elevation and survey data. They show the shape of the land above the water and below it, not the tide. Not a USGS or NOAA product."
+    },
+    "riverprofile": {
+      "heading": "River in Profile prints",
+      "short": "River in Profile prints",
+      "family": "River in Profile",
+      "text": "Art made from NHDPlus river data, from the U.S. Environmental Protection Agency and the U.S. Geological Survey. They show the height of a river along its main stem, not the tide. Not a USGS or EPA product."
+    },
+    "waterline": {
+      "heading": "Water Line prints",
+      "short": "Water Line prints",
+      "family": "Water Line",
+      "text": "Art made from public lake-level data from the U.S. Geological Survey and the U.S. Bureau of Reclamation. They show a lake's surface elevation month by month, not the tide. Not a USGS or Bureau of Reclamation product."
+    },
+    "snow": {
+      "heading": "Typical Year of Snow prints",
+      "short": "Typical Year of Snow prints",
+      "family": "Typical Year of Snow",
+      "text": "Art made from USDA Natural Resources Conservation Service SNOTEL data. They show the median snow water equivalent of each day at one measuring site over the 30 winters 1991 to 2020, not the tide. Not a forecast and not the snow of any one year. Not an NRCS product."
+    },
+    "ice": {
+      "heading": "Ice Edge by Year print",
+      "short": "an Ice Edge by Year print",
+      "family": "Ice Edge by Year",
+      "text": "Art made from U.S. Geological Survey glacier outlines and elevation data. It shows the edge of the ice as mapped in each year printed on it, not the tide. Not a USGS product."
+    },
+    "stripes": {
+      "heading": "Temperature Stripes prints",
+      "short": "Temperature Stripes prints",
+      "family": "Temperature Stripes",
+      "text": "Art made from NOAA weather station data. Each stripe is one year's average temperature at one station, as NOAA's Global Summary of the Year gives it, not adjusted for changes of site or instrument; a year with no average from NOAA is left without color. They show the temperature of past years, not the tide. Not a forecast. Not a NOAA product."
     },
     "normals": {
       "heading": "Typical year prints",

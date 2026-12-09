@@ -50,7 +50,7 @@ LINKS = [
 ]
 GIFTS_DESCRIPTION = (
     "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, tide posters, 2027 tide "
-    "calendars, tide art prints and 12 more kinds."
+    "calendars, tide art prints and 19 more kinds."
 )
 HOME_TITLE = "Tide Hours: tide times today for every US tide station"
 # The home list in the full site, by the name each station's page leads
@@ -151,14 +151,15 @@ def test_the_state_calendars_keep_one_prints_section(published: Path) -> None:
 
 def test_the_sentence_sits_under_the_next_king_tides(published: Path) -> None:
     """On the hub, after the table of the next king tides by place and
-    before the Prints section and "What is a king tide?"."""
+    before "What is a king tide?". Since 0067 the Prints section sits right
+    after the state lines, above that table, so it comes first."""
     marks = ("kt-next", "print-shop", "kt-definition")
     order = [
         el.attrs.get("id") or "sentence"
         for el in page(published, HUB)
         if "data-kt-printables" in el.attrs or el.attrs.get("id") in marks
     ]
-    assert order == ["kt-next", "sentence", "print-shop", "kt-definition"]
+    assert order == ["kt-next", "print-shop", "sentence", "kt-definition"]
 
 
 def test_no_sentence_without_a_calendar_or_poster(bare: Path) -> None:
@@ -248,7 +249,7 @@ def test_gifts_description_names_four_kinds_and_counts_the_rest(published: Path)
     assert description is not None and len(description) == 146 <= site.DESCRIPTION_MAX
     # The count is the build's: the page's sections, less the four named.
     sections = [el for el in elements if el.tag == "section" and el.attrs.get("aria-labelledby", "").startswith("g-")]
-    assert len(sections) == 4 + 12
+    assert len(sections) == 4 + 19
     og = [el.attrs.get("content") for el in elements if el.attrs.get("property") == "og:description"]
     assert og == [GIFTS_DESCRIPTION]
 

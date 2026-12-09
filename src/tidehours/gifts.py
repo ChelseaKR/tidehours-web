@@ -7,12 +7,17 @@ calendars (`copy/calendars.json`, 0035) and posters (`copy/posters.json`,
 from `copy/gifts.json`: made-to-order custom prints (no town, no year),
 the winter solstice print, year-of-daylight prints and sunrise and sunset
 calendars (no town), tide rings art prints, tide blanket patterns and
-cross-stitch patterns (one town each), moon phase calendars, night sky
+cross-stitch patterns (one town each), year-of-tides poster sets of three
+towns (no town of their own), moon phase calendars, night sky
 prints and river year prints (no town; a river print, of a water year
 already over, has no year), the prints of a record already made, which
 have no town and no year either (the northern lights print, sea level
 prints, sea temperature prints, land prints and Above and Below prints,
-of the land and the lake floor or seafloor), the made-to-order
+of the land and the lake floor or seafloor, and the land and data prints
+of 0059: River in Profile, Water Line, Typical Year of Snow and Ice Edge
+by Year, and the Temperature Stripes prints of 0070), the printed posters
+and wall calendar of 0062 and 0070 (printed for each order and shipped,
+no town; a dated one carries `until`), the made-to-order
 typical year print (no town, no year) and printed tide tables on Amazon
 (one or more towns). Every entry there carries `live`, the date its
 listing was marked live; an entry without one stops the build, so a draft
@@ -33,6 +38,9 @@ over by the build's date (UTC), as the calendars leave theirs, or on its
 entry shows only when its station has a page in the build. A build in which
 no entry of copy/gifts.json shows has no page and no footer link: the
 calendars, posters and custom print are listed elsewhere already.
+
+The land and data prints' sections (FAMILIES) sit together, and a line
+under the page's second paragraph links to each of them on the page (0059).
 
 The privacy page's words about the Etsy and Amazon links are composed here
 when the page links to them (`shop_notice`, `book_notice`).
@@ -63,9 +71,14 @@ LIST = Path(__file__).parent / "copy" / "gifts.json"
 COPY = Path(__file__).parent / "copy" / "gifts_page.json"
 # The order of the sections on the page.
 ORDER = (
-    "custom", "daylight", "sun", "sunrise", "rings", "posters", "calendars", "blanket", "stitch", "book", "moon",
-    "sky", "aurora", "river", "sealevel", "seatemp", "land", "depth", "normals",
+    "custom", "printed", "daylight", "sun", "sunrise", "rings", "posters", "sets", "calendars", "blanket", "stitch", "book", "moon",
+    "sky", "aurora", "river", "sealevel", "seatemp", "land", "depth", "riverprofile", "waterline", "snow", "ice",
+    "stripes", "normals",
 )  # fmt: skip
+# The land and data prints (0059): the sections the line under the page's
+# second paragraph links to, in ORDER. Each one's copy carries `family`, the
+# set's own name, as that line shows it.
+FAMILIES = ("land", "depth", "riverprofile", "waterline", "snow", "ice", "stripes")
 # The zone an entry's `until` date is read in: the shop's own.
 UNTIL_ZONE = ZoneInfo("America/Los_Angeles")
 # The kinds copy/gifts.json may list, with the keys an entry has and the
@@ -81,7 +94,12 @@ TITLES = {
     # A year of daylight: one city, or "Any City" for the made-to-order one.
     "sun": re.compile(rf"(20[0-9]{{2}}) Year of Daylight Print: {_PLACE}"),
     "sunrise": re.compile(rf"(20[0-9]{{2}}) Sunrise and Sunset Calendar: {_PLACE}"),
-    "sky": re.compile(rf"(20[0-9]{{2}}) Night Sky Print: {_PLACE}"),
+    # A night sky print is of one city; a Sky Almanac (2026-11-29) is of one
+    # US time zone, computed for a city in it.
+    "sky": re.compile(rf"(20[0-9]{{2}}) (?:Night Sky Print|Sky Almanac): {_PLACE}"),
+    # Three towns' year-of-tides posters sold together (2026-11-28): the
+    # set's own name, not a town, so it has no station page to link.
+    "sets": re.compile(rf"(20[0-9]{{2}}) Year of Tides Poster Set: {_PLACE}"),
     # A river's water year (October to September), which ends before the
     # print is sold: its year is in the title only, and no year ends it.
     "river": re.compile(rf"Water Year (20[0-9]{{2}}) Print: {_PLACE}"),
@@ -100,9 +118,29 @@ TITLES = {
     "seatemp": re.compile(rf"(20[0-9]{{2}}) Sea Temperature Print: {_PLACE}"),
     "land": re.compile(rf"In Profile Print: {_PLACE}"),
     "depth": re.compile(rf"Above and Below Print: {_PLACE}"),
+    # The land and data prints of 2026-11-21 (0059), each of a record
+    # already made: a river's height along its main stem, a lake's surface
+    # month by month, a site's median snow by day over 1991 to 2020, and a
+    # glacier's mapped edge in the years printed on it.
+    "riverprofile": re.compile(rf"River in Profile Print: {_PLACE}"),
+    "waterline": re.compile(rf"Water Line Print: {_PLACE}"),
+    "snow": re.compile(rf"Typical Year of Snow Print: {_PLACE}"),
+    "ice": re.compile(rf"Ice Edge by Year Print: {_PLACE}"),
+    # One town's temperature stripes (2026-11-29): a stripe for each year of
+    # a NOAA station's record, already over, so no year.
+    "stripes": re.compile(rf"Temperature Stripes Print: {_PLACE}"),
     # A made-to-order year of climate normals: no year, and its title is the
     # listing's own name for it, as a custom print's.
     "normals": re.compile(r"[A-Z][A-Za-z' ]{2,48}[a-z]"),
+    # The printed posters (0062): printed for each order and shipped, not
+    # downloads. A dated one leaves the page on its `until` day, not by a
+    # year of its own, so the title's year is not read. A moon calendar may
+    # be a framed poster, a canvas, a throw blanket or a jigsaw puzzle (0074).
+    "printed": re.compile(
+        rf"(?:Tide Poster 20[0-9]{{2}}|Moon Phase Calendar 20[0-9]{{2}} (?:Framed Poster|Poster|Canvas|Blanket|Puzzle)|Moon Phase Wall Calendar 20[0-9]{{2}}|"
+        rf"Above and Below Poster|"
+        rf"In Profile Poster): {_PLACE}"
+    ),
 }
 KEYS = {
     "rings": {"kind", "listing", "year", "title", "station", "live"},
@@ -114,6 +152,7 @@ KEYS = {
     "sun": {"kind", "listing", "year", "title", "about", "live"},
     "sunrise": {"kind", "listing", "year", "title", "about", "live"},
     "sky": {"kind", "listing", "year", "title", "about", "live"},
+    "sets": {"kind", "listing", "year", "title", "about", "live"},
     "river": {"kind", "listing", "title", "about", "live"},
     "custom": {"kind", "listing", "title", "about", "live"},
     "aurora": {"kind", "listing", "title", "about", "live"},
@@ -121,21 +160,32 @@ KEYS = {
     "seatemp": {"kind", "listing", "title", "about", "live"},
     "land": {"kind", "listing", "title", "about", "live"},
     "depth": {"kind", "listing", "title", "about", "live"},
+    "riverprofile": {"kind", "listing", "title", "about", "live"},
+    "waterline": {"kind", "listing", "title", "about", "live"},
+    "snow": {"kind", "listing", "title", "about", "live"},
+    "ice": {"kind", "listing", "title", "about", "live"},
+    "stripes": {"kind", "listing", "title", "about", "live"},
     "normals": {"kind", "listing", "title", "about", "live"},
+    "printed": {"kind", "listing", "title", "about", "live"},
 }
 # The kinds bound to one town's station, and the kinds whose line carries
 # `about`: one or two sentences of the listing's own approved description.
 TOWN_KINDS = ("rings", "blanket", "stitch")
 # The kinds with no town, one line each, in list order.
 NO_TOWN = (
-    "moon", "daylight", "sun", "sunrise", "sky", "river", "custom", "aurora", "sealevel", "seatemp", "land", "depth",
-    "normals",
+    "moon", "daylight", "sun", "sunrise", "sky", "sets", "river", "custom", "aurora", "sealevel", "seatemp", "land", "depth",
+    "riverprofile", "waterline", "snow", "ice", "stripes", "normals", "printed",
 )  # fmt: skip
 ABOUT = re.compile(r"[A-Z][^<>{}$%\u2605]{19,398}[.]")
 # Phrases in a listing's own words that hold a claim word but name a thing,
-# not a claim: "first home" is the home, not the print. Only these are
-# taken out before `about` is checked for a claim.
-NOT_CLAIMS = re.compile(r"\bfirst home\b")
+# not a claim: "first home" is the home, not the print, and "the first
+# peaks of the Olympic Mountains" (Puget Sound, 0059) are the land, and
+# "first quarter" (the printed moon calendar, 0062) is a phase of the moon,
+# and "at the top" (the printed moon wall calendar, 0070) is where it is bound.
+# Only these are taken out before `about` is checked for a claim.
+NOT_CLAIMS = re.compile(
+    r"\bfirst home\b|\bthe first peaks of the Olympic Mountains\b|\bfirst quarter\b|\bwire-bound at the top\b"
+)
 # Every kind may carry `until`: the first day, in UNTIL_ZONE, on which the
 # entry no longer shows. A made-to-order seasonal print must carry one.
 OPTIONAL = {"until"}
@@ -148,6 +198,7 @@ ART = (
     "sun",
     "rings",
     "posters",
+    "sets",
     "sky",
     "river",
     "aurora",
@@ -155,7 +206,13 @@ ART = (
     "seatemp",
     "land",
     "depth",
+    "riverprofile",
+    "waterline",
+    "snow",
+    "ice",
+    "stripes",
     "normals",
+    "printed",
 )
 LIVE = re.compile(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}")
 COUNTS = ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
@@ -490,7 +547,37 @@ def block(
         "description": text["description"].replace("{kinds}", _kinds(short, text)),
         "intro": text["intro"],
         "how": text["how"].replace("{stores}", " or ".join(stores(secs))),
+        "families": families(secs),
     }
+
+
+@dataclass(frozen=True)
+class Families:
+    """The line under the page's second paragraph that names the land and
+    data prints (0059): its words before the names, and each name with the
+    section it links to and the words after it."""
+
+    text: str
+    names: tuple[tuple[str, str, str], ...]  # (the set's name, its section's id, text after it)
+
+
+def families(secs: list[Section]) -> Families | None:
+    """The land and data prints this page lists, in ORDER, each linked to
+    its own section; None when it lists none."""
+    copy = _copy()
+    keys = [s.key for s in secs if s.key in FAMILIES]
+    if not keys:
+        return None
+    names = []
+    for n, key in enumerate(keys):
+        after = "." if n == len(keys) - 1 else " and " if n == len(keys) - 2 else ", "
+        names.append((copy["sections"][key]["family"], f"g-{key}", after))
+    return Families(copy["families"], tuple(names))
+
+
+def families_text(line: Families) -> str:
+    """The families line as plain text, as the page shows it."""
+    return f"{line.text} " + "".join(name + after for name, _, after in line.names)
 
 
 def link(listing: dict[str, Any] | None) -> dict[str, str] | None:
@@ -508,23 +595,39 @@ def has_books(listing: dict[str, Any] | None) -> bool:
     return listing is not None and "Amazon" in stores(listing["sections"])
 
 
-def shop_notice(which: str | None, print_shop: dict[str, Any] | None, gift_etsy: bool) -> dict[str, str] | None:
+def shop_notice(
+    which: str | None,
+    print_shop: dict[str, Any] | None,
+    gift_etsy: bool,
+    moon_etsy: bool = False,
+    rings_etsy: bool = False,
+) -> dict[str, str] | None:
     """The privacy page's words about the links to Etsy. Without an Etsy
-    link on this page, printables.notice's, unchanged (0029, 0035, 0037);
-    with one, a sentence that names this page among the pages that link to
-    Etsy. `which` is printables.kind's value."""
-    if not gift_etsy:
+    link on this page or a tide rings link on a station page,
+    printables.notice's, unchanged (0029, 0035, 0037); with one, a sentence
+    that names this page, while it links to Etsy, among the pages that link
+    to Etsy, the moon calendar page while it links to a moon poster or
+    calendar (0069), and the station pages of towns with a printable
+    calendar, poster or tide rings art print, by what they link to (0073).
+    `which` is printables.kind's value; `rings_etsy` is whether a station
+    page of this build links to a tide rings print."""
+    if not gift_etsy and not rings_etsy:
         return printables.notice(which, print_shop)
     text = _copy()
-    plural = one = ""
+    plural = ""
+    nouns: list[str] = []
     if which is not None:
-        words = json.loads(printables.COPY.read_text(encoding="utf-8"))["kinds"][which]
-        plural, one = words["plural"], words["one"]
+        plural = json.loads(printables.COPY.read_text(encoding="utf-8"))["kinds"][which]["plural"]
+        nouns = {"both": ["calendar", "poster"], "calendars": ["calendar"], "posters": ["poster"]}[which]
+    if rings_etsy:
+        nouns.append("tide rings art print")
+    one = nouns[0] if len(nouns) == 1 else ", ".join(nouns[:-1]) + " or " + nouns[-1] if nouns else ""
     places = [
-        *(["the About and king tides pages"] if print_shop else []),
+        *(["the home, About and king tides pages"] if print_shop else []),
         *([f"the tide {plural} page"] if which else []),
-        "the tide gifts page",
-        *([f"the station pages of towns with a printable {one}"] if which else []),
+        *(["the tide gifts page"] if gift_etsy else []),
+        *(["the moon calendar page"] if moon_etsy else []),
+        *([f"the station pages of towns with a printable {one}"] if one else []),
     ]
     joined = places[0] if len(places) == 1 else _join(places) if len(places) == 2 else ", ".join(places[:-1])
     if len(places) > 2:
@@ -532,7 +635,8 @@ def shop_notice(which: str | None, print_shop: dict[str, Any] | None, gift_etsy:
     body = (
         text["privacyShop"]
         .replace("{places}", joined[0].upper() + joined[1:])
-        .replace("{verb}", "links to" if len(places) == 1 else "link to")
+        # One page links to; the station pages, like two or more places, link to.
+        .replace("{verb}", "links to" if len(places) == 1 and " pages" not in places[0] else "link to")
         .replace("{target}", "the Tide Hours shop on Etsy" if print_shop else "listings in the Tide Hours shop on Etsy")
     )
     heading = json.loads(printables.COPY.read_text(encoding="utf-8"))["privacyHeading"]

@@ -813,9 +813,12 @@ def test_king_tides_coming_up(built: Path) -> None:
     en = (built / "king-tides/index.html").read_text(encoding="utf-8")
     es = (built / "es/king-tides/index.html").read_text(encoding="utf-8")
     assert "<title>King tides November 2026: Washington, Oregon and California</title>" in en
-    assert 'content="The next West Coast king tides are Nov 23–Dec 1, 2026: peak day, time and height' in en
-    assert "height at 31 NOAA stations, from Puget Sound to Oregon and San Diego." in en
-    assert "The next king tides: Nov 23–Dec 1, 2026" in en
+    # One date range per state (docs/DECISIONS.md 0067).
+    assert (
+        'content="Next king tides: Washington Nov 23–Dec 1, Oregon and California Nov 23–27, 2026. Day, time'
+        ' and height at 31 NOAA stations."' in en
+    )
+    assert "When is the next king tide? Nov 23–Dec 1, 2026" in en
     assert en.index('id="kt-next"') < en.index('id="kt-safety"') < en.index('id="kt-california"')
     assert en.count("data-kt-next=") == 31 and es.count("data-kt-next=") == 31
     assert 'data-kt-next="9414290 2026-11-24 2026-11-26 2026-11-25 10:49"' in en
@@ -1105,7 +1108,9 @@ def test_state_and_region_pages_lead_with_the_list(built: Path) -> None:
     first_list = ca.index('<ul class="stations">')
     if 'id="king"' in ca:
         assert first_list < ca.index('id="king"')
-    assert ca.count("<p", ca.index("<h1>"), first_list) == 1  # one line of lead, then the list
+    # One line of lead and the one place's dated line (DECISIONS 0066), then the list.
+    assert ca.count("<p", ca.index("<h1>"), first_list) == 2
+    assert ca.count('<p class="state-day"', ca.index("<h1>"), first_list) == 1
     region = (built / "states/ca/san-francisco-bay/index.html").read_text(encoding="utf-8")
     assert "<title>San Francisco Bay, California tides today: tide times</title>" in region
     assert "<h1>San Francisco Bay tides today</h1>" in region

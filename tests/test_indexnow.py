@@ -226,11 +226,14 @@ def test_a_rebuild_of_the_same_day_announces_nothing_and_the_next_day_only_chang
     assert ix.select_changed(first, again) == []
     changed = ix.select_changed(first, next_day)
     assert changed, "a new day must change the station pages, or this check proves nothing"
-    # Station pages, and since 0039 the region pages, whose rows carry the
-    # day's times; nothing else.
+    # Station pages, since 0039 the region pages, whose rows carry the
+    # day's times, and since 0066 the state pages, whose line and
+    # description carry one place's times; nothing else.
     region = re.compile(r"https://tidehours\.com/states/[a-z]+/[^/]+/$")
-    assert all("/stations/" in u or region.match(u) for u in changed)
+    state = "https://tidehours.com/states/hi/"
+    assert all("/stations/" in u or region.match(u) or u == state for u in changed)
     assert any(region.match(u) for u in changed)
+    assert state in changed
     assert len(changed) < len(next_day)
 
 

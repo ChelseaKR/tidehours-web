@@ -1,0 +1,10 @@
+{#
+  The link to this station's printable tide rings art print in the Tide
+  Hours shop on Etsy (docs/DECISIONS.md 0073). station.html.jinja includes
+  this only on the page of a station whose tide rings print is a live entry
+  of copy/gifts.json and whose year is not over, after the poster sentence
+  (0037), or the calendar sentence (0035) when there is no poster. One
+  sentence, one plain link: no slug, no query string, no price, no claim,
+  no image and no click event.
+#}
+<p class="rings" data-rings="{{ rings.listing }}">{{ rings.before }} <a href="{{ rings.url }}" rel="{{ rings.rel }}">{{ rings.title }}</a>{{ rings.after }}</p>

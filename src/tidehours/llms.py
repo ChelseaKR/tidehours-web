@@ -14,7 +14,7 @@ build has them, so the file never links to a page that is not there.
 
 from __future__ import annotations
 
-from . import gifts, printables
+from . import gifts, moon, printables
 from .catalog import Catalog
 from .kingtides import CALENDAR_STATES, calendar_path
 
@@ -28,6 +28,7 @@ def render(
     app_store_url: str = "",
     printables_page: bool = False,
     gifts_page: bool = False,
+    moon_page: bool = False,
 ) -> str:
     base = base.rstrip("/")
     total = len(cat.stations)
@@ -93,6 +94,11 @@ def render(
     if gifts_page:
         lines.append(
             f"- [Tide chart gifts and tide art prints]({base}/{gifts.PATH}): every Tide Hours product, by kind and by town"
+        )
+    if moon_page:
+        lines.append(
+            f"- [Moon calendar {moon.YEAR}]({base}/{moon.PATH}): the year's full moons by name, "
+            "its moon phases by month and its eclipses, by date in US time zones"
         )
     lines += [
         f"- [Mareas reales (Spanish)]({base}/es/king-tides/): the king-tide page in Spanish",

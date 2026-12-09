@@ -3068,6 +3068,97 @@ alone; and `check_site.main` calls the check.
 
 **For the app:** nothing changes.
 
+## 0049: Maine and Massachusetts each have a king-tide calendar (owner, 2026-11-17 and 2026-11-18)
+
+(0044, 0047 and 0048 are reserved for other branches.) The king-tide pages
+are the only pages of this site that reached page 1 of Google in its first
+two weeks, and they took 13 of its 14 search visits
+(growth/traffic-2026-11-17/tidehours.md). The engine's ranking works for
+any harmonic station. In New England the year's highest predicted tides
+fall in the same winter weeks as on the West Coast: November 24 to 28,
+December 23 to 27 and January 21 to 25. On 2026-11-17 the owner asked for a
+calendar page for Maine and for Massachusetts, the two states whose printed
+tide tables and calendars she sells, in time for the January run. Hawaii
+waits for May.
+
+**The pages.** `/king-tides/maine/` and `/king-tides/massachusetts/`, from
+the template the Washington, Oregon and California calendars use (0024,
+0028, 0045): the same title and description rule, the same heading, lead,
+summary, month sections, tables, warning and notes. What differs:
+
+- **Stations** (`kingtides.EAST_STATIONS`, harmonic only): Eastport, Bar
+  Harbor, Rockland, Portland, Kennebunkport and Wells; Newburyport,
+  Gloucester, Boston, Plymouth, Provincetown, Chatham and Nantucket. Each
+  row links its station page, as on the other calendars.
+- **Time zone.** A calendar state has one zone (`kingtides.STATE_ZONES`),
+  and `season()` refuses a station outside it. The page says "Eastern time"
+  where the others say "Pacific time", and its title and description are
+  written for the date in Eastern time (`kingtides.today_in`).
+- **Not on the king-tide page.** `/king-tides/` stays the West Coast's: its
+  31 stations, its counts, its title and description, the California
+  Coastal Commission's dates and the three state programs. So these two
+  pages do not say their runs "are the ones on the king-tide page". They
+  say the runs "are picked the way the West Coast king-tide page picks its
+  own", link that page's method, and end "Runs at other times of year are
+  not listed on this page." Their last line links the other New England
+  calendar, the West Coast page and the state's tide times. The West Coast
+  calendars link each other as before and not these two.
+- **Search words** (`kingtides.CALENDAR_SEARCH`), approved by the owner on
+  2026-11-18 with every other new sentence on these pages
+  (growth/traffic-2026-11-17/tidehours-W1-W2-FOR-APPROVAL.md):
+  "Maine king tides 2026–27: Portland, Bar Harbor, Eastport" and
+  "Massachusetts king tides 2026–27: Boston, Cape Cod"; in season, "Maine
+  king tides Jan 21–25, 2027: Portland, Bar Harbor". Every place named is a
+  listed station's place or its NOAA region (Chatham's is "Cape Cod"), as
+  0028 requires. The descriptions say "Massachusetts's next king tides",
+  as approved.
+
+**Links in.** The English king-tide page gains one line under its calendar
+links, "On the East Coast, by month: Maine · Massachusetts"
+(`copy/king_tides.json`, `calendarLinksEast`); the Spanish page does not,
+the line having had no native-Spanish review (as 0029). Each state page
+links its calendar with the sentence the West Coast state pages use
+(`kingtides.calendar_path_for`). `/llms.txt` lists both after California.
+Station pages in Maine and Massachusetts are unchanged: the king-tide
+callout and section on a station page (0015) are the king-tide page's.
+
+**Accuracy.** `scripts/fetch_king_tides.py` (network, by hand) fetched
+NOAA's published high and low predictions for the 13 stations for
+2026-11-01 to 2027-10-31 and ranked them with this site's rule
+(`tests/fixtures/king-tides-noaa-2026-27-east.json`).
+`tests/test_king_calendar_east.py` holds the site's computed runs to them
+with the West Coast test's tolerances: the same days at every station,
+times within a minute, heights within 0.02 ft. Measured on 2026-11-17: no
+day differs, the largest time difference is 1 minute and the largest
+height difference 0.009 ft (Newburyport). Nothing was added to
+`KNOWN_DIVERGENCES`.
+
+**Data.** `datums.json` gains MHHW above MLLW and the datum epoch
+(1983–2001) for the 13 stations, fetched with `scripts/refresh_data.py
+--add-datums`, a new mode that adds only the stations the file lacks. The
+31 entries already there and the file's `retrieved` date are unchanged;
+each new entry has its own. `docs/DATA.md` has the new SHA-256.
+
+**What this is not.** A king tide here is a prediction of the tide alone,
+as 0006 says: no storm surge, waves or flooding, which in New England
+winters decide whether water reaches a street. The pages carry the same
+"A prediction, not a flood forecast" section as the others.
+
+**Checked.** `check_site.check_king_calendar` covers the two pages (runs,
+months, title and description on the state's own build day) and now fails
+any calendar whose times are not named in its own zone. Tests read the
+pages with `tidehours.htmlq` (the standard library's HTML parser).
+`scripts/site_sample.py` adds every state calendar to the accessibility
+sample.
+
+**With 0048.** The owner decided on 2026-11-18 that the "Prints" section
+0048 adds to the state calendars goes on all five, Maine and Massachusetts
+included. 0048 builds its list of pages from `CALENDAR_STATES`, so once
+both are merged the two new calendars carry it with no further change.
+
+**Reversible.** Yes: remove the two states from `CALENDAR_STATES` and
+`CALENDAR_SEARCH`.
+
 ## 0051: Prints near the top of the king-tide pages, and the calendar towns on the state calendars (owner, 2026-11-19)
 
 (0049 and 0050 are reserved for other branches.) Search Console and GA4,
@@ -3222,3 +3313,1204 @@ back with `htmlq` and pin each string.
 `printables.home` and the template lines, and the checks and tests.
 
 **For the app:** nothing changes.
+## 0054: An Accessibility Conformance Report, and the gaps it found (2026-11-19)
+
+(0052 and 0053 are reserved for other branches.) The owner asked for a
+WCAG conformance report on each product she earns from,
+with the gaps filled. `docs/accessibility/ACR.md` is that report for this
+site: every WCAG 2.2 Level A and AA criterion, in the form of the ITI
+VPAT 2.5 Rev WCAG edition, from axe-core and pa11y, measured reflow, text
+spacing and keyboard focus on one page of every template in light and
+dark mode, and a reading of every template. It says what still needs a
+person with a screen reader and lists those steps.
+
+**What it found.** One failure on the site and three gaps in the gate:
+
+1. **Language of parts (3.1.2).** With analytics on, every page's footer
+   has the opt-out button and its status lines, in English
+   (`_ga4.html.jinja`). On `es/king-tides/`, a Spanish page, nothing
+   marked them as English, so a screen reader read them with Spanish
+   pronunciation. The footer's `#analytics-choice` now carries
+   `lang="en"` on a page whose language is not English. No word changes.
+2. **The sample left out two templates.** `scripts/site_sample.py` named
+   home, about, privacy and the king-tide pages but not `terms/`, and not
+   the state king-tide calendars (`king-tides/washington/`, `oregon/`,
+   `california/`), which have a template of their own. Both are now in it.
+3. **The gate's build had no shop and no analytics.** The Prints sections
+   (About, the king-tide hub and the state calendars, 0029 and 0051) and
+   the analytics opt-out appear only with a shop address and a GA4 ID,
+   which the published build has and `run.sh`'s build did not, so axe and
+   pa11y never saw them. `run.sh` now builds with a placeholder shop
+   address and a placeholder GA4 ID. Its browsers already block Google
+   Analytics, so nothing is sent.
+4. **Dark mode was not checked.** The site has a dark palette; axe ran in
+   light mode only. `axe.mjs` now runs axe's contrast rules again with
+   `prefers-color-scheme: dark`.
+
+**An exception to the freeze, as a fix.** Nothing was to change
+tidehours.com before 2026-12-16 (0051). An accessibility fix counts as a
+fix. Only item 1 changes a page: `lang="en"` on one footer element, on
+`es/king-tides/` only. English pages, and every page built without
+analytics, are byte for byte unchanged. Items 2 to 4 change the checks,
+not the site. The owner decides when it ships.
+
+**Not built.** No new page or footer link to the report: that would be
+new words on the site, listed for the owner's approval with the rest in
+`growth/acr-2026-11-20/tidehours-web/FOR-APPROVAL.md`.
+
+**Tests:** `tests/test_accessibility.py`: the Spanish page's opt-out is
+marked English and no English page's is; the sample has terms and the
+three calendars; `run.sh` builds with a shop address and a GA4 ID; and
+`axe.mjs` checks contrast in dark mode. Each fails on the code before.
+
+**Reversible.** Yes: drop the attribute, the sample lines, the two build
+options and the dark pass.
+
+**For the app:** nothing changes. The app's own accessibility audit is in
+its repository.
+
+## 0055: The Next line on the West Coast calendars, and Prints on Maine and Massachusetts (owner, 2026-11-21)
+
+(0052 and 0053 are reserved for other branches.) The owner approved the
+king-tide plan for December and January on 2026-11-21
+(growth/king-tides-january-2027, decisions D1 and D3, option A each), to
+ship on Dec 17, after the freeze (0051) ends and before the Dec 20 to 30
+run.
+
+**Prints on the Maine and Massachusetts calendars (D3).** 0049 recorded the
+owner's decision of 2026-11-18 that the Prints section goes on all five
+calendars, and expected the list of pages to come from `CALENDAR_STATES`.
+0051, which shipped first, names its pages in `printshop.CALENDAR_PAGES`
+and left Maine and Massachusetts out as the owner's call. Both are now in
+it. They carry the hub's shop sentence and 0051's calendar-towns sentence,
+built by the same code from what `tide-calendars/` lists for the state, so
+no word is new: "Printable 2027 tide calendars and posters for Bar Harbor,
+Eastport, Kennebunkport, Ogunquit, Old Orchard Beach and Portland are
+listed under Maine on Tide calendars and posters." The privacy page already
+says the king-tide pages link to the shop. `check_site.check_print_shop`
+holds each to exactly one shop link, as on the other three.
+
+**The Next line (D1).** `/king-tides/washington/` takes most of the site's
+search impressions, but from Dec 2 its "When are the king tides in
+Washington?" box opens with a run that is over. The IA plan
+(growth/ia-redesign-2026-11-21, phase 3) proposed one line at the top of
+that box, written by the page's script; the owner moved it forward from
+Jan 6 to Dec 17, for Washington, Oregon and California
+(`kingtides.NEXT_LINE_STATES`). The words are the plan's:
+
+- before a stretch: "Next: Dec 20–30, 2026, highest Dec 23–26 depending on
+  the place." ("highest on Dec 24." when every station peaks the same day)
+- during one: "Under way: Jan 18–27, 2027, highest Jan 20–25 depending on
+  the place."
+- after the calendar's last stretch, and without the script: no line.
+
+How it works:
+
+- **Stretches, not months.** A month line can hold two runs: Washington's
+  December is Dec 8–16 at three stations and Dec 20–30 at all ten, and the
+  month line says "Dec 8–30". `kingtides.stretches` merges the calendar's
+  runs where they overlap or touch, so on Dec 17 the line names Dec 20–30.
+  Each stretch's dates and peaks are its runs' own, the ones in the tables.
+- **The build writes no words for the line.** The box gains one empty,
+  hidden `<p data-kt-next-line>` carrying the state's zone, the two lead
+  words from `copy/king_tides.json` (`nextLine`), and each stretch as
+  [first, last, its dates, the rest of the sentence]. The HTML stays pinned
+  to the season (0024), and the page needs no rebuild for the line to move
+  on.
+- **The script never computes a date or a tide.** It takes today on the
+  state's own clock (its IANA zone), picks the first stretch not yet over,
+  and leads with "Next:" or "Under way:", in bold, as the station page's
+  next-tide line does (0038).
+- Maine and Massachusetts have no line and no script.
+
+**Checked.** `tests/test_king_next_line.py` runs the page's real script
+under Node with a pinned clock: Dec 17 on each of the three calendars,
+during and after the December run, the January run, February, after the
+last stretch, and 11:30 PM against half past midnight Pacific time. The
+dates expected are the ones checked against NOAA's published predictions
+on 2026-11-21 (the plan's section 1). It also checks that the line is built
+empty and hidden right under the box's heading, that every run in the
+tables falls in one stretch, the wording rules (fishing, boating, surfing,
+clamming, tide-pool, swimming and diving words, urgency, safety claims) with
+a negative control, and no line on Maine or Massachusetts.
+`check_site.check_king_calendar` now also requires, on each of the three,
+exactly one line, empty and hidden, in the state's zone, with the build's
+stretches, whose days are the page's own runs merged (worked out again
+from the rows), and its script; and no line elsewhere. Negative controls
+for each.
+
+**Not changed.** No title, description, heading or body text. The IA
+plan's buttons and the datum move stay on Jan 6 to 8. The Dec 17 search
+fixes (growth/tidehours-search-fixes-2026-12) are a separate branch.
+
+**Measured next.** Washington's engaged landings Dec 17 to 27 against 1 in
+6 before (the Dec 28 read).
+
+**Reversible.** Yes: empty `NEXT_LINE_STATES`, or drop the element, the
+script, `stretches`, the copy key and the tests.
+## 0057: A click on a link to the Tide Hours shop on Etsy is counted (owner, 2026-11-21)
+
+(0055 and 0056 are reserved for other branches.) This entry supersedes one
+point in 0029, 0035, 0037 and 0041: their **Analytics** lines, which said
+that the Etsy links have no event of their own and left counting to GA4's
+Enhanced measurement. Nothing else in those entries changes. 0030's line
+for the Amazon booklet links stands as it is.
+
+**Why.** GA4 had recorded no outbound click and no scroll event since
+launch. On 2026-11-21 a read-only check found why. Enhanced measurement's
+master switch on the property's web stream is off, as the owner decided,
+so the Google tag that Google serves carries no scroll or click events.
+In a headless browser with every collect request answered locally, so
+nothing was sent, the live Washington calendar sent `page_view` and
+`user_engagement` only, after a scroll to the bottom and a tap on the shop
+link. The same harness on a property with Enhanced measurement on caught
+`scroll` and `click`. So the zero was not a measurement of readers, and
+the January king-tide reads (0051) had nothing to read. The owner chose a
+count of the site's own, and approved the privacy sentence below word for
+word (2026-11-21).
+
+**What.** With GA4 on (0007), a page that links to Etsy carries one click
+handler in `_ga4.html.jinja`. It runs after the Global Privacy Control,
+Do Not Track and opt-out guards, so it sends nothing for a visitor whom
+GA4 skips. A click on a link to `www.etsy.com` sends `shop_click` with one
+parameter, `link_kind`: `listing` when the path starts with `/listing/`,
+otherwise `shop`. It never sends the link's address, slug or query.
+`page_location`, which GA4 sends with every event, says which page the
+click came from; Etsy Stats names the listing. The links themselves do
+not change: still `rel="noopener"`, still no `data-ga` attribute.
+`site.py` renders the handler only on pages whose HTML links to Etsy
+(`ETSY_LINK`), so no other page changes and their sitemap `lastmod` stays.
+
+**Privacy.** While the site links to Etsy anywhere (the condition under
+which the terms page names Etsy), the privacy page's first sentence is
+followed by the owner's sentence: "It also counts a click on a link to the
+Tide Hours shop on Etsy, noting only whether the link went to the shop or
+to one listing, not its address." The privacy page's `dateModified` and
+sitemap `lastmod` move to the build that first carries it, as 0034
+provides. The shop section's "This site sends nothing to Etsy" stays true.
+
+**GA4 property.** `link_kind` is registered as an event-scoped custom
+dimension, "Link kind" (2026-11-21), so the reads can split by it.
+Enhanced measurement's master switch stays off, as decided.
+
+**Checks.** `check_print_shop` sets the handler aside before its Etsy
+rules, because it names `www.etsy.com` in code, not as a link or in words.
+It reports a handler on a page with no Etsy link, more than one handler,
+and a handler that reads `.href` or a `data-ga` attribute.
+`tests/test_shop_click.py` holds all of this. Its controls include a
+build with the handler switched off, which is byte for byte the page
+without it.
+
+**Measured next.** `shop_click` by page and `link_kind` at the Dec 28,
+Jan 25 and Jan 28 reads (0051). A count is a floor: GA4 does not load for
+readers with GPC, DNT, an ad blocker or the opt-out.
+
+**Reversible.** Yes: drop the handler, the `ETSY_LINK` re-render, the
+privacy sentence, the check and the test.
+
+## 0058: The king-tide calendars name the prints that draw January's king tides (owner, 2026-11-21)
+
+(0055 and 0056 are reserved for other branches; 0057 is the shop_click
+count.) The Prints section on the king-tide pages (0051) names no print a
+king-tide reader would recognize. Five live 2027 tide rings prints draw
+this January's king tides in their accent color: Long Beach (WA), Newport
+(OR), San Francisco, Half Moon Bay and Monterey (CA). The owner approved
+naming them on the West Coast calendars and the hub, linking straight to
+each Etsy listing, on 2026-11-21 (growth/king-tides-january-2027, D2
+option A), with the recommended wording of FOR-APPROVAL-dec29.md in that
+folder. The plan had them ship on Dec 29, between the runs. The owner then
+chose to ship them now ("Print links now", 2026-11-21), so the readers of
+the Nov 23 to Dec 1 run see them. **This supersedes the Dec 29 date.**
+"this January's" reads correctly from now through January.
+
+**The sentences** (`copy/print_shop.json`, `kingPrints.lines`), inside the
+Prints section, after its other sentences:
+
+- Washington: "The 2027 tide rings print for Long Beach draws every
+  predicted tide of the year at the south end of the Long Beach Peninsula,
+  with the highest, this January's king tides among them, in an accent
+  color." Oregon (Newport, "at Yaquina Bay") and California (San
+  Francisco, Half Moon Bay and Monterey) follow the same pattern.
+- Then, on each of the three: "A made-to-order tide print can show the
+  predicted tide at a place you choose on one day, a king tide day
+  included."
+- The hub: "On the West Coast, the 2027 tide rings prints for Long Beach,
+  Newport, San Francisco, Half Moon Bay and Monterey show this January's
+  king tides in an accent color."
+
+Each linked name goes to `https://www.etsy.com/listing/<id>`, with
+`rel="noopener"` and no query string, as the station pages' calendar
+links (0035). The links carry no attribute of their own: the page's
+shop_click handler (0057) counts a click on one with `link_kind`
+`listing`. The link text is the shop's own place name;
+no NOAA, operator or park name is a link. The Spanish page and About
+are unchanged.
+
+**The claim is checked at build time.** `printshop.king_prints` fails the
+build unless each print's station (Cape Disappointment 9440581 for Long
+Beach, then 9435380, 9414290, 9414131 and 9413450) has a predicted high
+tide at or above the threshold printed on the print during its state's
+January king tides: the days the state's calendar gives for January
+(`kingtides.calendar`, the month line's span). The
+thresholds are the listings' own (9.2, 9.3, 6.6, 6.4 and 6.3 ft, read on
+the live listings on 2026-11-21). This engine gives 10.11, 10.38, 7.11,
+7.11 and 6.82 ft; NOAA's published predictions give 10.117, 10.390,
+7.113, 7.109 and 6.816 ft.
+
+**Checked.** `tests/test_king_prints.py`: each page reads exactly as
+drafted, with its links in order; the sentences come last in the Prints
+section; noopener and no `data-ga` attribute; none on the other pages or with the
+shop off; the wording rules with a negative control; each print's January
+high against its threshold and against NOAA; the build refuses a print
+under its threshold or an unknown listing. `check_site.check_print_shop`
+now holds each page's print sentences to the copy (words, listings, link
+text, rel, no query string, inside Prints) and refuses them on any other
+page; the shop-link rules (exactly one shop link) apply to the rest.
+Negative controls for each.
+
+**Privacy and terms.** Unchanged: the privacy page already says the king
+tides pages link to the Tide Hours shop on Etsy, and these listings are in
+it.
+
+**Measured next.** `shop_click` with `link_kind` `listing` by page (0057),
+and the five listings' Etsy views, at the Dec 2, Dec 28 and Jan 25 reads.
+
+**Reversible.** Yes: empty `KING_PRINT_PAGES`, or drop the copy key, the
+include's loop, `king_prints` and the tests.
+
+**For the app:** nothing changes.
+
+## 0059: The land and data prints sit together on the tide gifts page, with a line that links to them (2026-11-22)
+
+(0055 and 0056 are reserved for other branches.) The shop's Land Prints
+on Etsy are its listings with the most views. The site already linked 13
+of them from `tide-gifts/` (0041: ten In Profile prints under "Land
+prints", three under "Above and Below prints"), near the end of a page of
+71 entries, with nothing near the top to say they are there. Eleven more
+went live on 2026-11-21, each id from its line "LISTED: ... Etsy ID" in
+the owner's product notes and the kit's `LISTED-2026-11-21.md`: Puget
+Sound, Above and Below; three River in Profile prints; two Water Line
+prints; four Typical Year of Snow prints; and one Ice Edge by Year print.
+The listings were not fetched for this change. The wording below is this
+change's, for the owner to approve before it is merged
+(`growth/tidehours-land-prints-page-2026-11-22/FOR-APPROVAL.md`).
+
+**On the gifts page, not a new page.** A page of its own would link to
+Etsy, so the privacy page's Etsy section, which names each kind of page
+that does (`gifts.shop_notice`), would need new words, and a footer link
+to it would change every English page. The gifts page is already in that
+sentence and already in every footer. So the prints get their home there.
+
+**What.** In `copy/gifts.json`, Puget Sound (4622961766) joins `depth`,
+and four new kinds, each with no town and no year (a record already
+made, as 0041's land prints), follow "Above and Below prints" in this
+order, each with a heading and a sentence on what it shows:
+
+- `riverprofile`, "River in Profile Print: River": Colorado (4622968452),
+  Mississippi (4622960293) and Snake (4622960705).
+- `waterline`, "Water Line Print: Lake": Great Salt Lake (4622968904) and
+  Lake Mead (4622970236).
+- `snow`, "Typical Year of Snow Print: Place": Aspen (4622950721),
+  Jackson (4622959306), Lake Tahoe (4622949353) and Park City
+  (4622958854).
+- `ice`, "Ice Edge by Year Print: Glacier": Grinnell Glacier
+  (4622953483).
+
+Each `about` is from the listing's own approved description, word for
+word: the first paragraph, or for the snow prints its first sentence.
+The Puget Sound paragraph names "the first peaks of the Olympic
+Mountains". `gifts.NOT_CLAIMS` now takes that phrase, and only that
+phrase, out before the claim check, as it does for "first home". The
+sentences describe what each print shows (a lake's surface elevation
+month by month, the mapped edge of the ice in each year printed on it).
+They make no claim about drought, climate or the glacier.
+
+**The line.** Right after the page's second paragraph: "Land and data
+prints on this page: In Profile, Above and Below, River in Profile, Water
+Line, Typical Year of Snow and Ice Edge by Year." Each name links to its
+own section on the page (`#g-land` ... `#g-ice`). It names only the
+sections the build lists (`gifts.FAMILIES`, `gifts.families`), and there
+is no line when the page lists none. The meta description's list of
+kinds gains the four new kinds' short names. Nothing else on the page
+changes, and no other page changes.
+
+**Links.** As 0041: exactly `https://www.etsy.com/listing/ID`,
+`rel="noopener"`, no slug, query string, attribute or click event of
+their own. The page's shop_click handler (0057) counts a click on one,
+with `link_kind` `listing`.
+
+**Privacy and terms.** Unchanged. The privacy page already names "the
+tide gifts page" among the pages that link to the Tide Hours shop on
+Etsy, and 0057's sentence already covers a click on one of its links.
+The terms page already names Etsy.
+
+**The freeze.** Nothing was to change tidehours.com before 2026-12-16
+(0051), to keep the station-page indexing read and the "More places"
+read clean. This changes `tide-gifts/` only: no station, state, region
+or home page, no footer, and no new link to a station page. The sitemap's
+`lastmod` moves for that one page. It still needs the owner's exception,
+as she gave for 0051, 0054 and 0058.
+
+**Checked.** `check_site.check_gifts` now also holds the line to
+`gifts.families` (its words, each name's anchor, in order, right after
+the two paragraphs), refuses a line on a page that lists no land or data
+print, and refuses an anchor with no section. `tests/test_gifts.py`: the
+committed list is the 71 listings marked live; the published page word for
+word, with the line and each new section's sentence and first line, and
+lines in order by place; the new kinds in the 2028 build; one of each new
+kind on the Guam list; the wording rules, with no climate or drought
+words, and a negative control; and eight new negative controls for
+`check_site`.
+
+**Measured next.** `shop_click` from `tide-gifts/` with `link_kind`
+`listing` (0057), and the Land Prints listings' Etsy views, at the Dec 28
+and Jan 25 reads.
+
+**Reversible.** Yes: drop the eleven entries, the four kinds, the
+`families` copy and line, the check and the tests.
+
+**For the app:** nothing changes.
+
+## 0060: Late in a king-tide run, the summaries name only the king tides under way (owner, 2026-11-22)
+
+(0055 and 0056 are reserved for other branches.) Each station's row on
+`king-tides/` is its next run within 30 days (`kingtides.coming_up`).
+Once a station's run ends, its next run is the following month's. The
+heading, the description and each state's line took the first and last
+day over every row, so late in a run they reached into the next month:
+on Nov 28, "King tides now: Nov 24–Dec 26, 2026" and "Washington: Nov
+24–Dec 26, 2026, peaking Nov 26–Dec 24, 2026" for a run that ends Dec 1;
+on Nov 27, "California: Nov 23–Dec 26, 2026" for one that ended that day.
+The rows were right. The home page's king-tide sentence ("The next West
+Coast king tides are …") and the WA, OR and CA state pages' ("Washington's
+next king tides are …") took the same span. It affects Nov 27 to Dec 1,
+Dec 26 to 30 and Jan 25 to 27. The owner approved the fix for the
+king-tide page, English and Spanish, on 2026-11-22
+(growth/king-tides-january-2027/CTR-2026-11-22.md, D1 A), and the same
+day extended it to the home page and the three state pages.
+
+**An exception to the freeze and to the in-run rule.** Nothing was to
+change tidehours.com before 2026-12-16 (0051), and no king-tide template
+was to change during a run. The owner made an exception for this date
+fix only, before the Nov 27 build, as she did for 0051 and 0058 on the
+king-tide pages. It covers the home page and `states/wa/`, `states/or/`
+and `states/ca/` for these dates only. No words change.
+
+**What.** While king tides are under way, the king-tide page's heading,
+description and state lines, the home page's sentence and each state
+page's use only those runs (`site.king_spans`). A state with none under
+way keeps its next run's line, as before. The king tides under way are
+each run that has begun and each run that begins before those have
+ended (`site.king_under_way`): the stations'
+runs start on different days, so on Nov 23 the runs that begin Nov 24
+are part of it and Washington's line stays "Nov 23–Dec 1". With no run
+begun, nothing changes. The station rows, the titles, the "not shown"
+line, the region and station pages and the state calendars
+(`king-tides/washington/` and the others, whose dates come from the
+calendar's month, 0045) are unchanged. Besides the dates above,
+Washington's line, the heading and the home and Washington pages read
+Dec 8–16 instead of Dec 8–30 on Dec 8 to 16, while three Washington
+stations' Dec 8–16 run is under way. When every run under way peaks on
+one day (Dec 1, Dec 30), the home and state sentences use their existing
+"highest on" form in place of "peaking … depending on the place".
+
+**Checked.** `tests/test_king_hub_dates.py`: builds pinned to Nov 22,
+Nov 27, Nov 28, Dec 1, Dec 2, Dec 17, Dec 27, Dec 30 and Jan 5 give the
+heading, both descriptions and the three state lines in English and
+Spanish, and the home and three state pages' sentences, word for word.
+Each is also built with the old span: between runs every file is byte
+for byte the same; late in a run only the two king-tide pages, the home
+page, the state page concerned (and `lastmod.json`) differ, only in
+those lines, and the 31 station rows are the same. Every day from
+October to March, the span covers every run that has begun, starts no
+later than today, and has no day that no run in it covers. Negative controls: the old code
+fails 17 of the 29 tests, and counting only the runs begun so far fails
+the staggered-start test (Nov 23–24, Dec 20–23 and Jan 18–21 would
+have lost the runs that start a day later). A full build of `main` and
+of this change on Nov 22 differ in no file; on Nov 28 only in those
+lines of the two king-tide pages, the home page and `states/wa/`, and
+their `lastmod.json` entries.
+
+**Reversible.** Yes: build `king_span` and the per-state spans from every
+run again and drop the two functions and the tests.
+
+## 0061: Three-town poster sets on the tide gifts page, and the 2027 calendar and moon copy brought up to date (owner, 2026-11-28)
+
+**What changed on Etsy.** On 2026-11-28 the shop listed four Year of
+Tides poster sets, each the 2027 posters of three towns already sold one
+at a time (Maine and Cape Cod 4628020559, San Francisco Coast 4628021007,
+California Coast 4628032128, Big Tides 4628032394). The 40 printable 2027
+tide calendars now show sunrise and sunset on every day and new and full
+moons in bold, and come as a 12-month and a 14-month edition (December
+2026 through January 2028), in US Letter and A4. The 2027 moon phase
+calendars now mark the year's eclipses, the January 22 supermoon and the
+traditional full moon names.
+
+**Decision.** A new kind in `copy/gifts.json`, `sets`, with a title
+"YEAR Year of Tides Poster Set: NAME", a year, `about` (the first
+sentence of the listing's own description, which names its towns) and
+`live`. A set has no town of its own, so it is listed with the kinds that
+have none, in its own section after the single-town posters; it leaves
+the page when 2027 is over, as the posters do. The station pages and the
+tide calendars page stay one town each and do not list the sets. The
+calendar sentence on station pages, the tide calendars page's first
+paragraph and the gifts page's calendar and moon sections say what the
+listings now include. Titles in `copy/calendars.json` keep the short
+"2027 Tide Calendar: Place" form the link text is checked against.
+
+**Reversible.** Yes: remove the four entries, the `sets` kind and its
+section copy, and the added words.
+
+**For the app:** nothing changes.
+## 0062: The printed posters on the king-tide pages and the tide gifts page (owner, 2026-11-22)
+
+**Status: approved by the owner on 2026-11-22 (all six decisions as recommended).** Drafted for the owner
+(growth/king-tides-january-2027/POSTER-LINKS-FOR-APPROVAL.md, the
+Recommended options only). It
+joins the Dec 17 king-tide pull request (0067), after the freeze.
+
+On 2026-11-22 the shop listed four printed posters, printed for each order
+by its production partner and shipped to US addresses:
+the San Francisco Tide Poster 2027 (4623311905), Lake Tahoe, Above and
+Below (4623316311), the Moon Phase Calendar 2027 (4623323737) and Denali
+In Profile (4623317837). The owner asked (2026-11-22, item 3 of her plan)
+for one sentence and links on the king-tide pages, for her approval, in
+the Dec 17 pull request.
+
+**King-tide pages.** Only the San Francisco poster draws the tide, so only
+it is named there: on the hub and the California calendar, inside the
+Prints section, after the tide rings sentence (`copy/print_shop.json`,
+`kingPrints.lines.poster`):
+
+- "The San Francisco Tide Poster 2027 is printed on matte paper and
+  shipped to US addresses: every predicted high and low
+  tide of 2027 at the Golden Gate, with the year's highest marked, January
+  21 and 22 among them."
+
+Washington and Oregon are unchanged: no poster is of a place there. The
+moon, Lake Tahoe and Denali posters are not tide products and are not
+named on a king-tide page.
+
+The claim is checked, never assumed (`printshop.year_highest_days`): the
+build fails unless each day the sentence names is a day whose highest
+tide rounds to the year's highest at 9414290 (7.1 ft on January 21 and 22,
+July 3, July 31 and August 1, as the poster marks them), and falls in
+California's January king tides (Jan 19 to 23).
+
+**The tide gifts page.** A "Printed posters" section, second, right after
+the custom prints, lists all four. Its sentence: "Posters printed on matte
+paper for each order and shipped unframed to US addresses. Not digital downloads." Each line's words after its link are
+the first sentence of the listing's own description. The 2027 tide poster
+and moon calendar leave the page on 2028-01-01 (`until`). "first quarter"
+(a moon phase) joins the claim-word exceptions.
+
+**No date, no gift wording, no price, no packaging.** Printful ships smaller
+sizes such as 8x10 flat, not in a tube, so no string names the packaging. The pages go live on Dec 17, after
+the printer's Christmas order-by date (Dec 10), so no sentence names
+Christmas, a delivery date, a gift or a price. Each reads the same on any
+day.
+
+**Privacy and terms.** Unchanged: the privacy page already names the king
+tides pages and the tide gifts page among the pages that link to the shop
+on Etsy, and 0057's sentence covers a click on any of these links, which
+count as `shop_click` `listing`.
+
+**Reversible.** Yes: drop `posters` and the `poster` line from
+`copy/print_shop.json` and the `printed` entries, kind and section.
+
+**For the app:** nothing changes.
+
+## 0063: The made-to-order tide print on the king-tide hub and the tide gifts page (owner, 2026-11-23)
+
+**Status: approved by the owner on 2026-11-23 (P1 and P2 as recommended; P3 not now).** Drafted in
+growth/site-custom-print-2026-11-23/README.md after the shop's first customer sale, an order of the
+original custom tide chart print (listing 4614557132), on 2026-11-23. It joins the Dec 17 king-tide
+pull request (0067, 0062).
+
+**P1, the hub.** `/king-tides/` now ends its Prints section with the made-to-order sentence the WA, OR
+and CA calendars already carry (`kingPrints.lines.custom`, word for word, approved 2026-11-21): "A
+made-to-order tide print can show the predicted tide at a place you choose on one day, a king tide day
+included." `KING_PRINT_PAGES["king-tides/"]` is `("hub", "poster", "custom")`. The hub was the only
+king-tide page that did not link the print and is the top search landing page of the site.
+
+**P2, /tide-gifts/.** The original custom tide chart print is listed first among the custom prints in
+`copy/gifts.json`, with the words "The predicted tide at a place and on a day you choose, with a line of
+your own words, made to order as a digital file that you print." The page says it lists every Tide
+Hours product; before this it reached that listing only through the shop link.
+
+**Not done (P3).** No line on `/tide-calendars/`; look again after the Dec 3 `shop_click` read.
+
+Both add listing links, not shop links, so every page keeps exactly one shop link. Tests:
+`test_king_prints.py` (the hub now ends with the print's link, like the state calendars) and
+`test_gifts.py` (seven made-to-order listings; 76 listings on the page).
+
+## 0066: Each state page shows one place's highs and lows, and its description names them (owner asked for the pull request, 2026-11-29)
+
+**Why.** Search Console, 28 days to 2026-11-27, all countries: state pages
+are the site's next-nearest pages to page 1 after the king-tide pages
+(Georgia 29 impressions at position 17.8, California 14 at 17.3, Delaware
+49 at 27.1 and 24 at 14.9 in the last 7 days, Alabama 30 at 24.9, New
+Hampshire 51 at 37.1), with no clicks. The queries near page 1 that name
+no king tide are about today's times ("high tide today" at 5.8, "low tide
+today" at 9.4, "what time is high tide" at 6.5, "california tides today"
+at 12.7, "nh tides" at 30.2). A state page lists only station names, and
+its description says only how many stations it has. This is fix 6 of the
+search fixes approved on 2026-11-17 for a January PR with the exact words
+shown first, narrowed to one place per state.
+
+**Decision.** `copy/state_day.json` names one station per state: the
+state's best-known NOAA reference station (Seattle, Astoria, San
+Francisco, Anchorage, Honolulu, Portland, Fort Point, Boston, Newport, New
+Haven, The Battery, Atlantic City, Philadelphia, Lewes, Baltimore,
+Washington Channel, Sewells Point, Wilmington, Charleston, Fort Pulaski,
+Dauphin Island, Ocean Springs, Grand Isle, Galveston, San Juan, Charlotte
+Amalie, Apra Harbor, Pago Pago Harbor, Tanapag Harbor, Sand Island). Each
+entry is pinned to the station's display name, as `copy/place_names.json`
+is (0032), and its short `name` must be part of that display name, so no
+new name is made up. Florida has no entry: no one place stands for both of
+its coasts.
+
+- Under the lead, one line: "High and low tides at San Francisco (Golden
+  Gate), Sunday, November 29, 2026 (Pacific Time): High 4:03 AM, 2:32 PM
+  Low 8:49 AM, 9:27 PM", linking to the station page. Times only, as on
+  the region pages (0039): no height shows without its datum. The line is
+  dated, so it stays true after the day has passed.
+- The description: "California tides Nov 29 at San Francisco: high 4:03
+  AM, 2:32 PM; low 8:49 AM, 9:27 PM. Tide times for 205 NOAA stations, by
+  region." It drops the station count when that would pass 155 characters
+  (0032), and keeps the description it had before when the place has no
+  high or low tide that day, when the entry no longer applies, or for
+  Florida and the "other" page.
+- `scripts/check_site.py` `check_state_days` checks each line against its
+  station page's first day and the description against the line, with
+  negative controls in `tests/test_state_day.py`.
+
+**Effect.** The state pages change every day, as region pages do (0039),
+so the sitemap's lastmod and IndexNow follow them. The title, H1, region
+lists and every other page are unchanged.
+
+**Reversible.** Yes: delete `copy/state_day.json`'s entries and the
+pages go back to the old description and no line.
+
+**For the app:** nothing changes.
+
+## 0067: King-tide search fixes and wording for the December and January runs, and the hub's Prints after the state lines (owner, 2026-11-17, 11-19 and 11-22)
+
+**Number and date.** Drafted as 0061; renumbered 0067 when the poster-sets change took 0061 on main (#70). Held for Dec 17, it ships early: on 2026-11-29 the owner granted an exception to the December freeze for this change and the ones it carries (0049, 0055, 0062, 0063).
+
+(0056 was reserved for the Dec 29 branch, whose change shipped early as
+0058. It was not used.) This carries three approvals, to ship with 0055 on
+Dec 17, before the Dec 20 to 30 run:
+
+- search fixes 1 to 5 (owner, 2026-11-17; growth/tidehours-search-fixes-2026-12);
+- their two amendments (2026-11-19; th-search-opportunities-2026-11-19 items 2 and 4);
+- decisions D2 to D6 of growth/king-tides-january-2027/CTR-2026-11-22.md (2026-11-22, option A each).
+
+Where they overlap, the 11-22 text is used. They build on 0060, which
+names only the king tides under way late in a run.
+
+**The next run and one place's highest tide (fix 1, with the 11-19
+tails).** The Washington, Oregon and California descriptions name the
+state's next run and one place's highest tide in it, from the page's own
+table and datum: "Washington's next king tides are Dec 20–30, 2026.
+Seattle's highest: Dec 26, 7:22 AM, 13.0 ft above MLLW. Times for 10
+places, Puget Sound to Neah Bay." The places are Seattle, Newport (South
+Beach) and San Francisco (Golden Gate), `lead_station` in
+`kingtides.CALENDAR_SEARCH`. The tails keep the searched place words:
+Oregon's ends "Times and heights for 5 places on the Oregon coast.", and
+California's "Times and heights for 16 places.". When the place has no
+run in the days named, the description is 0045's.
+
+**Headings (fix 2, with the 11-19 season).** The three calendars' H1s read
+"Washington king tide schedule 2026–2027, by month" (likewise Oregon and
+California). The hub's H1 reads "King tides 2026–2027 on the West Coast",
+and its next-run H2 before a run reads "When is the next king tide? Dec
+20–30, 2026". "King tides now: …" stays during a run. The Spanish page,
+Maine, Massachusetts and the `id` anchors are unchanged.
+
+**Only the runs still ahead (fix 4).** A calendar's title and description
+take the month's runs that have not ended on the build day, not the
+month's whole span. On Dec 17 Washington's title is "Washington king tides
+Dec 20–30, 2026: Seattle, Puget Sound", not "Dec 8–30". The page body stays
+pinned (0024).
+
+**The hub's state lines link to the calendars (fix 5).** Each English
+state line goes on to "Washington king tide schedule by month", linking
+`/king-tides/washington/`, and likewise Oregon and California. The line's
+own link to the station list stays.
+
+**The hub description (fix 3 and D3).** D3 amends fix 3. The hub
+description is D3's, below, without Seattle's tide.
+
+**"Now" in the calendar descriptions (D2).** On every day of a run, the
+Washington, Oregon and California calendars' descriptions said "next king
+tides are …", while the hub's heading said "King tides now". The searches
+ask "today", "now" and "when is the next". While one of the page's own
+stretches of king-tide days (`kingtides.stretches`, the Next line's of
+0055) is under way on the state's clock, the description leads with
+"Washington king tides now: Dec 20–30, 2026." and names that stretch's
+days, as the Next line's "Under way:" does. Washington's Dec 8–16 stretch
+is over by Dec 17, so "now: Dec 8–30" never occurs. The rest is fix 1's.
+Otherwise it keeps fix 1's "Washington's next king tides are …". Late in a
+run the title (fix 4, runs not ended) can start later than the
+description (the stretch): on Dec 28, "Dec 22–30" and "now: Dec 20–30".
+Maine and Massachusetts are unchanged (`kingtides.NOW_DESCRIPTION_STATES`).
+
+**One date range per state on the hub (D3).** The English description
+was one span for three states. It is now, before a run, "Next king tides:
+Washington Dec 20–30, Oregon and California Dec 21–26, 2026. Day, time and
+height at 31 NOAA stations." and, during one, "King tides now: …" with
+only the states whose runs are under way (0060's runs): from Dec 27,
+"King tides now: Washington Dec 22–30, 2026. …", never Oregon's January
+dates after "now". States share a range only when theirs are equal; the
+year is said once when every range is in one year. The Spanish page is
+unchanged: it has had no native-Spanish review.
+
+**Oregon's title (D4).** "Oregon coast king tides Dec 21–26, 2026: schedule
+by month" (58 characters), from a per-state `title_name` in
+`kingtides.CALENDAR_SEARCH`. "Oregon coast" is in 12 of the 29 visible
+Oregon query impressions. All five stations, Astoria to Port Orford, are on
+the coast. The season title is unchanged.
+
+**California's title (D5).** No change.
+
+**The hub's Prints (D6).** The Prints section moves, word for word, from
+after the 31-place table to right after the three state lines (about
+screen 2 on a phone, not 6.7), the order the calendars already use:
+answer, Prints, detail. This amends 0051 item 1. Sections do not nest, so
+the table, its note and the count of stations without a run follow in a
+box of their own with the same look. `check_site` now refuses a hub whose
+Prints is anywhere else (with a negative control).
+
+**No new claims.** Every date, time and height is the page's own. The new
+words are the approved strings: fix 1's and its tails, fix 2's headings,
+fix 5's link text, D2's "now", D3's "Next king tides:" and "Day, time and
+height at {count} NOAA stations.", and D4's "Oregon coast". No banned word,
+deadline or price. "Now" appears only while the page's own runs are under
+way, and switches by build date, as the hub's heading already does.
+
+**Checked.** `tests/test_king_now_wording.py` covers:
+
+- the calendars' titles and descriptions and the hub's English and Spanish descriptions, exactly, at Dec 17, Dec 21, Dec 28, Jan 5 and Jan 25, and on every day of the Dec 20 to 30 and Jan 18 to 27 runs;
+- each named highest tide against the place's own run;
+- the titles' runs still ahead, and "now" exactly on the days of each stretch, every day from October to March, never on Maine or Massachusetts;
+- the headings and the hub's calendar links, on two builds (Dec 21 and Jan 25) read back.
+
+**Measured next.** The Dec 28 read: king-tide pages Dec 17 to 27 against
+Nov 23 to Dec 1, and the hub's `shop_click` against its Nov 23 to Dec 1
+"before".
+
+**Reversible.** Yes, piece by piece:
+
+- empty `NOW_DESCRIPTION_STATES`;
+- drop `title_name`, the `lead_*` and `h1` fields, `king_hub_states` and the new copy keys;
+- restore the two headings and the month's whole span;
+- move the Prints include back after the table.
+
+**For the app:** nothing changes.
+
+
+## 0068: Three more moon phase calendars on the tide gifts page, and the moon section names their time zones and colors (2026-11-29)
+
+**What changed on Etsy.** On 2026-11-29 the shop listed three printable
+2027 moon products: a full moon names poster (4628375641), desk calendar
+cards (4628376323) and planner inserts (4628387650). The monthly moon
+phase calendar (4616911593) now comes in white, Black and Silver, Sage and
+Dusty Rose, and the moon phase poster (4616888829) in Navy, Gold, Cream,
+and Black and Silver. Every US edition is for Eastern, Central, Mountain
+and Pacific Time, in four or five colors.
+
+**Decision.** The three join the `moon` kind in `copy/gifts.json` with
+titles in its existing "YEAR Moon Phase Poster|Calendar: NAME" form ("Full
+Moon Names", "Desk Cards", "Planner Inserts") and `live` 2026-11-29. The
+moon section's sentence no longer says each title names its time zones,
+since the new titles do not; it names the four US time zones, the color
+count and the Southern Hemisphere poster's Australia and New Zealand. The
+site shows no prices, so the night sky prints' new price changes nothing
+here.
+
+**Reversible.** Yes: remove the three entries and restore the sentence.
+
+**For the app:** nothing changes.
+
+## 0069: A 2027 moon calendar page, with a labeled section that links to the moon posters (2026-11-29)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**Why.** The shop's search demand is in moon calendars, not tide
+calendars, by about 50 to 1 (Etsy Marketplace insights, 30 days to
+2026-11-29: "moon calendar 2027" 1.9k, "lunar calendar 2027" 1.2k, "moon
+phase calendar 2027" 628, against "tide calendar 2027" 47;
+growth/etsy-search-2026-11-29/REPORT.md). tidehours.com ranks for nothing
+about the moon: in Search Console's 28 days to 2026-11-27 no query in the
+reported list names the moon (growth/tidehours-search-2026-11-29.md), and `/tide-calendars/` is the one page that converts (8 clicks
+in 106 impressions at 6.9) because it answers a year-and-calendar query
+("2027 tide calendar" at 1.8). The site already computes the moon for every
+station page (0019), so a year of full moons, phases and eclipses is a
+page it can answer from its own engine.
+
+**A new page, not a section.** The tide gifts page is a list of products
+by kind, titled for tide gifts (0041); a section there could not carry a
+"moon calendar 2027" title or heading, and would put the answer under a
+sales page. The site's pattern for a year-and-calendar search is its own
+page with a footer link (`tide-calendars/`, 0037; `tide-gifts/`, 0041).
+So `moon-calendar/`, from `moon.py`, `copy/moon_page.json` and
+`templates/moon.html.jinja`. The address has no year, as `king-tides/` and
+`tide-calendars/` do not: the year is `moon.YEAR` (2027), and a new year
+is an edit to it and the copy, never the clock (0006).
+
+**What it shows.** Title "Moon calendar 2027: full moon dates and phases |
+Tide Hours" (59 characters); heading "Moon calendar 2027: full moons, moon
+phases and eclipses"; a description that answers first ("2027 full moon
+dates by name, Wolf Moon (January 22) to Cold Moon (December 13), with
+every moon phase and the five eclipses, in US time zones.", 143). Then three
+tables: the 12 full moons by their traditional names with their dates
+and notes (the closest full moon of the year, January 22, "often called a
+supermoon"; the three penumbral eclipses of the moon); every new moon,
+first quarter, full moon and last quarter by month; and the five eclipses.
+Every date is Eastern Time's, and a cell names any of the other five US
+zones (Central, Mountain, Pacific, Alaska, Hawaii) whose date differs
+("August 17 (August 16 in Alaska and Hawaii)"). A short method section
+says how the dates are made and checked, and that the site is not a USNO or
+NASA product.
+
+**Dates, not times.** sky.py's phase instants are within 2 minutes of
+USNO's (0019), and 24 of the 49 in 2027 round to a different minute than
+USNO's, which the shop's moon products print. Every date agrees with USNO's
+in all six zones. The page shows dates only, and sends a reader who wants a
+time to the station page for that day, which names it.
+
+**Names and the supermoon.** The names are the North American almanac
+names in `copy/moon_page.json`, one a month. `moon.full_moons` stops the
+build if a month in any of the six zones has a second full moon, or if the
+full moon nearest the September equinox (computed) is not September's, so
+that a year the names do not fit is edited, not mislabeled. The closest
+full moon is computed (`moon.closest_full`): January 22, over 5,000 km
+nearer than the next.
+
+**Eclipses.** Not computed: they are NASA's (Fred Espenak's eclipse
+tables, instants of greatest eclipse), as the shop's moon products mark
+them (growth/moon-2027-events-2026-11-28/EVENTS.md). `moon.eclipse_problems`
+checks the list against the site's own moon and the build fails on any
+problem: each eclipse falls within an hour of a new moon (the sun) or a
+full moon (the moon), close enough to a node of the moon's orbit for its
+kind, the annular one with the moon's disk smaller than the sun's and the
+total one larger, and no other full or new moon of 2027 is near enough to a
+node to be one (0.05 degrees of slack for the shortened lunar series; July
+18's penumbral eclipse is 0.012 degrees inside the limit and January 22's
+full moon 0.065 outside it). The page says neither eclipse of the sun can
+be seen from the lower 48 states, the listings' approved wording.
+
+**Checked.** `tests/test_moon.py`: all 49 phases of 2027 within 2 minutes of
+USNO's (`tests/fixtures/usno-moon-phases-2027.json`, USNO's
+`api/moon/phases/year?year=2027`, fetched by hand 2026-11-14, SHA-256
+cd7746fc...c560), and every date USNO's in all six zones; the tables word for
+word; the names rule on 2026 (two May full moons) and an October equinox;
+six negative controls on the eclipse list. `scripts/check_site.py`
+`check_moon` recomputes the page and fails the build if its title, heading,
+lead or any table row differs, and the tests sabotage a built page 14 ways
+and show it fails each one.
+
+**The shop section.** Last on the page, under its own heading, "Moon posters
+and calendars from Tide Hours", with "Tide Hours sells 2027 moon phase
+posters and calendars, computed the same way, in its shop on Etsy." and two
+labeled lists: "Printed on matte paper for each order and shipped unframed
+to US addresses:" (the printed grid poster, 4623323737, and the printed
+spiral, 4627403342) and "Digital files that you print:" (the six `moon`
+entries). The lines are the moon entries of `copy/gifts.json` that show in
+the build (`moon.is_moon_gift`: kind `moon`, and `printed` entries titled
+"Moon Phase ..."), with the tide gifts page's titles and plain links (0041):
+no slug, query string, price, image, claim or click event. `check_moon`
+fails the build if the page links to Etsy anywhere else, to a listing the
+build does not show, or twice, and `check_print_shop` leaves the page to it
+while it links to Etsy, as it does the gifts page. With no moon gift showing
+(the test builds, and from 2028), the section and every mention of Etsy
+leave the page.
+
+**The printed spiral joins the gift list.** The printed Moon Phase Spiral
+2027 poster (4627403342, live since 2026-11-28, per the shop's
+Dec 10 edit notes) is added as a `printed` entry, "Moon Phase
+Calendar 2027 Poster: Spiral", `until` 2028-01-01 as the printed grid
+poster. Its `about` is the first sentence of the listing's own description
+as saved in the conversion inventory of 2026-11-29 (the live listing has
+since gained a one-line summary above it). The tide gifts page lists it
+after the grid poster. The digital spiral (4627216628) is not on the gift
+list and is not added here.
+
+**Links to it.** The footer of every English page, after "Tide gifts":
+"Moon calendar 2027". `llms.txt` lists it (it names no shop). In the
+sitemap and `lastmod.json`; the footer link changes every English page
+once, so the first build with it dates every page and IndexNow announces
+every page once (0011, 0028), as 0037's and 0041's footer links did.
+
+**Structured data.** A `Dataset` for the year, named and described by the
+heading and lead, `temporalCoverage` 2027-01-01/2027-12-31, `spatialCoverage`
+the United States (a `Country`, added to the checked vocabulary). No
+`Event`: 0034 rules it out, and nobody organizes a full moon.
+
+**Privacy.** While the page links to Etsy, the privacy page names it among
+the pages that do ("the tide gifts page, the moon calendar page, and the
+station pages ..."). The terms page is unchanged.
+
+**Reversible.** Yes: drop the page from `site.render`, the footer link and
+the `llms.txt` line, `moon.py`, its copy, template, test and fixture,
+`check_moon` and the privacy words; the spiral's gift entry can stay.
+
+**For the app:** nothing changes.
+
+## 0070: The moon wall calendar, a gardening moon calendar, four Sky Almanacs and eight Temperature Stripes prints on the tide gifts page (2026-11-29)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**What changed on Etsy.** On the night of 2026-11-29 the shop listed a
+printed 2027 moon wall calendar, 11 x 17, wire-bound, one edition per US
+time zone (4628633328, Printful product 500772609); a printable Gardening by
+the Moon 2027 calendar (4628649572); a Moon Sign Calendar 2027 (4628639759);
+four printable Sky Almanac 2027 posters, one per US time zone (Eastern
+4628622597, Central 4628623251, Mountain 4628623955, Pacific 4628624587);
+and printable Temperature Stripes prints of eight towns (Ann Arbor
+4628636714, Bozeman 4628629499, Champaign 4628638016, Cheyenne 4628639036,
+Fort Collins 4628638470, Green Bay 4628627193, Knoxville 4628626047, Milton
+4628635498). The almanac and stripes ids are the shop's own read-back
+(growth/late-apply-2026-11-29/B-results.json); the wall calendar's is in its
+Printful sync record; the gardening and moon sign ids were given by the
+owner's session and are in no kit file, so they are checked live before
+merge. Ithaca and Spokane stripes were built and held, and the Ramadan moon
+calendar was not listed; none of the three is added. The listings were not
+fetched for this change. A 24 x 36 size was also added to the printed
+posters; the site names no poster size and no price, so nothing changes
+for it.
+
+**The wall calendar** is a `printed` entry, "Moon Phase Wall Calendar 2027:
+US Time Zones" (a new title form beside the printed posters'), `until`
+2028-01-01 as the dated posters. Its `about` is the first sentence of its
+listing's description. Its title starts "Moon Phase ", so the moon calendar
+page (0069) lists it among the printed moon products. The calendar is not a
+poster and its listing does not say matte, so the gifts page's printed
+sentence becomes "Posters and a wall calendar, printed for each order and
+shipped to US addresses: the posters on matte paper and unframed, the
+calendar wire-bound, with a hanging loop. Not digital downloads." and the
+moon page's printed label "Printed for each order and shipped to US
+addresses:". "wire-bound at the top" joins the claim-word exceptions
+("top" is where it is bound).
+
+**Gardening by the Moon** joins the `moon` kind as "2027 Moon Phase
+Calendar: Gardening by the Moon", and so the moon page's digital list. Its
+phases are the same USNO-checked phases. It marks the traditional
+moon-gardening windows, not the eclipses, supermoon or full moon names, so
+the moon section adds: "The gardening calendar marks the traditional
+moon-gardening windows instead, as garden folklore."
+
+**The Sky Almanacs** join the `sky` kind (night sky prints), with a second
+title form, "2027 Sky Almanac: Eastern Time" (and Central, Mountain,
+Pacific). Each is computed for one city in its zone (New York, Chicago,
+Denver, Los Angeles), so the section's sentence becomes "The 2027 night sky
+over one city, or, on a Sky Almanac, over one US time zone, computed for a
+city in it." Each `about` is its listing's first sentence. They are not moon
+products and are not on the moon calendar page.
+
+**The Temperature Stripes prints** are a new no-town, no-year kind,
+`stripes` ("Temperature Stripes Print: Town"), one of the land and data
+prints of 0059: their section, "Temperature Stripes prints", sits after
+the Ice Edge by Year print and before the typical year prints, and the
+line under the second paragraph names it. The section's sentence says what
+they show and no more, as 0059 asks ("no claim about climate"): "Art made
+from NOAA weather station data. Each stripe is one year's average
+temperature at one station, as NOAA's Global Summary of the Year gives it,
+not adjusted for changes of site or instrument; a year with no average from
+NOAA is left without color. They show the temperature of past years, not
+the tide. Not a forecast. Not a NOAA product." Each `about` is the
+listing's first sentence. The site already lists NOAA weather data art (the
+typical year print, the snow prints), so these are comparable gifts.
+
+**Left out: the Moon Sign Calendar.** It shows the moon's zodiac sign, from
+its own longitude series, not the site's moon. The `moon` kind's title form
+("Moon Phase Calendar: ...") would misname it, the moon section's sentence
+does not describe it, and the moon calendar page's shop sentence says its
+products are "computed the same way" as the page. Adding it would need its
+own kind and wording, for the owner to decide.
+
+**Tests.** `tests/test_gifts.py`: the committed list (98 entries), the
+page word for word (the printed, sky and stripes sections, the families
+line, the description, 40 + 8 + 98 listings and the shop), the 2028 build
+(the stripes stay; the dated wall calendar leaves), and the land and data
+prints' wording rule over the stripes copy. `tests/test_moon.py`: the moon
+page's shop links.
+
+**Reversible.** Yes: remove the 14 entries, the `stripes` kind and section,
+the two title forms, the claim-word exception and the added words.
+
+**For the app:** nothing changes.
+
+## 0071: Seven printed Above and Below lake posters and the Ramadan 2027 moon calendar on the tide gifts page (2026-11-29)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**What changed on Etsy.** Late on 2026-11-29, after 0070, the shop listed
+seven printed Above and Below posters in the Lake Tahoe layout (4623316311,
+0062), each printed for the order by its production partner and shipped to
+US addresses: Crater Lake (4628635091), Crystal Lake, Benzie County
+(4628655287), Glen Lake, Leelanau County (4628668596), Higgins Lake
+(4628661618), Lake Huron (4628648155), Lake Michigan (4628651026) and Lake
+Superior (4628654922). Each id and its Active state are in the shop's own
+read-back (growth/lake-depth-series-2026-11-29/_listing-live/readback/), and
+each description there matches the kit's. It also listed the printable
+Ramadan 2027 Moon Calendar (4628666484), whose copy is
+growth/moon-adjacent-2026-11-29/ramadan-moon-calendar/FIELDS.txt. Its id was
+given by the owner's session and is in no kit file, so it is checked live
+before merge. The listings were not fetched for this change.
+
+**The lake posters** are `printed` entries with the Tahoe poster's title
+form, "Above and Below Poster: Lake", listed before it in order by place
+(Crater Lake to Lake Superior, then Lake Tahoe). Each `about` is the first
+sentence of the listing's second paragraph, word for word ("Crater Lake,
+Oregon, drawn as 80 stacked profiles of the land and the lake floor: the
+lake's shape above and below its surface, line by line."). The listing's
+first paragraph is what arrives and how it ships, which the section's own
+sentence already says. The section's sentence, title form and claim-word
+exceptions are unchanged, and no size, price or exaggeration is named. They
+are not moon products and are not on the moon calendar page; the digital
+Crater Lake Above and Below print (4618908156) stays where it is.
+
+**The Ramadan calendar** joins the `moon` kind as "2027 Moon Phase
+Calendar: Ramadan", after the gardening calendar, and so the moon calendar
+page's list of digital files (0069). It fits where the Moon Sign Calendar
+did not (0070): it draws the moon each day from January 31 to March 13,
+2027, with the four phases, from the same USNO-checked phases as the other
+moon calendars, so the title form names it and the moon page's "computed
+the same way" is true of it. Its Ramadan dates are not the site's: they are
+the published Fiqh Council of North America and Umm al-Qura calendars',
+which the calendar names, as the moon page's eclipses are NASA's. So the
+moon section adds a sentence in the listing's own terms: "The Ramadan
+calendar shows the moon for the weeks around Ramadan 1448, with the
+calculated dates of two published calendars and room to write your own:
+the start and end of Ramadan depend on the sighting of the new crescent
+moon where you live, or on the authority you follow." No page names a
+Ramadan date. It has no `until`: it is a 2027 calendar and leaves with the
+year, as the others do, so the sentence and the line leave together.
+
+**Tests.** `tests/test_gifts.py`: the committed list (106 entries), the
+printed section word for word with the seven new lines, the Ramadan line
+and sentence, 40 + 8 + 106 listings and the shop, and the 2028 build (the
+seven lake posters stay; the Ramadan calendar leaves). `tests/test_moon.py`:
+the moon page's shop links.
+
+**Reversible.** Yes: remove the eight entries and the moon sentence.
+
+**For the app:** nothing changes.
+
+## 0072: Moon calendar page words that match the searches, and a link to the station pages (2026-11-30)
+
+**Status: drafted for the owner's approval; not merged.**
+
+**Why.** The searches that reach the moon products are "moon calendar
+2027", "moon phase calendar 2027", "lunar calendar 2027", "full moon
+calendar 2027", "full moon names 2027" and "moon calendar 2027 pacific
+time" (0069). The page answered them, but its title and headings did not
+say "names", and "Pacific" appeared only in a table note and the method
+section. A search for "moon phase calendar 2027 pacific time" is led by
+Griffith Observatory's Pacific Time table and USNO's phases, both with
+times.
+
+**What changed.** Only words, one link and the tests that pin them:
+
+- Title "Moon calendar 2027: full moon names and phases | Tide Hours"
+  (59 characters, under TITLE_MAX); heading "Moon calendar 2027: full moon
+  names, moon phases and eclipses".
+- Description "2027 full moon dates and names, Wolf Moon (January 22) to
+  Cold Moon (December 13), every moon phase and the five eclipses, in
+  Eastern to Pacific Time." (150, under DESCRIPTION_MAX). The page's
+  Dataset JSON-LD takes the new heading as its name, as before.
+- The line under the lead names the five other zones, Pacific among them,
+  and says a date with no note is the same in all six.
+- Section headings "Full moon names and dates in 2027" and "Moon phases in
+  2027, month by month".
+- The method section, which already sends a reader to a station page for
+  the time of a phase, links to the home page's states list
+  ("Find a station page by state").
+
+**Not changed.** No times: the page shows dates only (0069), and a
+Pacific Time table with times would repeat what each station page gives.
+No new JSON-LD type, no `Event` or `FAQPage` (0034). The share image is
+still the site's tide curve; a moon share image is a separate change. The
+tide gifts page's moon section does not link to this page: every English
+page links to it once, in the footer, and check_site holds that count.
+
+**Reversible.** Yes: restore the copy and drop the link.
+
+**For the app:** nothing changes.
+
+## 0073: Station pages link to their towns' tide rings art prints (2026-12-03)
+
+**Status: approved by the owner on 2026-12-03 ("add them"); the wording below is for her review before merge.**
+
+**Why.** The ten printable 2027 tide rings art prints in the Tide Hours
+shop on Etsy, listed on 2026-11-14 and on the tide gifts page since 0041,
+get almost no views. A town's own tide page is the best-matched place on
+this site to point to that town's print, as 0035 and 0037 do for the
+calendars and posters. The listings were not fetched for this change.
+
+**The list.** There is no new list. The prints are the `rings` entries of
+`src/tidehours/copy/gifts.json`, each with its listing id, year, title
+("2027 Tide Rings: Cape May"), station and the date it was marked live:
+Bar Harbor (8413320), Monterey (9413450), San Francisco (9414290), Half
+Moon Bay (9414131), Ogunquit (8419317), Cape May (8536110), Myrtle Beach
+(8661070), Tybee Island (8670870), Newport, Oregon (9435380) and Long
+Beach, Washington (9440581). `rings.py` reads them from that list, with
+the checks `gifts.load` already makes, and they stay on the tide gifts
+page. An entry with no `live` date stops the build, so a draft cannot be
+linked.
+
+**The sentence.** On that station's own page, right after the poster
+sentence (0037), or the calendar sentence (0035) when the town has no
+poster: "A printable 2027 tide rings art print for this station, the whole
+tide year drawn as rings with one ring for each lunar month, is in the
+Tide Hours shop on Etsy: 2027 Tide Rings: Cape May." with the title as the
+link. The words are in `copy/rings_link.json`, the markup in
+`templates/_rings.html.jinja`. The link is exactly
+`https://www.etsy.com/listing/ID` with `rel="noopener"`, as in 0035 and
+0037: no slug, no query string, no tracking parameter, no click event of
+its own, no price, image or claim, and nothing in JSON-LD, the sitemap,
+robots.txt, lastmod.json or llms.txt.
+
+**When it shows.** Under a gift's rules (0041), read on the station's own
+date as the calendar and poster links are: the entry is live, its year is
+not over on the page's first day, its `until`, if any, has not come, and
+the build has the station's page. So the ten links leave with the builds of
+January 1, 2028, without anyone editing a file. Should a station ever have
+two tide rings prints showing, its page links to the one of the earlier
+year.
+
+**Privacy page.** While a station page links to a tide rings print, the
+privacy page's shop section names those pages: "the station pages of towns
+with a printable calendar, poster or tide rings art print" as published
+(with no calendar or poster, "a printable tide rings art print").
+`gifts.shop_notice` composes it, and it is unchanged in a build with no
+such link.
+
+**Clicks.** With GA4 on, a station page that links to Etsy already carries
+the one `shop_click` handler (0057), which sends `link_kind` "listing" and
+never the address. A tide rings link is counted the way a poster link is;
+nothing about the handler changes.
+
+**Checks.** `scripts/check_site.py` works out the pages due the sentence
+from the gift list and each page's own date (`rings_pages`) and holds it
+to the poster sentence's rules (`_check_rings`): exactly one on each due
+page and none elsewhere, one link with exactly the listing's address and
+`rel="noopener"`, no click event, between the tide tables and the closing
+notes, after any booklet, calendar or poster sentence, and, new here, the
+sentence word for word. The privacy page must say what `shop_notice` says
+for the build.
+
+**Tests.** `tests/test_station_rings.py`: the ten committed prints, read
+from the gift list; a draft refused; an empty list leaves no trace; one
+print adds one plain link to its page and the tide gifts page and nothing
+else but the footer, privacy, terms, sitemap, llms.txt and fingerprints;
+the order after a calendar and poster; Cape May and Bar Harbor as
+published; the year boundary on the station's own date; the privacy
+words when only station pages link to one; and negative
+controls, each asserting its sabotage changed the build, for every
+check_site rule above. `tests/test_gifts.py`: the published privacy
+sentence.
+
+**Reversible.** Yes: drop the station template's include, or set an
+entry's `until`.
+
+**For the app:** nothing changes.
+
+## 0074: The framed moon spiral poster, the spiral canvas, blanket and puzzle on the tide gifts page and the moon calendar page (2026-12-04)
+
+**Status: asked for by the owner on 2026-12-04 ("Link new items on Tide Hours"); the wording below is for her review before merge.**
+
+**What changed on Etsy.** On 2026-12-04 the shop listed the 2027 moon
+phase spiral framed, in a black wood frame, 11x14 to 24x36 inches, one
+edition per US time zone (Eastern, Central, Mountain, Pacific): Etsy
+4632353130, Printful product 503594468. The same day it listed the spiral
+as a stretched canvas, 16x20 to 24x36 inches, the same four zones: Etsy
+4632373313, Printful product 503605147. Later that day it listed the
+spiral as a throw blanket, 50x60 or 60x80 inches (4632379653, Printful
+503608959), and as a jigsaw puzzle, 252 or 520 pieces (4632382751,
+Printful 503608958), each in the same four zones. All four ids and
+"live" dates are the owner's to-do record of 2026-12-04. The listings
+were not fetched for this change; each `about` was read from the shop's
+own editor read-back saved at go-live.
+
+**The entries** are four `printed` entries, `until` 2028-01-01 as the
+other dated printed posters: "Moon Phase Calendar 2027 Framed Poster:
+Spiral", "Moon Phase Calendar 2027 Canvas: Spiral", "Moon Phase Calendar
+2027 Blanket: Spiral" and "Moon Phase Calendar 2027 Puzzle: Spiral". The
+`printed` title form "Moon Phase Calendar 2027 Poster" now also takes
+"Framed Poster", "Canvas", "Blanket" and "Puzzle" in place of "Poster";
+nothing else about the kind changes. Each `about` is the first sentence of its listing's description
+that says what it shows, as for the unframed spiral (0068): for the
+framed poster, the description's second sentence, since its first gives
+sizes and shipping; for the canvas, blanket and puzzle, the same, since
+their first says what arrives. All four titles start "Moon Phase ", so the moon calendar page
+(0069) lists them among its printed moon products, after the unframed
+spiral and before the wall calendar, in list order.
+
+**The section sentence.** The printed section said "the posters on
+matte paper and unframed", which a framed poster would make untrue, and
+named no canvas, blanket or puzzle. It becomes "Posters, a canvas, a
+throw blanket, a jigsaw puzzle and a wall calendar, printed for each order and shipped to US addresses: the posters on matte paper,
+unframed except the framed poster, which comes in a black wood frame; the
+canvas stretched over wood; the calendar wire-bound, with a hanging loop.
+Not digital downloads." The heading stays "Printed posters", as it did
+for the wall calendar (0070); renaming it is the owner's call. The moon
+page's label, "Printed for each order and shipped to US addresses:",
+already fits all four.
+
+**Links.** As every gift line: exactly
+`https://www.etsy.com/listing/ID` with `rel="noopener"`, no slug, query
+string, price, image or claim, and nothing in JSON-LD, the sitemap,
+robots.txt, lastmod.json or llms.txt.
+
+**Tests.** `tests/test_gifts.py`: the committed list (110 entries, 17
+printed), the printed section word for word, the dated printed posters
+that leave on 2028-01-01, and the page's 40 + 8 + 110 listings and the
+shop. The check that no page names the paused tide blanket patterns
+(0041) refused the word "blanket" anywhere on the page; it now refuses
+"tide blanket" and "blanket pattern", with the paused listing ids and
+the pattern sections still refused as before, since the throw blanket is
+a printed product, not a pattern. `tests/test_moon.py`: the moon page's
+shop links.
+
+**Reversible.** Yes: remove the four entries, the four title forms and
+the changed sentence, or set an entry's `until`.
+
+**For the app:** nothing changes.
+
+## 0065: One line to the print shop on the home page (owner asked to prepare it, 2026-11-24; WORDING AWAITING HER APPROVAL)
+
+(0061 to 0064 are reserved for other branches.)
+
+**Why.** The home page had no link to anything for sale in its body, only the footer's links to the
+calendars and gifts pages. From Oct 27 to Nov 23 it was the landing page of 52 GA4 sessions, 8 of them
+engaged (bot filter on), second after the king-tide page. On 2026-11-24 the owner asked for a link to
+the Etsy shop on the home page, if the freeze allows.
+
+**The line.** With the print shop on (0029), under the find box and above the list of states: "Tide
+prints drawn from the same predictions as this site are in the Tide Hours shop on Etsy.", with "Tide
+Hours shop on Etsy" as the link, to the shop's own address, `rel="noopener"`, no query string. No
+price, image, date, sale or urgency word, so nothing in it goes out of date. The new words are the
+sentence's first part (`copy/print_shop.json`, `homeBefore`); the link text is the one the other shop
+links already carry.
+
+**Privacy.** The shop section now starts "The home, About and king tides pages", in each of its three
+forms (`copy/print_shop.json`, `copy/printables.json`, `gifts.shop_notice`). Nothing else in it changes.
+The terms page is unchanged.
+
+**Count.** The page now links to Etsy, so it carries the `shop_click` handler (0057), `link_kind`
+`shop`. Its address is `/`.
+
+**Amends** 0029, which put the link on About and the English king-tide page only. Station, state and
+region pages still have none.
+
+**The freeze.** Nothing was to change tidehours.com before 2026-12-16 (0051), the home and privacy pages
+included. No exception was given, so this ships on or after Dec 16.
+
+**Checked.** `check_site.check_print_shop` holds the home page to exactly one shop link, as the others.
+`tests/test_print_shop.py` holds the line word for word and its place, with a negative control.
+
+**Reversible.** Yes: drop the template's paragraph, the copy key, `HOME_PAGE` and the privacy words.
+

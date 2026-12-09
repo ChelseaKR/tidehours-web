@@ -19,11 +19,18 @@
     <li><a href="/king-tides/">King tides</a></li>
   </ol>
 </nav>
-<h1>{{ state_name }} king tides 2026–27, by month</h1>
+<h1>{{ search.get("h1") or state_name ~ " king tides 2026–27, by month" }}</h1>
 <p class="lead">The days with the highest predicted tides from {{ fmt_long_date(calendar_first, "en", kc) }} to {{ fmt_long_date(calendar_last, "en", kc) }} at {{ kt_station_count }} NOAA tide stations in {{ state_name }}, computed from NOAA's harmonic constants.</p>
 
 <section class="callout kt-next" aria-labelledby="kt-glance">
   <h2 id="kt-glance">When are the king tides in {{ state_name }}?</h2>
+  {# The Next line (docs/DECISIONS.md 0055): empty and hidden as built; the
+     script at the end of the page writes it from these stretches, the
+     tables' own days. Without the script, and after the last stretch, there
+     is no line. #}
+  {% if next_line %}
+  <p class="next-line" data-kt-next-line data-tz="{{ state_zone }}" data-next="{{ next_line.next }}" data-during="{{ next_line.during }}" data-kt-stretches='{{ next_line.stretches|tojson }}' hidden></p>
+  {% endif %}
   <ul>
   {% for m in calendar %}
     {% set month_name = kc.monthsLong[m.month - 1] ~ " " ~ m.year %}
@@ -31,9 +38,9 @@
     <li data-kt-glance="{{ m.year }}-{{ "%02d"|format(m.month) }}">{% if sp %}<a href="#m-{{ m.year }}-{{ "%02d"|format(m.month) }}">{{ month_name }}</a>: {{ fmt_range(sp[0], sp[1], "en", kc) }}, {% if sp[2] == sp[3] %}highest on {{ fmt_date(sp[2], "en", kc) }}{% else %}highest {{ fmt_range(sp[2], sp[3], "en", kc) }} depending on the place{% endif %} ({% if m.stations == kt_station_count %}all {{ kt_station_count }}{% else %}{{ m.stations }} of {{ kt_station_count }}{% endif %} stations){% else %}{{ month_name }}: no run of the year's highest predicted tides peaks this month{% endif %}</li>
   {% endfor %}
   </ul>
-  <p class="meta">Predicted, not observed. Each month below lists every place's days, the time of its highest tide (Pacific time) and its height in feet above MLLW.</p>
+  <p class="meta">Predicted, not observed. Each month below lists every place's days, the time of its highest tide ({{ zone_words }}) and its height in feet above MLLW.</p>
 </section>
-<p>These are predictions, not observations or flood forecasts. Times are Pacific time. Heights are feet above mean lower low water (MLLW), the datum on NOAA charts. “Above a normal high tide” is the height above mean higher high water (MHHW), the average of each day's higher high tide at that station{% if epochs|length == 1 %}, for NOAA's {{ epochs[0]|replace("-", "–") }} tidal datum epoch{% else %}, for NOAA's tidal datum epochs {{ epochs|join(", ")|replace("-", "–") }}{% endif %}.</p>
+<p>These are predictions, not observations or flood forecasts. Times are {{ zone_words }}. Heights are feet above mean lower low water (MLLW), the datum on NOAA charts. “Above a normal high tide” is the height above mean higher high water (MHHW), the average of each day's higher high tide at that station{% if epochs|length == 1 %}, for NOAA's {{ epochs[0]|replace("-", "–") }} tidal datum epoch{% else %}, for NOAA's tidal datum epochs {{ epochs|join(", ")|replace("-", "–") }}{% endif %}.</p>
 <p class="meta">Computed from NOAA CO-OPS harmonic constants retrieved {{ fmt_long_date(retrieved, "en", kc) }}.</p>
 
 <section class="callout warning" aria-labelledby="kt-safety">
@@ -92,7 +99,54 @@
 
 <section aria-labelledby="kt-how">
   <h2 id="kt-how">How these dates were picked</h2>
+  {% if on_hub %}
   <p>Each station's runs are the ones on the <a href="/king-tides/#kt-{{ state_code }}">king-tide page</a>: from every predicted high tide in the twelve months from November 1, 2026, the 20 highest days are grouped into runs of nearby days, the five runs with the highest peaks are kept, and each is widened to neighboring days within 3% of the station's tidal range of its peak. This page lists the runs whose highest tide falls between November and February, under the month of that highest tide; a run can start in the month before. Runs at other times of year, and each day's highest tide in a run, are on the <a href="/king-tides/#kt-{{ state_code }}">king-tide page</a>.</p>
-  <p>Other places on the coast: <a href="/king-tides/">all West Coast king tides</a>{% for code, pair in calendar_states.items() if code != state_code %} · <a href="/{{ calendar_path(code) }}">{{ pair[0] }} by month</a>{% endfor %}{% if state_path %} · <a href="/{{ state_path }}">{{ state_name }} tide times</a>{% endif %}.</p>
+  {% else %}
+  <p>Each station's runs are picked the way the <a href="/king-tides/#kt-method">West Coast king-tide page</a> picks its own: from every predicted high tide in the twelve months from November 1, 2026, the 20 highest days are grouped into runs of nearby days, the five runs with the highest peaks are kept, and each is widened to neighboring days within 3% of the station's tidal range of its peak. This page lists the runs whose highest tide falls between November and February, under the month of that highest tide; a run can start in the month before. Runs at other times of year are not listed on this page.</p>
+  {% endif %}
+  <p>{% if on_hub %}Other places on the coast: <a href="/king-tides/">all West Coast king tides</a>{% else %}Other places: <a href="/king-tides/">West Coast king tides</a>{% endif %}{% for code, pair in calendar_states.items() if code != state_code %} · <a href="/{{ calendar_path(code) }}">{{ pair[0] }} by month</a>{% endfor %}{% if state_path %} · <a href="/{{ state_path }}">{{ state_name }} tide times</a>{% endif %}.</p>
 </section>
+{% endblock %}
+{% block scripts %}
+{% if next_line %}
+<script>
+// The Next line (docs/DECISIONS.md 0055). This never computes a tide or a
+// date: it takes the stretches of days the build wrote from the runs in the
+// tables below, finds the first one not yet over on the state's own clock
+// (its IANA zone), and says whether it is next or under way. After the last
+// stretch, or if the zone is unknown to the browser, there is no line.
+var tidehoursKingNext = (function () {
+  function isoDay(tz, now) {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(now);
+  }
+  // stretches: [first, last, dates, rest] in order, ISO first and last.
+  // Returns the parts of the line, or null for none.
+  function pick(stretches, today, words) {
+    for (var i = 0; i < stretches.length; i++) {
+      var s = stretches[i];
+      if (s[1] < today) continue;
+      return { lead: (s[0] > today ? words.next : words.during) + " " + s[2], rest: s[3] };
+    }
+    return null;
+  }
+  function show(doc, now) {
+    var p = doc.querySelector("[data-kt-next-line]");
+    if (!p) return;
+    var n = pick(JSON.parse(p.getAttribute("data-kt-stretches")), isoDay(p.getAttribute("data-tz"), now), {
+      next: p.getAttribute("data-next"), during: p.getAttribute("data-during")
+    });
+    if (!n) return;
+    var b = doc.createElement("b");
+    b.textContent = n.lead;
+    p.textContent = "";
+    p.append(b, n.rest);
+    p.hidden = false;
+  }
+  return { isoDay: isoDay, pick: pick, show: show };
+})();
+try { tidehoursKingNext.show(document, new Date()); } catch (e) { /* no line */ }
+</script>
+{% endif %}
 {% endblock %}

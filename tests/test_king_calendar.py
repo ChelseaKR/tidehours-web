@@ -27,7 +27,10 @@ STATES = "CA,HI"
 @pytest.fixture(scope="module")
 def seasons() -> list[kt.StationSeason]:
     raw = json.loads((DATA_DIR / "datums.json").read_text(encoding="utf-8"))["datums"]
-    return kt.season(load(), {k: v["mhhwAboveMllwFt"] for k, v in raw.items()})
+    datums = {k: v["mhhwAboveMllwFt"] for k, v in raw.items()}
+    # The calendars' stations: the king-tide page's, then Maine's and
+    # Massachusetts's (docs/DECISIONS.md 0049), as site.king_tide_context.
+    return kt.season(load(), datums) + kt.season(load(), datums, stations=kt.EAST_STATIONS)
 
 
 KC = json.loads((Path(site.__file__).parent / "copy" / "king_tides.json").read_text(encoding="utf-8"))["en"]
@@ -98,15 +101,19 @@ def test_built_pages(built: Path, seasons: list[kt.StationSeason]) -> None:
     for code, (name, slug) in kt.CALENDAR_STATES.items():
         html = (built / "king-tides" / slug / "index.html").read_text(encoding="utf-8")
         title, description = site.king_calendar_head(code, kt.calendar(seasons, code), dt.date(2026, 11, 1), KC)
-        assert title.startswith(f"{name} king tides") and f"<title>{title}</title>" in html
+        lead = "Oregon coast" if code == "OR" else name  # 0067, D4
+        assert title.startswith(f"{lead} king tides") and f"<title>{title}</title>" in html
         assert f'<meta name="description" content="{description.replace("'", "&#39;")}">' in html
         assert "These are predictions, not observations or flood forecasts." in html
         assert "feet above mean lower low water (MLLW)" in html
         assert "mean higher high water (MHHW)" in html and "1983–2001 tidal datum epoch" in html
-        assert "Times are Pacific time." in html
+        zone = "Eastern time" if code in ("ME", "MA") else "Pacific time"
+        assert f"Times are {zone}." in html and html.count(zone) == 2
         assert f"https://tidehours.com/king-tides/{slug}/" in sitemap
         assert '"@type": "WebPage"' in html or '"@type":"WebPage"' in html
-        assert f'href="/king-tides/#kt-{code}"' in html
+        # A West Coast calendar points at its state's list on the king-tide
+        # page; Maine and Massachusetts are not on that page (0049).
+        assert (f'href="/king-tides/#kt-{code}"' in html) == kt.on_hub(code)
     ca = (built / "king-tides/california/index.html").read_text(encoding="utf-8")
     assert "At none of the 16 stations does a run of the year's highest predicted tides peak in February 2027" in ca
     assert '<a href="/states/ca/">California tide times</a>' in ca
@@ -245,7 +252,7 @@ def test_answer_first_summary_and_links(built: Path, seasons: list[kt.StationSea
             else:
                 assert f'href="#m-{key}"' in item.group(1)
                 assert f"Together the runs span {text.split(': ', 1)[1].split(',')[0]}" in html
-        assert "Pacific time" in html and "MLLW" in html
+        assert kt.ZONE_WORDS[kt.STATE_ZONES[code]] in html and "MLLW" in html
     ca = (built / "king-tides/california/index.html").read_text(encoding="utf-8")
     assert "February 2027: no run of the year's highest predicted tides peaks this month" in ca
     en = (built / "king-tides/index.html").read_text(encoding="utf-8")
@@ -274,15 +281,17 @@ def test_titles_name_the_dates_in_season(seasons: list[kt.StationSeason]) -> Non
 
     assert head("WA", "2026-11-15") == (
         "Washington king tides Nov 23–Dec 1: Seattle, Puget Sound",
-        "Washington's next king tides are Nov 23–Dec 1, 2026, highest Nov 25–27. Predicted times and heights for"
-        " Seattle, Tacoma, Olympia, Puget Sound and Neah Bay.",
+        # Search fix 1 with its 11-19 tail (0067).
+        "Washington's next king tides are Nov 23–Dec 1, 2026. Seattle's highest: Nov 27, 7:39 AM, 12.7 ft above"
+        " MLLW. Times for 10 places, Puget Sound to Neah Bay.",
     )
-    assert head("OR", "2026-11-15")[0] == "Oregon king tides Nov 23–27, 2026: coast schedule by month"
+    assert head("OR", "2026-11-15")[0] == "Oregon coast king tides Nov 23–27, 2026: schedule by month"  # 0067
     assert head("CA", "2026-11-15")[0] == "California king tides Nov 23–27: San Francisco to San Diego"
     # Seattle's run lasts to Dec 1, so Washington keeps November's dates
     # through it; Oregon's ended Nov 27, so it names December's.
-    assert head("WA", "2026-12-01")[0] == "Washington king tides Nov 23–Dec 1: Seattle, Puget Sound"
-    assert head("OR", "2026-11-28")[0] == "Oregon king tides Dec 21–26, 2026: coast schedule by month"
+    # On Dec 1 only the runs still ahead (search fix 4, 0067).
+    assert head("WA", "2026-12-01")[0] == "Washington king tides Nov 25–Dec 1: Seattle, Puget Sound"
+    assert head("OR", "2026-11-28")[0] == "Oregon coast king tides Dec 21–26, 2026: schedule by month"
     assert head("WA", "2026-12-02")[0] == "Washington king tides Dec 8–30, 2026: Seattle, Puget Sound"
     assert head("WA", "2026-12-31")[0] == "Washington king tides Jan 18–27, 2027: Seattle, Puget Sound"
     # California has no February run, and in March no state has one coming up.
@@ -300,8 +309,15 @@ def test_titles_name_the_dates_in_season(seasons: list[kt.StationSeason]) -> Non
             assert len(title) <= site.TITLE_MAX and len(description) <= site.DESCRIPTION_MAX, (code, day)
             month = kt.calendar_now(kt.calendar(seasons, code), day)
             if month is not None and month.span is not None:
-                assert ktformat.fmt_range_short(month.span[0], month.span[1], KC) in title, (code, day)
-                assert ktformat.fmt_range(month.span[0], month.span[1], "en", KC) in description, (code, day)
+                # The month's runs still ahead (search fix 4, 0067).
+                ahead = [u for u in month.runs if u.last >= day.isoformat()]
+                span = (min(u.first for u in ahead), max(u.last for u in ahead))
+                assert ktformat.fmt_range_short(*span, KC) in title, (code, day)
+                # While a stretch is under way on the West Coast, the
+                # description names it with "now" (0067, test_king_now_wording.py).
+                now = kt.stretch_now(kt.calendar(seasons, code), day) if code in kt.NOW_DESCRIPTION_STATES else None
+                first, last = (now.first, now.last) if now else span
+                assert ktformat.fmt_range(first, last, "en", KC) in description, (code, day)
         day += dt.timedelta(days=1)
 
 
@@ -313,17 +329,21 @@ def test_hub_title_fits_and_rolls(seasons: list[kt.StationSeason]) -> None:
 
     def head(day: str, lang: str = "en") -> tuple[str, str]:
         today = dt.date.fromisoformat(day)
-        up = kt.coming_up(seasons, today)
-        return site.king_hub_head(lang, KC if lang == "en" else es, up, kt.months(up, today), site.king_span(up))
+        # The king-tide page's own stations: not Maine's or Massachusetts's (0049).
+        up = kt.coming_up([s for s in seasons if kt.on_hub(s.state)], today)
+        span, _ = site.king_spans(up, today)
+        return site.king_hub_head(lang, KC if lang == "en" else es, up, kt.months(up, today), span, day)
 
     assert head("2026-11-15") == (
         "King tides November 2026: Washington, Oregon and California",
-        "The next West Coast king tides are Nov 23–Dec 1, 2026: peak day, time and height at 31 NOAA stations,"
-        " from Puget Sound to Oregon and San Diego.",
+        "Next king tides: Washington Nov 23–Dec 1, Oregon and California Nov 23–27, 2026. Day, time and height"
+        " at 31 NOAA stations.",  # one range per state (0067)
     )
     assert head("2026-11-28")[0] == "King tides November and December 2026: WA, OR and CA"
     assert head("2026-12-02")[0] == "King tides December 2026: Washington, Oregon and California"
-    assert head("2026-12-02")[1].startswith("The next West Coast king tides are Dec 8–30, 2026:")
+    assert head("2026-12-02")[1].startswith(
+        "Next king tides: Washington Dec 8–30, Oregon and California Dec 21–26, 2026."
+    )
     assert head("2027-03-15")[0] == "King tides 2026–27: Washington, Oregon and California dates"
     assert head("2026-11-15", "es")[0] == (
         "Mareas reales (king tides) noviembre de 2026: WA, OR y CA, fechas y horas | Tide Hours"

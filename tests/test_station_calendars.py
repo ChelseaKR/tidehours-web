@@ -29,7 +29,7 @@ from typing import Any
 import pytest
 from markupsafe import escape
 
-from tidehours import booklets, calendars, catalog, cli, posters
+from tidehours import booklets, calendars, catalog, cli, posters, printshop
 
 NOW = "2026-11-01T11:20:00Z"
 STATION = "1630000"  # Apra Harbor, Guam
@@ -42,7 +42,7 @@ PAGE = f"stations/{STATION}/index.html"
 # build that has calendars and no posters.
 HUB = "tide-calendars/index.html"
 FOOTER = ' · <a href="/tide-calendars/">Tide calendars</a>'
-SENTENCE = "A printable 2027 tide calendar for this station is in the Tide Hours shop on Etsy: 2027 Tide Calendar: Apra Harbor."
+SENTENCE = "A printable 2027 tide calendar for this station, with sunrise and sunset on every day, in a 12-month and a 14-month edition, is in the Tide Hours shop on Etsy: 2027 Tide Calendar: Apra Harbor."
 SHOP = "https://www.etsy.com/shop/TideHours"
 TAG = "tidehours-20"
 ASIN = "B0TESTTEST"
@@ -101,12 +101,12 @@ TERMS_ALL = "NOAA, other agency names, Apple, App Store, Amazon and Etsy are the
 # The privacy page's section on the Etsy links, in each case.
 PRIVACY_SHOP_ONLY = (
     "Shop link",
-    "The About and king tides pages link to the Tide Hours shop on Etsy, where the print is sold. "
+    "The home, About and king tides pages link to the Tide Hours shop on Etsy, where the print is sold. "
     "This site sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies.",
 )
 PRIVACY_BOTH = (
     "Shop links",
-    "The About and king tides pages, the tide calendars page, and the station pages of towns with a printable "
+    "The home, About and king tides pages, the tide calendars page, and the station pages of towns with a printable "
     "calendar, link to the Tide Hours shop on Etsy. This site sends nothing to Etsy. The link takes you to Etsy, "
     "where Etsy's own privacy policy applies.",
 )
@@ -119,7 +119,7 @@ PRIVACY_CALENDARS_ONLY = (
 # As the site is published: the print shop, the calendars and the posters.
 PRIVACY_COMMITTED = (
     "Shop links",
-    "The About and king tides pages, the tide calendars and posters page, and the station pages of towns with a "
+    "The home, About and king tides pages, the tide calendars and posters page, and the station pages of towns with a "
     "printable calendar or poster, link to the Tide Hours shop on Etsy. This site sends nothing to Etsy. The link "
     "takes you to Etsy, where Etsy's own privacy policy applies.",
 )
@@ -448,9 +448,12 @@ def test_one_calendar_puts_one_link_on_one_page(off: Path, on: Path, listed: Pat
     assert f'<a href="{URL}" rel="noopener">{TITLE}</a>' in blocks[0]
     for unwanted in ("?", "&", "ref=shop", "utm_", "data-ga", "sponsored", "nofollow", "<img", "$"):
         assert unwanted not in blocks[0], unwanted
-    # Take the sentence and the footer's link out and the page is the
-    # empty-list page, byte for byte.
-    assert html.replace(blocks[0], "").replace(FOOTER, "") == read(off, f"stations/{STATION}")
+    # Take the sentence, the footer's link and the shop_click handler (0057,
+    # only on a page that links to Etsy) out and the page is the empty-list
+    # page, byte for byte.
+    html_rest, handlers = re.subn(r"\n\n  // Shop link clicks:.*?\n  \}\);\n", "\n", html, flags=re.S)
+    assert handlers == 1
+    assert html_rest.replace(blocks[0], "").replace(FOOTER, "") == read(off, f"stations/{STATION}")
     # After the tide tables and the app line, before the closing notes.
     last_day = html.rindex('<section class="day"')
     assert (
@@ -511,17 +514,18 @@ def test_the_committed_calendars_show_on_their_own_stations_only(committed: Path
     } | {f"stations/{sid}/index.html": [poster_of[sid]] for sid in poster_only}
     every = sorted(url for urls in want.values() for url in urls)
     assert len(every) == 48 and sorted(links.pop(HUB)) == every
-    shop_pages = ("about/", "king-tides/", "king-tides/washington/", "king-tides/oregon/", "king-tides/california/")
-    assert links == want | {f"{rel}index.html": [SHOP] for rel in shop_pages}  # 0029, 0051
+    shop_pages = (printshop.HOME_PAGE, "about/", "king-tides/", *printshop.CALENDAR_PAGES)
+    shop_links = {f"{rel}index.html": [SHOP, *printshop.king_print_urls(rel)] for rel in shop_pages}
+    assert links == want | shop_links  # 0029, 0051, 0055, 0058
     for sid, (listing, title) in COMMITTED.items():
         html = read(committed, f"stations/{sid}")
         blocks = BLOCK.findall(html)
         assert len(blocks) == 1, sid
         assert plain(blocks[0]) == (
-            f"A printable 2027 tide calendar for this station is in the Tide Hours shop on Etsy: {title}."
+            f"A printable 2027 tide calendar for this station, with sunrise and sunset on every day, in a 12-month and a 14-month edition, is in the Tide Hours shop on Etsy: {title}."
         )
         assert blocks[0] == (
-            f'<p class="calendar" data-calendar="{listing}">A printable 2027 tide calendar for this station is in '
+            f'<p class="calendar" data-calendar="{listing}">A printable 2027 tide calendar for this station, with sunrise and sunset on every day, in a 12-month and a 14-month edition, is in '
             f'the Tide Hours shop on Etsy: <a href="https://www.etsy.com/listing/{listing}" rel="noopener">'
             f"{title}</a>.</p>"
         )
@@ -543,8 +547,11 @@ def test_the_committed_calendars_leave_on_january_1_2028(tmp_path: Path, check_s
         assert "etsy" not in read(after, f"stations/{sid}").lower(), sid
     assert {f.relative_to(after).as_posix() for f in pages(after) if ETSY_A.search(f.read_text(encoding="utf-8"))} == {
         "about/index.html",
+        "index.html",
         "king-tides/california/index.html",
         "king-tides/index.html",
+        "king-tides/maine/index.html",
+        "king-tides/massachusetts/index.html",
         "king-tides/oregon/index.html",
         "king-tides/washington/index.html",
     }
@@ -584,7 +591,7 @@ def test_privacy_names_the_etsy_links_the_build_has(
     assert ETSY_A.findall(privacy) == []
     said = text_of(privacy)
     assert ("station pages" in said) == (fixture in ("on", "both"))
-    assert ("The About and king tides pages" in said) == (fixture in ("shop_only", "both"))
+    assert ("The home, About and king tides pages" in said) == (fixture in ("shop_only", "both"))
     assert "no accounts, no forms and no ads." in said  # the link is the site's own calendar, not an ad
     terms_text = text_of(read(root, "terms"))
     assert terms in terms_text and terms_text.count("Etsy") == (0 if fixture == "off" else 1)

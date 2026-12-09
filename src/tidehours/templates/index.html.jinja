@@ -14,6 +14,11 @@
 {% if partial %}
 <p class="callout">This build covers only some states; the full site lists every station.</p>
 {% endif %}
+{#- One line to the print shop, under the find box (docs/DECISIONS.md 0065):
+    the same plain link as 0029, so shop_click (0057) counts it. #}
+{% if print_shop %}
+<p data-home-shop>{{ print_shop.text.homeBefore }} <a href="{{ print_shop.url }}" rel="{{ print_shop.rel }}">{{ print_shop.text.link }}</a>{{ print_shop.text.after }}</p>
+{% endif %}
 <section aria-labelledby="states">
   <h2 id="states">Choose a state or territory</h2>
 {% for name, sts in groups %}

@@ -7,6 +7,7 @@
               [--print-shop-url https://www.etsy.com/shop/...]
               [--booklets booklets.json] [--calendars calendars.json]
               [--posters posters.json] [--gifts gifts.json]
+              [--state-books state_books.json]
 
 `--now` pins the clock (tests and reproducible builds); without it the
 build uses the current time. `--amazon-tag` turns on the Amazon links on
@@ -20,7 +21,9 @@ src/tidehours/copy/booklets.json (docs/DECISIONS.md 0030); it is for tests.
 src/tidehours/copy/calendars.json (docs/DECISIONS.md 0035), and `--posters`
 for the printable posters there, src/tidehours/copy/posters.json (0037),
 and `--gifts` for the other products the tide gifts page lists,
-src/tidehours/copy/gifts.json (0041).
+src/tidehours/copy/gifts.json (0041), and `--state-books` for the book
+the tide calendars page names under each state,
+src/tidehours/copy/state_books.json (0075).
 Each station's "today" is its own local date at that instant. Nothing is fetched: the NOAA data is committed in
 src/tidehours/data/ (scripts/refresh_data.py refreshes it).
 """
@@ -60,6 +63,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--posters", type=Path, help="a poster list to use in place of copy/posters.json (tests)")
     ap.add_argument("--gifts", type=Path, help="a gift list to use in place of copy/gifts.json (tests)")
     ap.add_argument(
+        "--state-books", type=Path, help="a state book list to use in place of copy/state_books.json (tests)"
+    )
+    ap.add_argument(
         "--previous",
         type=Path,
         help="directory holding the live sitemap.xml and lastmod.json: unchanged pages keep their lastmod",
@@ -77,6 +83,10 @@ def main(argv: list[str] | None = None) -> int:
         booklets.load(args.booklets)
     except (OSError, ValueError) as err:
         raise SystemExit(f"booklets: {err}") from err
+    try:
+        booklets.load_states(args.state_books, args.booklets, tuple(catalog.STATE_NAMES))
+    except (OSError, ValueError) as err:
+        raise SystemExit(f"state books: {err}") from err
     try:
         calendars.load(args.calendars)
     except (OSError, ValueError) as err:
@@ -105,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         args.calendars,
         args.posters,
         args.gifts,
+        state_books_file=args.state_books,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

@@ -5,7 +5,9 @@
   page shows a calendar or poster link. Each town links to its station
   page and, with the station page's own plain link (0035), to each of its
   Etsy listings: no slug, no query string, no price, no claim, no image
-  and no click event.
+  and no click event. Under a state with a printed tide table on Amazon,
+  one sentence with one plain link to it (0075): no Associates tag, no
+  query string, no price, no claim and no click event.
 -#}
 {% block title %}{{ listing.title }} | Tide Hours{% endblock %}
 {% block description %}{{ listing.description }}{% endblock %}
@@ -21,6 +23,10 @@
     <li data-printable="{{ town.station_id }}"><a href="/stations/{{ town.station_id }}/">{{ town.name }}</a>: {% for item in town.items %}<a href="{{ item.url }}" rel="{{ listing.rel }}">{{ item.title }}</a>{{ ", " if not loop.last }}{% endfor %}</li>
   {% endfor %}
   </ul>
+  {% set book = listing.books.get(state.code) %}
+  {% if book %}
+  <p class="state-book" data-state-book="{{ book.asin }}">{{ book.before }} <a href="{{ book.url }}" rel="{{ book.rel }}">{{ book.title }}</a>{{ book.after }}</p>
+  {% endif %}
 </section>
 {% endfor %}
 {% endblock %}

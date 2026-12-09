@@ -629,12 +629,31 @@ def shop_notice(
     return {"heading": heading, "body": body}
 
 
-def book_notice(booklet_links: dict[str, str] | None, gift_books: bool) -> dict[str, str] | None:
+def book_notice(
+    booklet_links: dict[str, str] | None, gift_books: bool, calendar_page: str | None = None
+) -> dict[str, str] | None:
     """The privacy page's words about the links to Amazon books: the
     booklet sentence (0030) unchanged when only station pages link to one;
-    otherwise one that names this page."""
+    otherwise one that names this page. `calendar_page` names the tide
+    calendars page while it links to a book (docs/DECISIONS.md 0075); with
+    it, one sentence names every kind of page that links to a book, and
+    without it, the words are as before."""
+    text = _copy()
+    if calendar_page is not None:
+        places = [
+            *(["some station pages"] if booklet_links else []),
+            calendar_page,
+            *(["the tide gifts page"] if gift_books else []),
+        ]
+        joined = places[0] if len(places) == 1 else ", ".join(places[:-1]) + ", and " + places[-1] + ","
+        frame = json.loads((Path(__file__).parent / "copy" / "booklet_link.json").read_text(encoding="utf-8"))
+        body = (
+            frame["privacyPages"]
+            .replace("{places}", joined[0].upper() + joined[1:])
+            .replace("{verb}", "links to" if len(places) == 1 else "link to")
+        )
+        return {"heading": text["privacyBooksHeading"], "body": body}
     if not gift_books:
         return booklet_links
-    text = _copy()
     body = text["privacyBooksAndBooklets" if booklet_links else "privacyBooks"]
     return {"heading": text["privacyBooksHeading"], "body": body}

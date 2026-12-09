@@ -10,6 +10,9 @@ A build that shows no such link has no page, no footer link and no trace of
 either. The words follow what the build has: calendars and posters,
 calendars alone, or posters alone (`kind`).
 
+Under each state that has one, the page names one printed tide table on
+Amazon, Tide Hours' own book (docs/DECISIONS.md 0075, `books`).
+
 The page's link in the footer of every English page, and the privacy
 page's words about the Etsy links (`notice`), come from here too. The copy
 is `copy/printables.json`.
@@ -23,6 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import booklets
+from .booklets import Booklet
 from .calendars import REL, Calendar
 from .catalog import STATE_NAMES, Station
 from .posters import Poster
@@ -107,21 +112,43 @@ def _copy(which: str) -> tuple[dict[str, Any], dict[str, str]]:
 
 
 def block(
-    calendar_of: Mapping[str, Calendar], poster_of: Mapping[str, Poster], stations: Mapping[str, Station]
+    calendar_of: Mapping[str, Calendar],
+    poster_of: Mapping[str, Poster],
+    stations: Mapping[str, Station],
+    state_books: Mapping[str, Booklet] | None = None,
 ) -> dict[str, Any] | None:
     """What the page's template needs, or None for a build with nothing to
-    list."""
+    list. `state_books` is the book to name under each state (state code ->
+    book), already left out when its year is over (site.state_books_shown)."""
     which = kind(bool(calendar_of), bool(poster_of))
     if which is None:
         return None
     text, words = _copy(which)
     years = {c.year for c in calendar_of.values()} | {p.year for p in poster_of.values()}
     year = years.pop() if len(years) == 1 else None
+    listed = states(calendar_of, poster_of, stations)
     return {
         "rel": REL,
-        "states": states(calendar_of, poster_of, stations),
+        "states": listed,
+        "books": books(listed, state_books or {}),
         **{key: _fill(text[key], words, year) for key in ("title", "description", "heading", "intro", "how")},
     }
+
+
+def books(listed: list[StateList], state_books: Mapping[str, Booklet]) -> dict[str, dict[str, Any]]:
+    """The book sentence for each state section of the page that has a
+    book, keyed by the section's code ("wa"). A listed book whose state has
+    no section on the page is not shown (docs/DECISIONS.md 0075)."""
+    return {s.code: booklets.state_block(state_books[s.code.upper()]) for s in listed if s.code.upper() in state_books}
+
+
+def page_name(which: str | None) -> str | None:
+    """How the privacy page names this page: "the tide calendars and
+    posters page", or None when the build has no page."""
+    if which is None:
+        return None
+    _, words = _copy(which)
+    return f"the tide {words['plural']} page"
 
 
 def link(which: str | None) -> dict[str, str] | None:

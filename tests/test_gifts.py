@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 
-from tidehours import booklets, calendars, catalog, cli, gifts, posters, rings
+from tidehours import booklets, calendars, catalog, cli, gifts, posters, printables, rings
 
 # The committed list. tests/conftest.py points gifts.load() with no path at
 # an empty one for the other test modules; here the site as published names
@@ -487,6 +487,12 @@ BOOKLET_PRIVACY = (
     "Amazon. It is a plain link, not an affiliate link, and this site sends nothing to Amazon. The link takes you "
     "to Amazon, where Amazon's own privacy notice applies."
 )
+# While the tide calendars page names a state's book (0075).
+CALENDAR_BOOK_PRIVACY = (
+    "Some station pages, and the tide calendars and posters page, link to printed tide tables that Tide Hours "
+    "publishes and sells on Amazon. They are plain links, not affiliate links, and this site sends nothing to "
+    "Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies."
+)
 BOOK_PRIVACY = (
     "The tide gifts page links to printed tide tables that Tide Hours publishes and sells on Amazon. They are "
     "plain links, not affiliate links, and this site sends nothing to Amazon. A link takes you to Amazon, where "
@@ -759,8 +765,12 @@ def problems(
     out: list[str] = [*undated, *more, *most, *unring, *last]
     out += check.check_gifts(root, html, listing)
     out += check.check_print_shop(root, html, shop, cal, pos, gifts.has_etsy(listing), None, ring)
-    out += check.check_affiliate(root, html, tag, book, gifts.has_books(listing))
-    out += check._check_book_notice(root, book, gifts.has_books(listing))
+    # The tide calendars page's state book sentences (docs/DECISIONS.md 0075).
+    due, undue = check.state_book_sections(root, cat, booklets.load_states(), cal, pos)
+    out += undue
+    out += check.check_affiliate(root, html, tag, book, gifts.has_books(listing), due)
+    page_name = printables.page_name(printables.kind(bool(cal), bool(pos))) if due else None
+    out += check._check_book_notice(root, book, gifts.has_books(listing), page_name)
     out += check.check_printables(root, html, cat, cal, pos)
     if (root / PAGE).is_file():
         out += check.check_page(root, root / PAGE)
@@ -1040,10 +1050,11 @@ def test_the_page_is_in_the_sitemap_and_llms_txt(published: Path) -> None:
 def test_privacy_and_terms_name_the_page(published: Path) -> None:
     privacy = read(published, "privacy/index.html").replace("&#39;", "'")
     assert f'<h2 id="shop">Shop links</h2>\n<p>{SHOP_PRIVACY}</p>' in privacy
-    # The committed booklets (0030) give the privacy page their own section,
-    # in their own words: the gifts page lists no book, so not "Book links".
-    assert f'<h2 id="booklets">Booklet links</h2>\n<p>{BOOKLET_PRIVACY}</p>' in privacy
-    assert "Book links" not in privacy
+    # The committed booklets (0030) and the tide calendars page's state
+    # books (0075) share one section; the gifts page lists no book, so it is
+    # not named there.
+    assert f'<h2 id="booklets">Book links</h2>\n<p>{CALENDAR_BOOK_PRIVACY}</p>' in privacy
+    assert "Booklet links" not in privacy and "tide gifts page link" not in privacy
     assert "no ads" in privacy
     terms = read(published, "terms/index.html")
     assert "Etsy" in terms and terms.count("Amazon") == 1
@@ -1061,7 +1072,7 @@ def test_with_no_book_entry_only_the_booklets_name_amazon(published: Path, check
         and f.suffix in {".html", ".xml", ".txt", ".json"}
         and "amazon" in f.read_text(encoding="utf-8").lower()
     }
-    assert named == {"privacy/index.html", "terms/index.html"} | {
+    assert named == {"privacy/index.html", "terms/index.html", "tide-calendars/index.html"} | {
         f"stations/{sid}/index.html" for sid in booklets.load()
     }
     assert "Printed tide tables" not in read(published, PAGE)

@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from tidehours import booklets, catalog, cli
+from tidehours import booklets, calendars, catalog, cli, posters
 
 NOW = "2026-11-01T11:20:00Z"
 STATION = "1630000"  # Apra Harbor, Guam
@@ -69,6 +69,12 @@ PRIVACY = (
     "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on "
     "Amazon. It is a plain link, not an affiliate link, and this site sends nothing to Amazon. The link takes you "
     "to Amazon, where Amazon's own privacy notice applies."
+)
+# While the tide calendars page also names a state's book (0075).
+PRIVACY_WITH_CALENDARS = (
+    "Some station pages, and the tide calendars and posters page, link to printed tide tables that Tide Hours "
+    "publishes and sells on Amazon. They are plain links, not affiliate links, and this site sends nothing to "
+    "Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies."
 )
 SHOP = "https://www.etsy.com/shop/TideHours"
 AMAZON_A = re.compile(r'<a\b[^>]*href="(https?://[^"]*amazon\.[^"]*)"[^>]*>', re.I)
@@ -179,7 +185,14 @@ def problems(check_site: Any, root: Path, list_file: Path, tag: str = "") -> lis
     """What check_site's main does for Amazon: the pages due a booklet link,
     from the list and each page's own date, then the Amazon rules."""
     want, undated = check_site.booklet_pages(root, booklets.load(list_file))
-    found: list[str] = undated + check_site.check_affiliate(root, pages(root), tag, want)
+    # The tide calendars page's state books (docs/DECISIONS.md 0075), from
+    # the committed lists.
+    cat = catalog.load()
+    cal, more = check_site.calendar_pages(root, calendars.load())
+    pos, most = check_site.poster_pages(root, posters.load())
+    due, last = check_site.state_book_sections(root, cat, booklets.load_states(), cal, pos)
+    found: list[str] = undated + more + most + last
+    found += check_site.check_affiliate(root, pages(root), tag, want, False, due)
     return found
 
 
@@ -228,6 +241,12 @@ def test_the_committed_booklets_show_on_their_own_stations_only(committed: Path,
         for f in committed.rglob("*")
         if f.is_file() and f.suffix in SUFFIXES and AMAZON_A.search(f.read_text(encoding="utf-8"))
     }
+    # Besides the station pages, only the tide calendars page links to a
+    # book: one regional book under each state (docs/DECISIONS.md 0075).
+    state_books = links.pop("tide-calendars/index.html")
+    assert sorted(state_books) == sorted(
+        f"https://www.amazon.com/dp/{b.asin}" for code, b in booklets.load_states().items() if code in COMMITTED_STATES
+    )
     assert links == {
         f"stations/{sid}/index.html": [f"https://www.amazon.com/dp/{asin}" for asin, _ in books]
         for sid, books in COMMITTED.items()
@@ -242,7 +261,7 @@ def test_the_committed_booklets_show_on_their_own_stations_only(committed: Path,
                 f'Amazon as <a href="https://www.amazon.com/dp/{asin}" rel="noopener">{title}</a>.</p>'
             )
     said = text_of(read(committed, "privacy"))
-    assert PRIVACY in said and said.count("Amazon") == PRIVACY.count("Amazon")
+    assert PRIVACY_WITH_CALENDARS in said and said.count("Amazon") == PRIVACY_WITH_CALENDARS.count("Amazon")
     # The committed calendars and posters link to Etsy, so the terms page
     # names both stores.
     terms = text_of(read(committed, "terms"))

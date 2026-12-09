@@ -4451,3 +4451,85 @@ included. No exception was given, so this ships on or after Dec 16.
 
 **Reversible.** Yes: drop the template's paragraph, the copy key, `HOME_PAGE` and the privacy words.
 
+
+## 0075: The tide calendars page names each state's printed tide table on Amazon (owner asked to prepare it, 2026-12-08; WORDING AWAITING HER APPROVAL)
+
+The owner asked on 2026-12-08 for links from tidehours.com to the Tide
+Hours books ("tidehours.com to your books: the calendar page has 48 Etsy
+links and no book links; one link sentence per state"). Search Console's
+28 days to Nov 27: `tide-calendars/` had 8 clicks on 106 impressions, the
+site's best click rate, from searches that ask for the product by name
+("2027 tide tables", "tide book 2027"). The page offered printables on
+Etsy only. Read: `growth/sales-agents-2026-12-08/site-funnel/FUNNEL.md`.
+
+**An exception to 0030.** 0030 put a book link only on the page of a
+station the book covers, and not on state, region, home or king-tide
+pages. This adds one more place, `tide-calendars/`, and nothing else. The
+king-tide pages are not changed.
+
+**The list.** `src/tidehours/copy/state_books.json` maps a state code to
+one book: its ASIN, year and title, checked as 0030 checks the station
+list (`booklets.load_states`), with two more refusals: a code that is not
+a state of the catalog, and an ASIN that the station list gives another
+year or title. One book per state, the regional hardcover: California,
+Northern California Coast (B0HSKQZKBP); Washington and Oregon,
+Washington and Oregon Coast (B0HRTYK4FR); Maine, Maine Coast
+(B0HRP6Z64Q); Massachusetts (B0HRTG9CCK); Georgia and Florida, Georgia
+and Florida Atlantic Coast (B0HSKSRJFT); New Jersey, Delaware and
+Maryland (B0HT7QZKP9). Every ASIN is a live book recorded in the owner's
+to-do list. The Southern California and Carolinas hardcovers are not
+listed: they had no ASIN recorded on 2026-12-08. A town's own booklet
+stays on its station page only. The title pattern now allows a comma, for
+"2027 Tide Tables: New Jersey, Delaware and Maryland" (the same change as
+the branch that adds the newer books to station pages).
+
+**Where and what.** In each state's section of `tide-calendars/`, after
+that state's list of towns: "A printed 2027 tide table for this coast is
+sold on Amazon as 2027 Tide Tables: Maine Coast." with the title as the
+link. The frame is 0030's sentence with "this coast" for "this station"
+(`stateBefore` in `copy/booklet_link.json`). The link is exactly
+`https://www.amazon.com/dp/ASIN`, `rel="noopener"`, no Associates tag, no
+query string, no price, no claim, no image and no click event: the GA4
+shop_click listener (0057) counts only links to www.etsy.com, so a click on
+a book link is not counted. Counting it would need a new privacy sentence
+from the owner. A listed state with no section on the page shows nothing.
+Not in the page's title, description or JSON-LD, the sitemap, robots.txt
+or llms.txt.
+
+**When it leaves.** A book shows while the build's date (UTC) is in its
+year or earlier, so a 2027 book leaves with the build of January 1, 2028.
+
+**Privacy and terms.** While the page shows a book, the privacy page's
+book section reads "Some station pages, and the tide calendars and posters
+page, link to printed tide tables that Tide Hours publishes and sells on
+Amazon. They are plain links, not affiliate links, and this site sends
+nothing to Amazon. A link takes you to Amazon, where Amazon's own privacy
+notice applies." under the heading "Book links": the shape of the tide
+gifts page's sentence (0041) with this page's name, and, like the page
+sentence, awaiting the owner's approval. Without a book on the page, every
+earlier wording is unchanged. The terms page already names
+Amazon while station pages link to a book.
+
+**Checked.** `check_site.py` works out from the build which sections are
+due a sentence (`state_book_sections`), checks each one word for word with
+its one link, address, rel and place after the list, fails a sentence on
+any other page, in a section due none or outside a section, and then takes
+them out before 0016's and 0030's Amazon rules run on the rest of the
+page. `tests/test_calendar_books.py`: the committed list; the built
+sentences; a bad list refused; the year's end; the privacy wording; and a
+negative control for each check_site rule, each asserting the sabotage
+changed the build.
+
+**Freeze.** Not to ship before 2026-12-16 (the freeze in 0051). The held
+Dec 18 branch also edits this page; whichever merges second resolves.
+
+**Measured next.** Nothing on the site can count these clicks (above). KDP
+sales by title, before and after, is the only read, and it cannot tell
+site visitors from Amazon search.
+
+**Reversible.** Yes: empty `state_books.json` (`{"books": {}}`) and the
+next build has no sentence and the privacy wording of before. To remove
+the code, drop `load_states`, `state_block`, the template lines, the copy
+keys and the check.
+
+**For the app:** nothing changes.

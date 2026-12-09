@@ -301,7 +301,10 @@ def test_the_page_lists_the_committed_calendars_and_posters(committed: Path, che
     assert "noindex" not in html
     main = main_of(html)
     assert [plain(h) for h in re.findall(r"<h1>.*?</h1>", main, re.S)] == [HEADING]
-    assert [plain(p) for p in re.findall(r"<p[ >].*?</p>", main, re.S)] == [INTRO, HOW]
+    # The state book sentences (docs/DECISIONS.md 0075) are
+    # test_calendar_books.py's.
+    paragraphs = [p for p in re.findall(r"<p[ >].*?</p>", main, re.S) if 'class="state-book"' not in p]
+    assert [plain(p) for p in paragraphs] == [INTRO, HOW]
     # By state, then by town: each town once, with its station page first.
     assert [plain(h) for h in H2.findall(main)] == list(LISTED)
     want = [

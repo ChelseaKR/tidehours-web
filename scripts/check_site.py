@@ -70,9 +70,17 @@ moon.py computes for its year, and links, in its labeled last section only,
 to exactly the moon posters and calendars of copy/gifts.json that show in
 the build, each once with the tide gifts page's plain link; every English
 page's footer links to it once (0069).
+Under each of its state sections that copy/state_books.json names a book
+for, its year not over on the build's date, tide-calendars/ carries one
+sentence with one plain link to that book, exactly
+https://www.amazon.com/dp/ASIN with rel="noopener" and no click event, after
+the section's list; those sentences are the other exception to the Amazon
+rules, and the privacy page names that page among the pages that link to a
+book (0075).
 
     uv run python scripts/check_site.py SITE_DIR [--amazon-tag TAG] [--print-shop-url URL] [--booklets FILE]
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
+                                       [--state-books FILE]
 """
 
 from __future__ import annotations
@@ -141,6 +149,8 @@ BOOKLET_P = re.compile(r'<p class="booklet"[^>]*>.*?</p>', re.S)
 CALENDAR_P = re.compile(r'<p class="calendar"[^>]*>.*?</p>', re.S)
 POSTER_P = re.compile(r'<p class="poster"[^>]*>.*?</p>', re.S)
 RINGS_P = re.compile(r'<p class="rings"[^>]*>.*?</p>', re.S)
+STATE_BOOK_P = re.compile(r'<p class="state-book"[^>]*>.*?</p>', re.S)
+STATE_SECTION = re.compile(r'<section aria-labelledby="p-([a-z]+)">(.*?)</section>', re.S)
 PRINTABLE_LI = re.compile(r'<li data-printable="([^"]*)">(.*?)</li>', re.S)
 LINK_TEXT = re.compile(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', re.S)
 H1 = re.compile(r"<h1>(.*?)</h1>", re.S)
@@ -920,6 +930,7 @@ def check_affiliate(
     tag: str,
     booklet_links: dict[str, Books] | None = None,
     gift_books: bool = False,
+    state_books: dict[str, booklets.Booklet] | None = None,
 ) -> list[str]:
     """With no tag, "amazon" appears nowhere. With one, only the English
     king-tide page links to Amazon: at most MAX_LINKS links, each a plain
@@ -936,9 +947,14 @@ def check_affiliate(
     and terms pages may name Amazon in words, never with a link.
 
     The same holds while the tide gifts page lists a book (`gift_books`,
-    docs/DECISIONS.md 0041): that page is left to check_gifts."""
+    docs/DECISIONS.md 0041): that page is left to check_gifts. And while
+    tide-calendars/ is due a state's book sentence (`state_books`, section
+    code -> book, from state_book_sections, docs/DECISIONS.md 0075), those
+    sentences are checked on their own (_check_state_books) and taken out
+    of that page in the same way."""
     want = booklet_links or {}
-    named = {p + "index.html" for p in booklets.MENTION_PAGES} if want or gift_books else set()
+    due_states = state_books or {}
+    named = {p + "index.html" for p in booklets.MENTION_PAGES} if want or gift_books or due_states else set()
     problems: list[str] = []
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
         f = root / name
@@ -951,6 +967,9 @@ def check_affiliate(
         page = f.read_text(encoding="utf-8")
         text, found = _check_booklet(rel, page, want.get(rel))
         problems += found
+        if rel == printables.PATH + "index.html" or STATE_BOOK_P.search(text):
+            text, found = _check_state_books(rel, text, due_states if rel == printables.PATH + "index.html" else {})
+            problems += found
         if not tag:
             low = text.lower()
             in_words_only = rel in named and not AMAZON_A.search(text) and "amazon.com" not in low
@@ -965,6 +984,95 @@ def check_affiliate(
                 problems.append(f"{rel}: amazon link outside {affiliate.PAGE}")
             continue
         problems += _check_affiliate_page(rel, text, links, tag)
+    return problems
+
+
+def state_book_sections(
+    root: Path,
+    cat: Catalog,
+    listed: dict[str, booklets.Booklet],
+    calendar_links: dict[str, calendars.Calendar] | None = None,
+    poster_links: dict[str, posters.Poster] | None = None,
+) -> tuple[dict[str, booklets.Booklet], list[str]]:
+    """The state sections of tide-calendars/ that are due a book sentence,
+    as section code ("wa") -> book: each state of `listed` that has a
+    section on the page, with a book whose year is not past the build's
+    date (docs/DECISIONS.md 0075)."""
+    if not listed:
+        return {}, []
+    built = build_date(root, cat)
+    if built is None:
+        return {}, ["no station page says when the build was made"]
+    calendar_of, poster_of = _station_ids(calendar_links), _station_ids(poster_links)
+    stations = {sid: s for sid in {*calendar_of, *poster_of} if (s := cat.station(sid)) is not None}
+    if printables.kind(bool(calendar_of), bool(poster_of)) is None:
+        return {}, []
+    due = {code: b for code, b in listed.items() if booklets.shown(b, built)}
+    sections = printables.states(calendar_of, poster_of, stations)
+    return {s.code: due[s.code.upper()] for s in sections if s.code.upper() in due}, []
+
+
+def _check_state_books(rel: str, text: str, want: dict[str, booklets.Booklet]) -> tuple[str, list[str]]:
+    """tide-calendars/'s book sentences. Returns the page without them, for
+    the Amazon rules that apply to everything else, and the problems: a
+    sentence on any other page or outside a state section; a section with
+    none that is due one, or one or more that is due none, or two; a
+    sentence whose words are not exactly the frame with its book's year and
+    title, with more than one link, an address that is not exactly its
+    book's, a rel other than noopener or a click event; or one that comes
+    before the section's list (docs/DECISIONS.md 0075)."""
+    problems: list[str] = []
+    found = STATE_BOOK_P.findall(text)
+    if rel != printables.PATH + "index.html":
+        return STATE_BOOK_P.sub("", text), (
+            [f"{rel}: a state book sentence off the tide calendars page"] if found else []
+        )
+    in_sections = 0
+    for code, body in STATE_SECTION.findall(text):
+        blocks = list(STATE_BOOK_P.finditer(body))
+        in_sections += len(blocks)
+        book = want.get(code)
+        if book is None:
+            if blocks:
+                problems.append(f"{rel}: a book sentence under {code}, which is due none")
+            continue
+        if len(blocks) != 1:
+            problems.append(f"{rel}: {len(blocks)} book sentences under {code}, exactly 1 expected")
+            continue
+        problems += _check_state_book(rel, code, body, blocks[0], book)
+    missing = sorted(set(want) - {code for code, _ in STATE_SECTION.findall(text)})
+    if missing:
+        problems.append(f"{rel}: no section for {missing}, which are due a book sentence")
+    if in_sections != len(found):
+        problems.append(f"{rel}: a book sentence outside a state section")
+    return STATE_BOOK_P.sub("", text), problems
+
+
+def _check_state_book(rel: str, code: str, section: str, block: re.Match[str], book: booklets.Booklet) -> list[str]:
+    """One state's book sentence on tide-calendars/ (docs/DECISIONS.md
+    0075): its words, its one link, address, rel, no click event, and its
+    place after the section's list."""
+    problems: list[str] = []
+    expect = booklets.state_block(book)
+    words = htmllib.unescape(TAG.sub("", block.group(0)))
+    if words != f"{expect['before']} {book.title}{expect['after']}":
+        problems.append(f"{rel}: the book sentence under {code} reads {words!r}")
+    anchors = ANY_A.findall(block.group(0))
+    if len(anchors) != 1 or block.group(0).count("http") != 1:
+        problems.append(f"{rel}: the book sentence under {code} has {len(anchors)} links, exactly 1 expected")
+    for a in anchors:
+        href_attr = HREF_ATTR.search(a)
+        href = htmllib.unescape(href_attr.group(1)) if href_attr else ""
+        if href != book.url:
+            problems.append(f"{rel}: {href} is not the book's address, {book.url}")
+        rel_attr = REL_ATTR.search(a)
+        tokens = set(rel_attr.group(1).split()) if rel_attr else set()
+        if tokens != set(booklets.REL.split()):
+            problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+        if "data-ga" in a:
+            problems.append(f"{rel}: the book link under {code} carries a click event")
+    if not 0 <= section.find("</ul>") < block.start():
+        problems.append(f"{rel}: the book sentence under {code} comes before the section's list")
     return problems
 
 
@@ -1225,7 +1333,8 @@ def check_printables(
 
 def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]:
     problems: list[str] = []
-    main = text[text.find("<main") : text.find("</main>")]
+    # The book sentences (0075) are check_affiliate's.
+    main = STATE_BOOK_P.sub("", text[text.find("<main") : text.find("</main>")])
     shown = [
         (station_id, [(htmllib.unescape(href), htmllib.unescape(name)) for href, name in LINK_TEXT.findall(inner)])
         for station_id, inner in PRINTABLE_LI.findall(main)
@@ -1443,13 +1552,16 @@ def _check_gifts_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]
     return problems
 
 
-def _check_book_notice(root: Path, booklet_links: dict[str, Books], gift_books: bool) -> list[str]:
+def _check_book_notice(
+    root: Path, booklet_links: dict[str, Books], gift_books: bool, calendar_page: str | None = None
+) -> list[str]:
     """The privacy page's section on the Amazon book links is exactly the one
-    gifts.book_notice gives for this build (docs/DECISIONS.md 0030, 0041)."""
+    gifts.book_notice gives for this build (docs/DECISIONS.md 0030, 0041,
+    0075)."""
     f = root / "privacy" / "index.html"
     if not f.is_file():
         return []
-    expect = gifts.book_notice(booklets.notice(bool(booklet_links)), gift_books)
+    expect = gifts.book_notice(booklets.notice(bool(booklet_links)), gift_books, calendar_page)
     pattern = re.compile(r'<h2 id="booklets">(.*?)</h2>\s*<p>(.*?)</p>', re.S)
     found = [(htmllib.unescape(h), htmllib.unescape(p)) for h, p in pattern.findall(f.read_text(encoding="utf-8"))]
     want = [(expect["heading"], expect["body"])] if expect else []
@@ -1781,6 +1893,7 @@ def main(
     calendars_file: Path | None = None,
     posters_file: Path | None = None,
     gifts_file: Path | None = None,
+    state_books_file: Path | None = None,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -1807,8 +1920,15 @@ def main(
     problems += undated
     gift_page, undated = gift_listing(root, cat, gifts.load(gifts_file), print_shop_url, calendar_links, poster_links)
     problems += undated
-    problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page))
-    problems += _check_book_notice(root, booklet_links, gifts.has_books(gift_page))
+    state_books, undated = state_book_sections(
+        root, cat, booklets.load_states(state_books_file, booklets_file), calendar_links, poster_links
+    )
+    problems += undated
+    problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page), state_books)
+    calendar_page = printables.page_name(printables.kind(bool(calendar_links), bool(poster_links)))
+    problems += _check_book_notice(
+        root, booklet_links, gifts.has_books(gift_page), calendar_page if state_books else None
+    )
     shown = moon_gifts(root, cat, gifts.load(gifts_file))
     moon_etsy = any(moon.is_moon_gift(g) for g in shown)
     problems += check_print_shop(
@@ -1842,6 +1962,9 @@ if __name__ == "__main__":
     )
     ap.add_argument("--posters", type=Path, help="the poster list the site was built with, if not the committed one")
     ap.add_argument("--gifts", type=Path, help="the gift list the site was built with, if not the committed one")
+    ap.add_argument(
+        "--state-books", type=Path, help="the state book list the site was built with, if not the committed one"
+    )
     args = ap.parse_args()
     sys.exit(
         main(
@@ -1852,5 +1975,6 @@ if __name__ == "__main__":
             args.calendars,
             args.posters,
             args.gifts,
+            args.state_books,
         )
     )

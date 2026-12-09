@@ -374,6 +374,10 @@ class Config:
     # until the owner approves its wording, so the list is off; a test
     # passes its own (docs/DECISIONS.md 0043).
     more_places_file: Path | None = None
+    # The book the tide calendars page names under each state. None (the
+    # default) reads the committed list, copy/state_books.json; a test
+    # passes its own (docs/DECISIONS.md 0075).
+    state_books_file: Path | None = None
 
 
 @dataclass
@@ -1184,15 +1188,26 @@ def rings_shown(cat: Catalog, stations: list[Station], cfg: Config, now: dt.date
     return {s.id: r for s in stations if (r := rings.for_station(listed, s.id, local_today(s, now))) is not None}
 
 
+def state_books_shown(cfg: Config, now: dt.datetime) -> dict[str, booklets.Booklet]:
+    """State code -> the book the tide calendars page names under that
+    state in this build: the listed books whose year is not over on the
+    build's own date, UTC (docs/DECISIONS.md 0075)."""
+    today = now.astimezone(dt.UTC).date()
+    listed = booklets.load_states(cfg.state_books_file, cfg.booklets_file, tuple(STATE_NAMES))
+    return {code: b for code, b in listed.items() if booklets.shown(b, today)}
+
+
 def printables_page(
     page: Callable[..., None],
     calendar_of: dict[str, calendars.Calendar],
     poster_of: dict[str, posters.Poster],
     by_id: dict[str, Station],
+    state_book_of: dict[str, booklets.Booklet] | None = None,
 ) -> None:
     """The list of the calendars and posters this build's station pages
-    link to, when there is one to list (docs/DECISIONS.md 0037)."""
-    listing = printables.block(calendar_of, poster_of, by_id)
+    link to, when there is one to list (docs/DECISIONS.md 0037), with a
+    state's printed tide table under it (0075)."""
+    listing = printables.block(calendar_of, poster_of, by_id, state_book_of)
     if listing is not None:
         page(printables.PATH, "printables.html.jinja", listing=listing)
 
@@ -1274,6 +1289,10 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     calendar_of = calendars_shown(cat, stations, cfg, now)
     poster_of = posters_shown(cat, stations, cfg, now)
     printed = printables.kind(bool(calendar_of), bool(poster_of))
+    state_book_of = state_books_shown(cfg, now)
+    calendar_books = printed is not None and bool(
+        printables.books(printables.states(calendar_of, poster_of, by_id), state_book_of)
+    )
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
     rings_of = rings_shown(cat, stations, cfg, now)
@@ -1287,7 +1306,11 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "app_store_url": cfg.app_store_url,
         "amazon_links": bool(cfg.amazon_tag),
         "print_shop": shop,
-        "booklet_links": gifts.book_notice(booklets.notice(bool(booklet_of)), gifts.has_books(gift_page)),
+        "booklet_links": gifts.book_notice(
+            booklets.notice(bool(booklet_of)),
+            gifts.has_books(gift_page),
+            printables.page_name(printed) if calendar_books else None,
+        ),
         "shop_links": gifts.shop_notice(
             printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None, bool(rings_of)
         ),
@@ -1343,7 +1366,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     page("about/", "about.html.jinja")
     page("privacy/", "privacy.html.jinja")
     page("terms/", "terms.html.jinja")
-    printables_page(page, calendar_of, poster_of, by_id)
+    printables_page(page, calendar_of, poster_of, by_id, state_book_of)
     gifts_page(page, gift_page)
     page(moon.PATH, "moon.html.jinja", moon_page=moon_page, schema_nodes=schema.moon_nodes(base, moon.PATH, moon_page))
     for lang in ("en", "es"):

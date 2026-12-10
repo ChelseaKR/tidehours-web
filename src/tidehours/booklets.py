@@ -10,10 +10,13 @@ and title. An empty list leaves no trace in the build. An entry is added by
 a pull request when a book goes live; there is no repository variable.
 
 A listed station's own page carries one sentence per book, each with one
-plain link, a station's own booklet before a book that covers several
-stations. Each link is `https://www.amazon.com/dp/ASIN` and nothing after
-it: no Associates tag, even when the affiliate switch (0016) is on, no
-query string, no tracking parameter and no click event. A link shows while
+link, a station's own booklet before a book that covers several stations,
+then Amazon's disclosure once. Each link is
+`https://www.amazon.com/dp/ASIN?tag=tidehours-20` and nothing else: the
+book's own page with Tide Hours' Associates tag (docs/DECISIONS.md 0076,
+reversing 0030's untagged link), whether or not the affiliate switch (0016)
+is on, rel="sponsored nofollow noopener", no other query parameter and no
+click event. A link shows while
 the page's first day is in its book's year or earlier, so a 2027 book
 leaves the page on January 1, 2028 without anyone editing a file.
 
@@ -34,6 +37,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from . import affiliate
+
 LIST = Path(__file__).parent / "copy" / "booklets.json"
 STATE_LIST = Path(__file__).parent / "copy" / "state_books.json"
 COPY = Path(__file__).parent / "copy" / "booklet_link.json"
@@ -42,7 +47,12 @@ COPY = Path(__file__).parent / "copy" / "booklet_link.json"
 # a space, a newline or a whole address is refused.
 ASIN_PATTERN = re.compile(r"B0[A-Z0-9]{8}|[0-9]{9}[0-9X]")
 URL_PREFIX = "https://www.amazon.com/dp/"
-REL = "noopener"
+# Tide Hours' Amazon Associates tracking ID, on every book link
+# (docs/DECISIONS.md 0076). Committed, like the ASINs, so a change to it is
+# reviewed like code; it does not follow the affiliate switch (0016).
+ASSOCIATE_TAG = "tidehours-20"
+REL = affiliate.REL
+DISCLOSURE = affiliate.DISCLOSURE
 # The pages that may name Amazon in words, without a link, while a booklet
 # link shows somewhere in the build.
 MENTION_PAGES = ("privacy/", "terms/")
@@ -73,8 +83,16 @@ class Booklet:
 
     @property
     def url(self) -> str:
-        """The booklet's own page on Amazon, with nothing after the ASIN."""
-        return URL_PREFIX + self.asin
+        """The booklet's own page on Amazon, with the Associates tag."""
+        return book_url(self.asin)
+
+
+def book_url(asin: str) -> str:
+    """A book's own page on Amazon with Tide Hours' Associates tag and
+    nothing else (docs/DECISIONS.md 0076)."""
+    if not valid_asin(asin):
+        raise ValueError(f"not an ASIN: {asin!r}")
+    return f"{URL_PREFIX}{asin}?tag={ASSOCIATE_TAG}"
 
 
 def _booklet(station_id: str, entry: Any) -> Booklet:
@@ -186,6 +204,7 @@ def blocks(books: Sequence[Booklet]) -> list[dict[str, Any]]:
             "title": booklet.title,
             "before": text["before"].replace("{year}", str(booklet.year)),
             "after": text["after"],
+            "disclosure": DISCLOSURE,
         }
         for booklet in books
     ]

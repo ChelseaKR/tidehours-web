@@ -456,7 +456,8 @@ OGUNQUIT_RINGS = (
 )
 # The book line the Guam test list gives (one town).
 GU_BOOK = (
-    '<li data-gift="B0TESTAAAA"><a href="https://www.amazon.com/dp/B0TESTAAAA" rel="noopener">2027 Tide Tables: '
+    '<li data-gift="B0TESTAAAA"><a href="https://www.amazon.com/dp/B0TESTAAAA?tag=tidehours-20" '
+    'rel="sponsored nofollow noopener">2027 Tide Tables: '
     "Apra Harbor</a>, a paperback book of every predicted high and low tide of 2027 at "
     '<a href="/stations/1630000/">Apra Harbor</a>.</li>'
 )
@@ -484,18 +485,21 @@ SHOP_PRIVACY = (
 )
 BOOKLET_PRIVACY = (
     "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on "
-    "Amazon. It is a plain link, not an affiliate link, and this site sends nothing to Amazon. The link takes you "
-    "to Amazon, where Amazon's own privacy notice applies."
+    "Amazon. It is an affiliate link: if you buy something after following it, this site earns a commission, and "
+    "it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. The link takes you to "
+    "Amazon, where Amazon's own privacy notice applies."
 )
 # While the tide calendars page names a state's book (0075).
 CALENDAR_BOOK_PRIVACY = (
     "Some station pages, and the tide calendars and posters page, link to printed tide tables that Tide Hours "
-    "publishes and sells on Amazon. They are plain links, not affiliate links, and this site sends nothing to "
-    "Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies."
+    "publishes and sells on Amazon. They are affiliate links: if you buy something after following one, this site "
+    "earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. A "
+    "link takes you to Amazon, where Amazon's own privacy notice applies."
 )
 BOOK_PRIVACY = (
     "The tide gifts page links to printed tide tables that Tide Hours publishes and sells on Amazon. They are "
-    "plain links, not affiliate links, and this site sends nothing to Amazon. A link takes you to Amazon, where "
+    "affiliate links: if you buy something after following one, this site earns a commission, and it costs you "
+    "nothing extra. As an Amazon Associate I earn from qualifying purchases. A link takes you to Amazon, where "
     "Amazon's own privacy notice applies."
 )
 # The committed list: each listing id, as marked "LISTED" in the owner's
@@ -1055,7 +1059,8 @@ def test_privacy_and_terms_name_the_page(published: Path) -> None:
     # not named there.
     assert f'<h2 id="booklets">Book links</h2>\n<p>{CALENDAR_BOOK_PRIVACY}</p>' in privacy
     assert "Booklet links" not in privacy and "tide gifts page link" not in privacy
-    assert "no ads" in privacy
+    # The book links are affiliate links (0076): no display ads, as 0016.
+    assert "no display ads" in privacy
     terms = read(published, "terms/index.html")
     assert "Etsy" in terms and terms.count("Amazon") == 1
 
@@ -1099,6 +1104,9 @@ def test_with_the_shop_off_there_is_no_custom_print(tmp_path: Path, lists: dict[
 def test_a_one_town_book_and_the_guam_list(guam: Path, lists: dict[str, Path], check_site: Any) -> None:
     text = read(guam, PAGE)
     assert GU_BOOK in text
+    # Amazon's disclosure, in the book section's sentence, before its links (0076).
+    disclosure = "As an Amazon Associate I earn from qualifying purchases."
+    assert text.count(disclosure) == 1 and text.index(disclosure) < text.index(GU_BOOK)
     assert H2.findall(text) == [
         "Custom tide chart prints", "Winter solstice print", "Year-of-daylight prints", "Sunrise and sunset calendars",
         "Tide rings art prints", "Tide blanket patterns", "Cross-stitch patterns", "Printed tide tables",
@@ -1237,13 +1245,13 @@ def test_check_site_catches_a_solstice_print_shown_past_its_until(tmp_path: Path
     assert f"{PAGE}: https://www.etsy.com/listing/1234567895 is not a live listing this build lists" in found
 
 
-def test_the_affiliate_switch_leaves_the_book_link_untagged(
+def test_the_affiliate_switch_leaves_the_book_link_with_its_own_tag(
     tmp_path: Path, lists: dict[str, Path], check_site: Any
 ) -> None:
     root = build(tmp_path / "s", "--amazon-tag", "tidehours-20", "--gifts", str(lists["test"]),
                  "--calendars", str(lists["no calendars"]), "--posters", str(lists["no posters"]))  # fmt: skip
-    assert 'href="https://www.amazon.com/dp/B0TESTAAAA" rel="noopener"' in read(root, PAGE)
-    assert "tag=" not in read(root, PAGE)
+    assert GU_BOOK in read(root, PAGE)
+    assert read(root, PAGE).count("tag=") == 1
     assert problems(check_site, root, tag="tidehours-20", gifts_file=lists["test"],
                     calendars_file=lists["no calendars"], posters_file=lists["no posters"]) == []  # fmt: skip
 
@@ -1291,7 +1299,13 @@ SABOTAGE: dict[str, Callable[[Path], None]] = {
     "a live listing swapped for one that is not": edit(PAGE, "https://www.etsy.com/listing/1234567894", NOT_LIVE),
     "a gift left out": edit(PAGE, '<li data-gift="1234567894">', '<li data-gift="x">'),
     "a slug": edit(PAGE, "listing/1234567892", "listing/1234567892/tide-rings"),
-    "a query string": edit(PAGE, "dp/B0TESTAAAA", "dp/B0TESTAAAA?tag=tidehours-20"),
+    "a query string": edit(PAGE, "listing/1234567892", "listing/1234567892?ref=x"),
+    "an untagged book": edit(PAGE, "dp/B0TESTAAAA?tag=tidehours-20", "dp/B0TESTAAAA"),
+    "a book with another tag": edit(PAGE, "dp/B0TESTAAAA?tag=tidehours-20", "dp/B0TESTAAAA?tag=other-20"),
+    "the book disclosure dropped": edit(PAGE, " As an Amazon Associate I earn from qualifying purchases.", ""),
+    "a book's plain rel": edit(
+        PAGE, 'rel="sponsored nofollow noopener">2027 Tide Tables', 'rel="noopener">2027 Tide Tables'
+    ),
     "sponsored rel": edit(PAGE, 'rel="noopener">2027 Tide Rings', 'rel="sponsored noopener">2027 Tide Rings'),
     "click event": edit(PAGE, 'rel="noopener">2027 Moon', 'rel="noopener" data-ga="x">2027 Moon'),
     "another title": edit(PAGE, "2027 Tide Rings: Apra Harbor", "2027 Tide Rings: Apra"),

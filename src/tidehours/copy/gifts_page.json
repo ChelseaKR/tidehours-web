@@ -151,6 +151,6 @@
   },
   "privacyShop": "{places} {verb} {target}. This site sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies.",
   "privacyBooksHeading": "Book links",
-  "privacyBooks": "The tide gifts page links to printed tide tables that Tide Hours publishes and sells on Amazon. They are plain links, not affiliate links, and this site sends nothing to Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies.",
-  "privacyBooksAndBooklets": "Some station pages, and the tide gifts page, link to printed tide tables that Tide Hours publishes and sells on Amazon. They are plain links, not affiliate links, and this site sends nothing to Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies."
+  "privacyBooks": "The tide gifts page links to printed tide tables that Tide Hours publishes and sells on Amazon. They are affiliate links: if you buy something after following one, this site earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. A link takes you to Amazon, where Amazon's own privacy notice applies.",
+  "privacyBooksAndBooklets": "Some station pages, and the tide gifts page, link to printed tide tables that Tide Hours publishes and sells on Amazon. They are affiliate links: if you buy something after following one, this site earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. A link takes you to Amazon, where Amazon's own privacy notice applies."
 }

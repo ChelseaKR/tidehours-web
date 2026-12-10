@@ -1,8 +1,9 @@
 """The tide calendars page names each state's printed tide table on Amazon
 (docs/DECISIONS.md 0075): the committed list is the owner's live books; a
 bad list is refused; under each listed state's section, after its list of
-towns, one sentence with one plain link; nowhere else; the privacy page
-names the page; an empty list leaves the page and the privacy page as
+towns, one sentence with one link carrying Tide Hours' Associates tag, and
+Amazon's disclosure once before the first state (0076); nowhere else; the
+privacy page names the page; an empty list leaves the page and the privacy page as
 before; a book leaves when its year is over. Negative controls prove each
 new check_site rule can fail, each asserting its sabotage changed the build.
 
@@ -50,15 +51,19 @@ COMMITTED = {
     "MD": NJ_DE_MD,
 }
 SENTENCE = "A printed 2027 tide table for this coast is sold on Amazon as {title}."
+REL = "sponsored nofollow noopener"
+DISCLOSURE = '<p class="state-book-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>'
 PRIVACY_WITH_PAGE = (
     "Some station pages, and the tide calendars and posters page, link to printed tide tables that Tide Hours "
-    "publishes and sells on Amazon. They are plain links, not affiliate links, and this site sends nothing to "
-    "Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies."
+    "publishes and sells on Amazon. They are affiliate links: if you buy something after following one, this site "
+    "earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. A "
+    "link takes you to Amazon, where Amazon's own privacy notice applies."
 )
 PRIVACY_STATIONS_ONLY = (
     "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on "
-    "Amazon. It is a plain link, not an affiliate link, and this site sends nothing to Amazon. The link takes you "
-    "to Amazon, where Amazon's own privacy notice applies."
+    "Amazon. It is an affiliate link: if you buy something after following it, this site earns a commission, and "
+    "it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. The link takes you to "
+    "Amazon, where Amazon's own privacy notice applies."
 )
 STATE_BOOK_P = re.compile(r'<p class="state-book"[^>]*>.*?</p>', re.S)
 AMAZON_A = re.compile(r'<a\b[^>]*href="(https?://[^"]*amazon\.[^"]*)"[^>]*>', re.I)
@@ -215,8 +220,11 @@ def test_each_listed_state_has_its_one_sentence_after_its_towns(committed: Path,
         assert len(found) == 1, code
         assert plain(found[0]) == SENTENCE.format(title=title)
         assert body.index("</ul>") < body.index(found[0])
-        assert f'<a href="https://www.amazon.com/dp/{asin}" rel="noopener">{htmllib.escape(title)}</a>' in found[0]
-        assert "data-ga" not in found[0] and "?" not in found[0]
+        href = f"https://www.amazon.com/dp/{asin}?tag=tidehours-20"
+        assert f'<a href="{href}" rel="{REL}">{htmllib.escape(title)}</a>' in found[0]
+        assert "data-ga" not in found[0] and "&" not in found[0]
+    # Amazon's disclosure, once, before the first state section (0076).
+    assert text.count(DISCLOSURE) == 1 and text.index(DISCLOSURE) < text.index('<section aria-labelledby="p-')
     assert problems(check_site, committed) == []
 
 
@@ -225,7 +233,8 @@ def test_amazon_is_linked_only_from_station_pages_and_this_page(committed: Path)
         rel = f.relative_to(committed).as_posix()
         hrefs = AMAZON_A.findall(f.read_text(encoding="utf-8"))
         if rel == HUB:
-            assert sorted(hrefs) == sorted(f"https://www.amazon.com/dp/{COMMITTED[c][0]}" for c in ("ME", "WA"))
+            want = [f"https://www.amazon.com/dp/{COMMITTED[c][0]}?tag=tidehours-20" for c in ("ME", "WA")]
+            assert sorted(hrefs) == sorted(want)
         elif not rel.startswith("stations/"):
             assert hrefs == [], rel
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
@@ -245,7 +254,7 @@ def test_the_privacy_page_names_the_page(committed: Path, empty: Path) -> None:
 def test_an_empty_list_changes_nothing_but_this_page_and_privacy(
     committed: Path, empty: Path, empty_list: Path, check_site: Any
 ) -> None:
-    assert not STATE_BOOK_P.search(read(empty, HUB))
+    assert not STATE_BOOK_P.search(read(empty, HUB)) and "state-book-disclosure" not in read(empty, HUB)
     assert problems(check_site, empty, empty_list) == []
     names = {f.relative_to(r).as_posix() for r in (committed, empty) for f in r.rglob("*") if f.is_file()}
     differ = sorted(n for n in names if (committed / n).read_bytes() != (empty / n).read_bytes())
@@ -260,7 +269,7 @@ def test_a_book_leaves_when_its_year_is_over(tmp_path: Path, check_site: Any) ->
     assert len(STATE_BOOK_P.findall(read(during, HUB))) == 1
     assert problems(check_site, during, listed) == []
     after = build(tmp_path / "after", "--state-books", str(listed), states="ME", now="2027-01-02T11:20:00Z")
-    assert not STATE_BOOK_P.search(read(after, HUB))
+    assert not STATE_BOOK_P.search(read(after, HUB)) and "state-book-disclosure" not in read(after, HUB)
     assert problems(check_site, after, listed) == []
 
 
@@ -273,21 +282,40 @@ def swap(old: str, new: str, count: int = 1) -> Sabotage:
     return lambda text: text.replace(old, new, count)
 
 
-WA_LINK = f'<a href="https://www.amazon.com/dp/{WA_OR[0]}" rel="noopener">'
+WA_LINK = f'<a href="https://www.amazon.com/dp/{WA_OR[0]}?tag=tidehours-20" rel="{REL}">'
+NO_DISCLOSURE = "Amazon's disclosure is not once, word for word, before the first state section"
 BROKEN: dict[str, tuple[str, Sabotage, str]] = {
     "a sentence missing": (HUB, lambda t: STATE_BOOK_P.sub("", t, count=1), "exactly 1 expected"),
-    "a tagged address": (
+    "an untagged address": (
         HUB,
-        swap(WA_LINK, f'<a href="https://www.amazon.com/dp/{WA_OR[0]}?tag=x-20" rel="noopener">'),
+        swap(WA_LINK, f'<a href="https://www.amazon.com/dp/{WA_OR[0]}" rel="{REL}">'),
+        "is not the book's address",
+    ),
+    "another tag": (
+        HUB,
+        swap(WA_LINK, f'<a href="https://www.amazon.com/dp/{WA_OR[0]}?tag=x-20" rel="{REL}">'),
         "is not the book's address",
     ),
     "another book's address": (
         HUB,
-        swap(WA_LINK, f'<a href="https://www.amazon.com/dp/{MAINE[0]}" rel="noopener">'),
+        swap(WA_LINK, f'<a href="https://www.amazon.com/dp/{MAINE[0]}?tag=tidehours-20" rel="{REL}">'),
         "is not the book's address",
     ),
     "a click event": (HUB, swap(WA_LINK, WA_LINK.replace("<a ", '<a data-ga-event="book_click" ')), "click event"),
-    "another rel": (HUB, swap(WA_LINK, WA_LINK.replace("noopener", "nofollow")), "rel is"),
+    "a plain rel": (HUB, swap(WA_LINK, WA_LINK.replace(REL, "noopener")), "rel is"),
+    "no disclosure": (HUB, swap(DISCLOSURE, ""), NO_DISCLOSURE),
+    "the disclosure reworded": (HUB, swap(DISCLOSURE, DISCLOSURE.replace("qualifying ", "")), NO_DISCLOSURE),
+    "the disclosure twice": (HUB, swap(DISCLOSURE, DISCLOSURE + DISCLOSURE), NO_DISCLOSURE),
+    "the disclosure after the states": (
+        HUB,
+        lambda t: t.replace(DISCLOSURE, "", 1).replace("</main>", DISCLOSURE + "</main>", 1),
+        NO_DISCLOSURE,
+    ),
+    "the disclosure on another page": (
+        "about/index.html",
+        swap("</main>", DISCLOSURE + "</main>"),
+        "a state book disclosure off the tide calendars page",
+    ),
     "other words": (HUB, swap("for this coast", "for the best coast"), "reads"),
     "before the list": (
         HUB,

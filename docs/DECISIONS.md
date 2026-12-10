@@ -997,7 +997,8 @@ event, `rel="noopener"` as in 0029. This is Tide Hours linking to its own
 book, not an affiliate link, and it stays untagged when the affiliate switch
 (0016) is on. Whether the Associates Operating Agreement asks for anything
 when a site in the program also links to its own book without a tag was not
-read for this change; that is with the owner.
+read for this change; that is with the owner. (Reversed on 2026-12-09 by
+0076: the link now carries the Associates tag `tidehours-20`.)
 
 **Where.** Only on that station's own page: one sentence with one link,
 after the tide tables and the paragraph about the app and NOAA's own
@@ -4488,8 +4489,11 @@ that state's list of towns: "A printed 2027 tide table for this coast is
 sold on Amazon as 2027 Tide Tables: Maine Coast." with the title as the
 link. The frame is 0030's sentence with "this coast" for "this station"
 (`stateBefore` in `copy/booklet_link.json`). The link is exactly
-`https://www.amazon.com/dp/ASIN`, `rel="noopener"`, no Associates tag, no
-query string, no price, no claim, no image and no click event: the GA4
+`https://www.amazon.com/dp/ASIN?tag=tidehours-20`, `rel="sponsored nofollow
+noopener"` (0076; first drafted with no tag and `rel="noopener"`), no other
+query parameter, no price, no claim, no image and no click event, with
+Amazon's disclosure once, after the page's second paragraph and before the
+first state section, while any state shows a book: the GA4
 shop_click listener (0057) counts only links to www.etsy.com, so a click on
 a book link is not counted. Counting it would need a new privacy sentence
 from the owner. A listed state with no section on the page shows nothing.
@@ -4502,9 +4506,10 @@ year or earlier, so a 2027 book leaves with the build of January 1, 2028.
 **Privacy and terms.** While the page shows a book, the privacy page's
 book section reads "Some station pages, and the tide calendars and posters
 page, link to printed tide tables that Tide Hours publishes and sells on
-Amazon. They are plain links, not affiliate links, and this site sends
-nothing to Amazon. A link takes you to Amazon, where Amazon's own privacy
-notice applies." under the heading "Book links": the shape of the tide
+Amazon. They are affiliate links: if you buy something after following
+one, this site earns a commission, and it costs you nothing extra. As an
+Amazon Associate I earn from qualifying purchases. A link takes you to
+Amazon, where Amazon's own privacy notice applies." (0076) under the heading "Book links": the shape of the tide
 gifts page's sentence (0041) with this page's name, and, like the page
 sentence, awaiting the owner's approval. Without a book on the page, every
 earlier wording is unchanged. The terms page already names
@@ -4533,3 +4538,47 @@ the code, drop `load_states`, `state_block`, the template lines, the copy
 keys and the check.
 
 **For the app:** nothing changes.
+
+## 0076: Tide Hours' own book links carry the Associates tag tidehours-20 (owner, 2026-12-09)
+
+**Reverses** 0030's untagged link, and the same rule for the books on the tide gifts page (0041). On
+2026-12-09 the owner decided that every Amazon link to a Tide Hours book carries the Amazon Associates
+tracking ID `tidehours-20`, which she created on 2026-11-05 with tidehours.com in the account's website
+list.
+
+**The link.** Exactly `https://www.amazon.com/dp/ASIN?tag=tidehours-20`: the book's own page and the
+tag, nothing else (`booklets.book_url`). `rel="sponsored nofollow noopener"`, as 0016's links. Still no
+click event, no price, no claim and no image. The tag is a constant in `booklets.py`
+(`ASSOCIATE_TAG`), committed like the ASINs, so changing it is a reviewed change. It does not follow the
+affiliate switch (0016): book links are tagged whether `AMAZON_ASSOCIATE_TAG` is set or not, and 0016's
+king-tide searches stay off until that variable is set.
+
+**Where it applies.** Every Amazon link the site builds is a book link through `book_url`: each station
+page's book sentences (0030) and the book entries of the tide gifts page (0041; none is listed today).
+The tide calendars page's state books (0075) take the same address and rel from `Booklet.url` and
+`booklets.REL`, with Amazon's disclosure once on that page, before the first state section, and the
+privacy words for that page (`privacyPages`) saying affiliate links in the same way.
+
+**Disclosure.** Amazon's sentence, byte for byte as 0016's, "As an Amazon Associate I earn from
+qualifying purchases.": on a station page, once, in its own paragraph right after the last book
+sentence; on the tide gifts page, after the book section's sentence, before the links. The privacy
+page's book section says the links are affiliate links and carries the same sentence, and its first
+paragraph says "no display ads" while a book link shows, as 0016's does while its links are on.
+
+**New words, for the owner's approval before the pull request opens.** The privacy page's book section
+had said the links are plain, not affiliate links, and that this site sends nothing to Amazon, which
+would no longer be true. Its three forms (`copy/booklet_link.json` `privacy`, `copy/gifts_page.json`
+`privacyBooks` and `privacyBooksAndBooklets`) now say "It is an affiliate link: if you buy something
+after following it, this site earns a commission, and it costs you nothing extra. As an Amazon Associate
+I earn from qualifying purchases." (or the plural), in place of that sentence, reusing 0016's approved
+words. The rest of each form is unchanged.
+
+**Checked.** `check_site._check_booklet` holds each station page's link to its book's tagged address and
+the new rel, and Amazon's disclosure to exactly once, word for word, right after the last book sentence;
+a disclosure on a page with no book fails. `check_gifts` holds a book's link on the gifts page to the
+new rel. The other Amazon rules (0016) are unchanged.
+
+**Reversible.** Yes: `book_url` back to the bare address, `REL` back to `noopener`, drop the disclosure
+paragraph, the gifts sentence's suffix and the privacy words.
+
+**For the app:** nothing changes. Amazon links stay on the website only.

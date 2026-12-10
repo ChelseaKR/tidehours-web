@@ -131,6 +131,7 @@ def block(
         "rel": REL,
         "states": listed,
         "books": books(listed, state_books or {}),
+        "disclosure": booklets.DISCLOSURE,
         **{key: _fill(text[key], words, year) for key in ("title", "description", "heading", "intro", "how")},
     }
 

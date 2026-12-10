@@ -301,9 +301,9 @@ def test_the_page_lists_the_committed_calendars_and_posters(committed: Path, che
     assert "noindex" not in html
     main = main_of(html)
     assert [plain(h) for h in re.findall(r"<h1>.*?</h1>", main, re.S)] == [HEADING]
-    # The state book sentences (docs/DECISIONS.md 0075) are
-    # test_calendar_books.py's.
-    paragraphs = [p for p in re.findall(r"<p[ >].*?</p>", main, re.S) if 'class="state-book"' not in p]
+    # The state book sentences (docs/DECISIONS.md 0075) and Amazon's
+    # disclosure (0076) are test_calendar_books.py's.
+    paragraphs = [p for p in re.findall(r"<p[ >].*?</p>", main, re.S) if 'class="state-book' not in p]
     assert [plain(p) for p in paragraphs] == [INTRO, HOW]
     # By state, then by town: each town once, with its station page first.
     assert [plain(h) for h in H2.findall(main)] == list(LISTED)
@@ -326,8 +326,11 @@ def test_the_page_lists_the_committed_calendars_and_posters(committed: Path, che
     assert sorted(ETSY_A.findall(html)) == sorted(listed)
     for a in re.findall(r"<a\b[^>]*etsy[^>]*>", html):
         assert re.fullmatch(r'<a href="https://www\.etsy\.com/listing/[1-9][0-9]{9}" rel="noopener">', a), a
+    # The state books' tagged links and Amazon's disclosure (0075, 0076)
+    # are test_calendar_books.py's; everything else on the page is plain.
+    etsy_main = re.sub(r'<p class="state-book[^"]*"[^>]*>.*?</p>', "", main, flags=re.S)
     for unwanted in ("?", "utm_", "ref=shop", "data-ga", "sponsored", "nofollow", "<img", "$", "<script", "<table"):
-        assert unwanted not in main, unwanted
+        assert unwanted not in etsy_main, unwanted
     assert FORBIDDEN.search(plain(main)) is None
     # Each town's poster is the one its own station page links to.
     for towns in LISTED.values():

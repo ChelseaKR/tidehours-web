@@ -6,8 +6,10 @@
   page and, with the station page's own plain link (0035), to each of its
   Etsy listings: no slug, no query string, no price, no claim, no image
   and no click event. Under a state with a printed tide table on Amazon,
-  one sentence with one plain link to it (0075): no Associates tag, no
-  query string, no price, no claim and no click event.
+  one sentence with one link to it (0075), the book's own page with Tide
+  Hours' Associates tag (0076): no other query parameter, no price, no
+  claim and no click event. Amazon's disclosure comes once, before the
+  first state section, while any state shows a book.
 -#}
 {% block title %}{{ listing.title }} | Tide Hours{% endblock %}
 {% block description %}{{ listing.description }}{% endblock %}
@@ -15,6 +17,9 @@
 <h1>{{ listing.heading }}</h1>
 <p class="lead">{{ listing.intro }}</p>
 <p>{{ listing.how }}</p>
+{% if listing.books %}
+<p class="state-book-disclosure">{{ listing.disclosure }}</p>
+{% endif %}
 {% for state in listing.states %}
 <section aria-labelledby="p-{{ state.code }}">
   <h2 id="p-{{ state.code }}">{{ state.name }}</h2>

@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- Every Amazon link to a Tide Hours book carries the Associates tag
+  `tidehours-20`: `https://www.amazon.com/dp/ASIN?tag=tidehours-20`, with
+  `rel="sponsored nofollow noopener"` and Amazon's disclosure next to the
+  links. The privacy page's book section says they are affiliate links
+  (DECISIONS 0076, reversing 0030's untagged link).
 - With the print shop on, the home page
   carries one sentence and one plain link to the Tide Hours shop on Etsy
   under the find box, counted as `shop_click`, and the privacy page's shop

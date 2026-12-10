@@ -1,6 +1,8 @@
 {
   "before": "A printed {year} tide table for this station is sold on Amazon as",
   "after": ".",
+  "stateBefore": "A printed {year} tide table for this coast is sold on Amazon as",
+  "privacyPages": "{places} {verb} printed tide tables that Tide Hours publishes and sells on Amazon. They are affiliate links: if you buy something after following one, this site earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. A link takes you to Amazon, where Amazon's own privacy notice applies.",
   "privacyHeading": "Booklet links",
-  "privacy": "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on Amazon. It is a plain link, not an affiliate link, and this site sends nothing to Amazon. The link takes you to Amazon, where Amazon's own privacy notice applies."
+  "privacy": "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on Amazon. It is an affiliate link: if you buy something after following it, this site earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. The link takes you to Amazon, where Amazon's own privacy notice applies."
 }

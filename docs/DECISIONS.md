@@ -3278,10 +3278,14 @@ drops when there are none, and one item reads in the singular ("1 town
 in 1 state"). Posters alone, a build whose items are not all of one year,
 or calendars none of whose towns has a state keep 0037's title and
 description. Under the intro, one sentence says what a calendar holds,
-the gifts page's calendars sentence word for word (0041): "Every
+the gifts page's calendars sentence (0041) as approved on 2026-11-19:
+"Every
 predicted high and low tide of the year at one town, a month to a page,
 with the lowest tides of each month marked. Printable PDFs in US Letter
-and A4." The heading is unchanged. `check_site` holds the title and
+and A4." 0061 has since lengthened the gifts page's sentence; on
+2026-12-09 the owner chose to keep this one exactly as approved, so the
+test pins the sentence itself (once, after the intro), not equality with
+the gifts page. The heading is unchanged. `check_site` holds the title and
 description to `printables.block`'s, at most 60 and 155 characters, and
 the paragraphs to the heading, the intro, the sentence and the "how"
 line. Amends 0037.

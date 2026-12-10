@@ -6,8 +6,8 @@
   calendars and tide charts by town" and the description "Every predicted high
   and low tide of 2027 at one town, a month to a page: printable tide
   calendars for 40 towns in 14 states, and 8 year-of-tides posters.",
-  counted from the build, plus the gifts page's calendars sentence under
-  the intro. The heading is unchanged. The home page gains one line,
+  counted from the build, plus the approved sentence on what a calendar
+  holds under the intro. The heading is unchanged. The home page gains one line,
   "Printable 2027 tide calendars for 40 towns are listed by state.",
   linking to `/tide-calendars/`. With the custom print on the page, the
   `/tide-gifts/` title is "Custom tide chart prints and tide gifts"; its

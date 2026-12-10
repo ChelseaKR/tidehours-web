@@ -43,8 +43,10 @@ DESCRIPTION = (
     "towns in 14 states, and 8 year-of-tides posters."
 )
 HEADING = "Printable 2027 tide calendars and posters"
-# What a calendar holds: the gifts page's calendars sentence (0041), word
-# for word, under the intro (0053).
+# What a calendar holds, under the intro (0053): the owner's approved
+# sentence, word for word. It was the gifts page's calendars sentence (0041)
+# when approved; 0061 has since lengthened that one, and the owner chose on
+# 2026-12-09 to keep this sentence as approved, so it is pinned here.
 ABOUT = (
     "Every predicted high and low tide of the year at one town, a month to a page, with the lowest tides of each "
     "month marked. Printable PDFs in US Letter and A4."
@@ -527,13 +529,12 @@ def test_the_search_title_and_description_count_the_build(committed: Path) -> No
     counts = (len(listed), len(in_states), len(posters.load()))
     assert counts == (40, 14, 8)
     assert DESCRIPTION.endswith(f"for {counts[0]} towns in {counts[1]} states, and {counts[2]} year-of-tides posters.")
-    # The heading is unchanged; the new sentence follows the intro, word
-    # for word the gifts page's calendars sentence.
+    # The heading is unchanged; the approved sentence appears once, word for
+    # word, after the intro.
     assert one_text(page, "h1") == [HEADING]
     about = htmlq.marked(page, "data-printables-about", "p")
     assert [p.text for p in about] == [ABOUT]
-    gifts_copy = json.loads((printables.COPY.parent / "gifts_page.json").read_text(encoding="utf-8"))
-    assert gifts_copy["sections"]["calendars"]["text"] == ABOUT
+    assert [p.text for p in htmlq.tagged(page, "p")].count(ABOUT) == 1
     lead = [p for p in htmlq.tagged(page, "p") if p.attrs.get("class") == "lead"]
     assert [p.text for p in lead] == [INTRO] and page.index(lead[0]) < page.index(about[0])
 

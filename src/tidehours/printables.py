@@ -10,6 +10,11 @@ A build that shows no such link has no page, no footer link and no trace of
 either. The words follow what the build has: calendars and posters,
 calendars alone, or posters alone (`kind`).
 
+With calendars listed, the page's title and description say what a
+calendar is and count what the build lists, and a sentence under the intro
+says what a calendar holds; the home page carries one line to the page
+(`home`) (docs/DECISIONS.md 0053).
+
 The page's link in the footer of every English page, and the privacy
 page's words about the Etsy links (`notice`), come from here too. The copy
 is `copy/printables.json`.
@@ -117,10 +122,55 @@ def block(
     text, words = _copy(which)
     years = {c.year for c in calendar_of.values()} | {p.year for p in poster_of.values()}
     year = years.pop() if len(years) == 1 else None
-    return {
+    out: dict[str, Any] = {
         "rel": REL,
         "states": states(calendar_of, poster_of, stations),
         **{key: _fill(text[key], words, year) for key in ("title", "description", "heading", "intro", "how")},
+        "about": None,
+    }
+    if calendar_of:
+        # What a calendar holds, in the gifts page's words (0041, 0053).
+        out["about"] = text["about"]
+        in_states = {stations[sid].state for sid in calendar_of if stations[sid].state}
+        if year is not None and in_states:
+            # The title and description a search shows (0053): what a
+            # calendar is, and how many this build lists, counted here.
+            out["title"] = _fill(text["searchTitle"], words, year)
+            counted = {
+                "towns": _count(text, "town", len(calendar_of)),
+                "states": _count(text, "state", len(in_states)),
+                "posters": "",
+            }
+            if poster_of:
+                more = {"posters": _count(text, "poster", len(poster_of))}
+                counted["posters"] = _fill(text["searchPosters"], more, year)
+            out["description"] = _fill(text["searchDescription"], counted, year)
+    return out
+
+
+def _count(text: dict[str, Any], noun: str, n: int) -> str:
+    """ "40 towns", "1 town": a number and its noun from the copy."""
+    one, many = text["counted"][noun]
+    return f"{n} {one if n == 1 else many}"
+
+
+def home(calendar_of: Mapping[str, Calendar]) -> dict[str, str] | None:
+    """The home page's one line to this page (docs/DECISIONS.md 0053):
+    "Printable 2027 tide calendars for 40 towns are listed by state.", with
+    the first words linking here. The number is the towns with a calendar
+    in this build; a build with no calendar has no line, and calendars of
+    more than one year name no year."""
+    if not calendar_of:
+        return None
+    text: dict[str, Any] = json.loads(COPY.read_text(encoding="utf-8"))
+    years = {c.year for c in calendar_of.values()}
+    year = years.pop() if len(years) == 1 else None
+    one = "One" if len(calendar_of) == 1 else ""
+    towns = {"towns": _count(text, "town", len(calendar_of))}
+    return {
+        "path": PATH,
+        "label": _fill(text["homeLabel" + one], {}, year),
+        "after": _fill(text["homeAfter" + one], towns, year),
     }
 
 

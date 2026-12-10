@@ -1199,10 +1199,14 @@ def check_printables(
     and no click event. Etsy is linked nowhere else on it and is not in its
     JSON-LD. Every English page links to it once, in the footer, and the
     Spanish page does not. With no sentence due, there is no such page and
-    no link to one (docs/DECISIONS.md 0037)."""
+    no link to one (docs/DECISIONS.md 0037). With a calendar due, its title
+    and description are the ones printables.block counts from this build,
+    at most 60 and 155 characters, and the home page carries exactly the
+    line printables.home gives, a second link to the page (0053)."""
     calendar_of, poster_of = _station_ids(calendar_links), _station_ids(poster_links)
     stations = {sid: s for sid in {*calendar_of, *poster_of} if (s := cat.station(sid)) is not None}
     listing = printables.block(calendar_of, poster_of, stations)
+    home_line = printables.home(calendar_of)
     rel = printables.PATH + "index.html"
     f = root / rel
     problems: list[str] = []
@@ -1216,11 +1220,28 @@ def check_printables(
     href = f'href="/{printables.PATH}"'
     for page in html:
         text = page.read_text(encoding="utf-8")
+        where = page.relative_to(root).as_posix()
         want = 1 if listing is not None and '<html lang="en">' in text else 0
+        if where == "index.html" and home_line is not None:
+            want += 1
         if text.count(href) != want:
-            where = page.relative_to(root).as_posix()
             problems.append(f"{where}: {text.count(href)} links to {printables.PATH}, exactly {want} expected")
+    home = root / "index.html"
+    if home.is_file():
+        problems += _check_home_printables(home.read_text(encoding="utf-8"), home_line)
     return problems
+
+
+def _check_home_printables(text: str, line: dict[str, str] | None) -> list[str]:
+    """The home page's line to tide-calendars/ is printables.home's, word
+    for word and with its one link, or absent when that is None (0053)."""
+    shown = [(el.text, el.links) for el in htmlq.marked(htmlq.read(text), "data-home-printables", "p")]
+    want = []
+    if line is not None:
+        want = [(line["label"] + line["after"], [("/" + line["path"], line["label"])])]
+    if shown != want:
+        return [f"index.html: the line to {printables.PATH} is {shown}, expected {want}"]
+    return []
 
 
 def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]:
@@ -1256,9 +1277,17 @@ def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list
     title = [htmllib.unescape(t) for t in TITLE.findall(text)]
     if title != [f"{listing['title']} | Tide Hours"]:
         problems.append(f"{rel}: title {title}")
+    elif len(title[0]) > 60:
+        problems.append(f"{rel}: title is {len(title[0])} characters, at most 60")
+    description = htmlq.meta(htmlq.read(text), "description")
+    if description != listing["description"]:
+        problems.append(f"{rel}: description {description!r}, expected {listing['description']!r}")
+    elif description is not None and len(description) > 155:
+        problems.append(f"{rel}: description is {len(description)} characters, at most 155")
     words = [htmllib.unescape(x) for x in (*H1.findall(main), *MAIN_P.findall(main))]
-    if words != [listing["heading"], listing["intro"], listing["how"]]:
-        problems.append(f"{rel}: the heading and the two paragraphs are {words}")
+    expect = [listing["heading"], listing["intro"], *([listing["about"]] if listing["about"] else []), listing["how"]]
+    if words != expect:
+        problems.append(f"{rel}: the heading and the paragraphs are {words}")
     return problems
 
 

@@ -524,12 +524,15 @@ def block(
     years: set[int] = {c.year for c in calendar_of.values()}
     kinds = [_one_year(set(years), text["sections"][s.key]["short"]) for s in secs]
     art = any(s.key in ART for s in secs)
-    title = text["titleArt" if art else "title"]
+    heading = text["titleArt" if art else "title"]
+    # With the custom print on the page, the title a search shows leads
+    # with it; the heading stays (docs/DECISIONS.md 0053).
+    custom = any(s.key == "custom" for s in secs)
     return {
         "rel": REL,
         "sections": secs,
-        "title": title,
-        "heading": title,
+        "title": text["searchTitleCustom"] if custom else heading,
+        "heading": heading,
         "description": text["description"].replace("{kinds}", _join(kinds)),
         "intro": text["intro"],
         "how": text["how"].replace("{stores}", " or ".join(stores(secs))),

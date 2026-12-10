@@ -27,7 +27,7 @@ from typing import Any
 
 import pytest
 
-from tidehours import booklets, calendars, catalog, cli, gifts, posters, rings
+from tidehours import booklets, calendars, catalog, cli, gifts, htmlq, posters, rings
 
 # The committed list. tests/conftest.py points gifts.load() with no path at
 # an empty one for the other test modules; here the site as published names
@@ -40,7 +40,9 @@ SHOP = "https://www.etsy.com/shop/TideHours"
 STATES = "ME,CA,OR,MA,GA,MD,WA,FL,NH,NC,AK,SC,NJ,DE"
 PAGE = "tide-gifts/index.html"
 FOOTER = ' · <a href="/tide-gifts/">Tide gifts</a>'
-TITLE = "Tide chart gifts and tide art prints | Tide Hours"
+# With the custom print on the page, the title a search shows leads with it
+# (0053); the heading stays.
+TITLE = "Custom tide chart prints and tide gifts | Tide Hours"
 HEADING = "Tide chart gifts and tide art prints"
 DESCRIPTION = (
     "Gifts from Tide Hours, listed by kind and by town: custom tide chart prints, printed posters, a winter "
@@ -1110,6 +1112,30 @@ def test_a_one_town_book_and_the_guam_list(guam: Path, lists: dict[str, Path], c
                     posters_file=lists["no posters"]) == []  # fmt: skip
 
 
+def test_the_title_leads_with_the_custom_print_only_when_it_is_on_the_page(
+    published: Path, guam: Path, tmp_path: Path, lists: dict[str, Path]
+) -> None:
+    """0053: with the custom tide chart print on the page, the title a
+    search shows leads with it and the heading stays; without it, the title
+    is the heading, as before. Read back with htmlq."""
+    for root in (published, guam):
+        page = htmlq.read(read(root, PAGE))
+        assert [el.text for el in htmlq.tagged(page, "title")] == [TITLE]
+        assert [el.text for el in htmlq.tagged(page, "h1")] == [HEADING]
+        assert next(el.text for el in htmlq.tagged(page, "h2")) == "Custom tide chart prints"
+    assert len(TITLE) <= 60
+    title = TITLE.removesuffix(" | Tide Hours")
+    for banned in ("fish", "boat", "surf", "clam", "pool", "swim", "diving", "hurry", "now", "soon", "tracking"):
+        assert banned not in title.lower(), banned
+    # Art prints but no custom print (the print shop off): the heading.
+    path = write_list(tmp_path / "rings.json", [TEST_GIFTS[0]])
+    root = build(tmp_path / "s", "--gifts", str(path), "--calendars", str(lists["no calendars"]),
+                 "--posters", str(lists["no posters"]))  # fmt: skip
+    page = htmlq.read(read(root, PAGE))
+    assert [el.text for el in htmlq.tagged(page, "title")] == ["Tide chart gifts and tide art prints | Tide Hours"]
+    assert [el.text for el in htmlq.tagged(page, "h1")] == ["Tide chart gifts and tide art prints"]
+
+
 def test_only_a_moon_calendar_names_no_art_and_no_amazon(tmp_path: Path, lists: dict[str, Path]) -> None:
     path = write_list(tmp_path / "moon.json", [TEST_GIFTS[2]])
     root = build(tmp_path / "s", "--gifts", str(path), "--calendars", str(lists["no calendars"]),
@@ -1287,7 +1313,7 @@ SABOTAGE: dict[str, Callable[[Path], None]] = {
     "a price": edit(PAGE, "A printable digital download.", "A printable digital download, $10."),
     "a sale": edit(PAGE, "A printable digital download.", "A printable digital download, on sale."),
     "a claim": edit(PAGE, "A printable digital download.", "The best printable digital download."),
-    "the page title": edit(PAGE, "<title>Tide chart gifts", "<title>Tide gifts"),
+    "the page title": edit(PAGE, "<title>Custom tide chart prints and tide gifts", "<title>Tide gifts"),
     "the intro": edit(PAGE, "art, not for navigation", "art"),
     "a section heading": edit(PAGE, "Moon phase calendars</h2>", "Moon calendars</h2>"),
     "etsy in json-ld": edit(

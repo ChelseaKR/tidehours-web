@@ -25,7 +25,7 @@ from typing import Any
 
 import pytest
 
-from tidehours import calendars, catalog, cli, posters, printables
+from tidehours import calendars, catalog, cli, htmlq, posters, printables
 
 NOW = "2026-11-01T11:20:00Z"
 SHOP = "https://www.etsy.com/shop/TideHours"
@@ -35,12 +35,22 @@ HUB = "tide-calendars/index.html"
 # Every English footer ends with the moon calendar page (DECISIONS 0069).
 MOON_FOOTER = ' · <a href="/moon-calendar/">Moon calendar 2027</a>'
 FOOTER = ' · <a href="/tide-calendars/">Tide calendars and posters</a>'
-TITLE = "Printable 2027 tide calendars and posters | Tide Hours"
+# The title and description a search shows (0053), as the owner approved
+# them on 2026-11-19; the counts are the committed lists'.
+TITLE = "2027 tide calendars and tide charts by town | Tide Hours"
 DESCRIPTION = (
-    "Printable 2027 tide calendars and posters from Tide Hours, one town each, listed by state, with links to each "
-    "town's tide times and its Etsy listing."
+    "Every predicted high and low tide of 2027 at one town, a month to a page: printable tide calendars for 40 "
+    "towns in 14 states, and 8 year-of-tides posters."
 )
 HEADING = "Printable 2027 tide calendars and posters"
+# What a calendar holds, under the intro (0053): the owner's approved
+# sentence, word for word. It was the gifts page's calendars sentence (0041)
+# when approved; 0061 has since lengthened that one, and the owner chose on
+# 2026-12-09 to keep this sentence as approved, so it is pinned here.
+ABOUT = (
+    "Every predicted high and low tide of the year at one town, a month to a page, with the lowest tides of each "
+    "month marked. Printable PDFs in US Letter and A4."
+)
 INTRO = (
     "Tide Hours sells printable 2027 tide calendars and year-of-tides posters, one town each, as digital downloads "
     "in the Tide Hours shop on Etsy. Each calendar shows sunrise and sunset on every day, with new and full moons "
@@ -119,6 +129,17 @@ STATION = "1630000"  # Apra Harbor
 OTHER_STATION = "1631428"
 CALENDAR = {"listing": "1234567890", "year": 2027, "title": "2027 Tide Calendar: Apra Harbor"}
 POSTER = {"listing": "1234567891", "year": 2027, "title": "2027 Tide Poster: Apra Harbor"}
+
+# The home page's line to the page (0053), as the owner approved it.
+HOME_LINE = "Printable 2027 tide calendars for 40 towns are listed by state."
+HOME_LABEL = "Printable 2027 tide calendars"
+# Words the site's copy never uses (the owner's wording rules): no water
+# sports or harvest words, no urgency, and never "no tracking".
+BANNED = re.compile(
+    r"fish|boat|surf|clam|tide[- ]?pool|swim|div(e|ing)\b|hurry|last chance|don.t miss|limited|deadline|"
+    r"\bsoon\b|\bnow\b|today only|in time|order by|no tracking",
+    re.I,
+)
 
 ETSY_A = re.compile(r'<a\b[^>]*href="(https?://[^"]*etsy\.[^"]*)"[^>]*>', re.I)
 LI = re.compile(r'<li data-printable="[^"]*">.*?</li>', re.S)
@@ -263,8 +284,12 @@ def test_calendars_and_posters_of_two_years_name_no_year() -> None:
     one = printables.block({STATION: calendar}, {}, {STATION: station})
     two = printables.block({STATION: calendar}, {OTHER_STATION: poster}, {STATION: station, OTHER_STATION: other})
     assert one is not None and two is not None
-    assert one["title"] == "Printable 2027 tide calendars"
-    assert two["title"] == "Printable tide calendars and posters"
+    assert one["heading"] == "Printable 2027 tide calendars"
+    assert one["title"] == "2027 tide calendars and tide charts by town"
+    # Two years: no year anywhere, so the search title and description fall
+    # back to 0037's words (0053).
+    assert two["heading"] == two["title"] == "Printable tide calendars and posters"
+    assert two["description"].startswith("Printable tide calendars and posters from Tide Hours, one town each")
     assert "20" not in two["intro"] and "  " not in two["intro"]
     # By town within the state; the calendar before the poster.
     (guam,) = two["states"]
@@ -301,7 +326,7 @@ def test_the_page_lists_the_committed_calendars_and_posters(committed: Path, che
     assert "noindex" not in html
     main = main_of(html)
     assert [plain(h) for h in re.findall(r"<h1>.*?</h1>", main, re.S)] == [HEADING]
-    assert [plain(p) for p in re.findall(r"<p[ >].*?</p>", main, re.S)] == [INTRO, HOW]
+    assert [plain(p) for p in re.findall(r"<p[ >].*?</p>", main, re.S)] == [INTRO, ABOUT, HOW]
     # By state, then by town: each town once, with its station page first.
     assert [plain(h) for h in H2.findall(main)] == list(LISTED)
     want = [
@@ -375,7 +400,9 @@ def test_every_english_footer_links_to_the_page(committed: Path) -> None:
         if rel == "es/king-tides/index.html":
             assert "tide-calendars" not in html
             continue
-        assert html.count('href="/tide-calendars/"') == 1, rel
+        # The home page links to it twice: its line to the page, then the
+        # footer (0053).
+        assert html.count('href="/tide-calendars/"') == (2 if rel == "index.html" else 1), rel
         footer = html[html.index('<footer class="site-footer">') :]
         assert (
             '<p><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/about/">About</a>'
@@ -408,10 +435,11 @@ def test_nothing_to_list_leaves_no_page_and_no_link(none: Path, lists: dict[str,
 
 
 @pytest.mark.parametrize(
-    ("fixture", "title", "footer", "intro", "how", "privacy"),
+    ("fixture", "title", "heading", "footer", "intro", "how", "privacy"),
     [
         (
             "calendars_only",
+            "2027 tide calendars and tide charts by town",
             "Printable 2027 tide calendars",
             "Tide calendars",
             "Tide Hours sells printable 2027 tide calendars, one town each, as digital downloads in the Tide Hours "
@@ -425,6 +453,7 @@ def test_nothing_to_list_leaves_no_page_and_no_link(none: Path, lists: dict[str,
         ),
         (
             "posters_only",
+            "Printable 2027 tide posters",
             "Printable 2027 tide posters",
             "Tide posters",
             "Tide Hours sells printable 2027 year-of-tides posters, one town each, as digital downloads in the Tide "
@@ -442,6 +471,7 @@ def test_the_words_name_only_what_the_build_has(
     check_site: Any,
     fixture: str,
     title: str,
+    heading: str,
     footer: str,
     intro: str,
     how: str,
@@ -451,8 +481,9 @@ def test_the_words_name_only_what_the_build_has(
     html = read(root, "tide-calendars")
     main = main_of(html)
     assert f"<title>{title} | Tide Hours</title>" in html
-    assert [plain(h) for h in re.findall(r"<h1>.*?</h1>", main, re.S)] == [title]
-    assert [plain(p) for p in re.findall(r"<p[ >].*?</p>", main, re.S)] == [intro, how]
+    assert [plain(h) for h in re.findall(r"<h1>.*?</h1>", main, re.S)] == [heading]
+    about = [ABOUT] if fixture == "calendars_only" else []
+    assert [plain(p) for p in re.findall(r"<p[ >].*?</p>", main, re.S)] == [intro, *about, how]
     assert [plain(h) for h in H2.findall(main)] == ["Guam"]
     assert len(LI.findall(main)) == 1 and len(ETSY_A.findall(html)) == 1
     assert f' · <a href="/tide-calendars/">{footer}</a>{MOON_FOOTER}</p>' in read(root, "")
@@ -474,6 +505,88 @@ def test_the_page_leaves_with_the_links_on_january_1_2028(tmp_path: Path, check_
     assert problems(check_site, after, SHOP) == []
 
 
+# The title, description, sentence and home line a search sees (0053),
+# read back with htmlq
+
+
+def els(root: Path, rel: str) -> list[htmlq.Element]:
+    return htmlq.read(read(root, rel))
+
+
+def one_text(elements: list[htmlq.Element], tag: str) -> list[str]:
+    return [el.text for el in htmlq.tagged(elements, tag)]
+
+
+def test_the_search_title_and_description_count_the_build(committed: Path) -> None:
+    page = els(committed, "tide-calendars")
+    assert one_text(page, "title") == [TITLE]
+    assert htmlq.meta(page, "description") == DESCRIPTION
+    assert len(TITLE) <= 60 and len(DESCRIPTION) <= 155
+    # The counts are the committed lists', recounted here: the towns with a
+    # calendar, the states they are in, and the posters.
+    listed = calendars.load()
+    in_states = {s.state for sid in listed if (s := the_catalog().station(sid)) is not None and s.state}
+    counts = (len(listed), len(in_states), len(posters.load()))
+    assert counts == (40, 14, 8)
+    assert DESCRIPTION.endswith(f"for {counts[0]} towns in {counts[1]} states, and {counts[2]} year-of-tides posters.")
+    # The heading is unchanged; the approved sentence appears once, word for
+    # word, after the intro.
+    assert one_text(page, "h1") == [HEADING]
+    about = htmlq.marked(page, "data-printables-about", "p")
+    assert [p.text for p in about] == [ABOUT]
+    assert [p.text for p in htmlq.tagged(page, "p")].count(ABOUT) == 1
+    lead = [p for p in htmlq.tagged(page, "p") if p.attrs.get("class") == "lead"]
+    assert [p.text for p in lead] == [INTRO] and page.index(lead[0]) < page.index(about[0])
+
+
+def test_the_home_page_has_one_line_to_the_page(committed: Path) -> None:
+    home = els(committed, "")
+    line = htmlq.marked(home, "data-home-printables", "p")
+    assert [(p.text, p.links) for p in line] == [(HOME_LINE, [("/tide-calendars/", HOME_LABEL)])]
+    assert f"{HOME_LABEL} for {len(calendars.load())} towns are listed by state." == HOME_LINE
+    # After the king tides section, before "What these numbers are".
+    ids = {el.attrs.get("id"): i for i, el in enumerate(home) if el.tag == "h2"}
+    assert ids["kt"] < home.index(line[0]) < ids["what"]
+
+
+def test_one_calendar_reads_in_the_singular_and_posters_alone_keep_the_old_words(
+    calendars_only: Path, posters_only: Path, none: Path
+) -> None:
+    page = els(calendars_only, "tide-calendars")
+    assert htmlq.meta(page, "description") == (
+        "Every predicted high and low tide of 2027 at one town, a month to a page: printable tide calendars for 1 "
+        "town in 1 state."
+    )
+    line = htmlq.marked(els(calendars_only, ""), "data-home-printables", "p")
+    assert [p.text for p in line] == ["Printable 2027 tide calendar for 1 town is listed by state."]
+    # Posters alone: no calendar to describe, so the title, description and
+    # heading are 0037's, with no sentence and no home line.
+    page = els(posters_only, "tide-calendars")
+    assert one_text(page, "title") == ["Printable 2027 tide posters | Tide Hours"]
+    assert htmlq.meta(page, "description") == (
+        "Printable 2027 tide posters from Tide Hours, one town each, listed by state, with links to each town's "
+        "tide times and its Etsy listing."
+    )
+    assert htmlq.marked(page, "data-printables-about") == []
+    for root in (posters_only, none):
+        assert htmlq.marked(els(root, ""), "data-home-printables") == []
+
+
+def test_the_new_words_keep_the_wording_rules(committed: Path) -> None:
+    copy = json.loads(printables.COPY.read_text(encoding="utf-8"))
+    new = [copy[k] for k in ("searchTitle", "searchDescription", "searchPosters", "about", "homeLabel", "homeAfter")]
+    new += [copy["homeLabelOne"], copy["homeAfterOne"], TITLE, DESCRIPTION, ABOUT, HOME_LINE]
+    for text in new:
+        assert BANNED.search(text) is None, text
+        assert FORBIDDEN.search(text) is None, text
+    page = els(committed, "tide-calendars")
+    shown = [*one_text(page, "title"), htmlq.meta(page, "description") or ""]
+    shown += [p.text for p in htmlq.marked(page, "data-printables-about")]
+    shown += [p.text for p in htmlq.marked(els(committed, ""), "data-home-printables")]
+    for text in shown:
+        assert BANNED.search(text) is None, text
+
+
 # Negative controls for check_site
 
 PAGE = f"stations/{STATION}/index.html"
@@ -482,6 +595,7 @@ LINK = f'<a href="{URL}" rel="noopener">2027 Tide Calendar: Apra Harbor</a>'
 ITEM = f'<li data-printable="{STATION}"><a href="/stations/{STATION}/">Apra Harbor</a>: {LINK}</li>'
 DIFFER = f"{HUB}: the towns listed differ, or their order"
 ONE_FOOTER = ' · <a href="/tide-calendars/">Tide calendars</a>'
+HOME_ONE = '<p data-home-printables><a href="/tide-calendars/">Printable 2027 tide calendar</a> for 1 town is listed by state.</p>'
 Sabotage = Callable[[str], str]
 
 
@@ -523,20 +637,45 @@ BROKEN: dict[str, tuple[str, Sabotage, str]] = {
     ),
     "another title tag": (
         HUB,
-        swap("<title>Printable 2027 tide calendars |", "<title>Tide calendars from $8 |"),
+        swap("<title>2027 tide calendars and tide charts by town |", "<title>Tide calendars from $8 |"),
         f"{HUB}: title ['Tide calendars from $8 | Tide Hours']",
     ),
     "a price in the words": (
         HUB,
         swap("one town each, as digital", "one town each, $8, as digital"),
-        f"{HUB}: the heading and the two paragraphs are",
+        f"{HUB}: the heading and the paragraphs are",
     ),
     "an extra paragraph": (
         HUB,
         swap("</main>", "<p>Rated five stars.</p></main>"),
-        f"{HUB}: the heading and the two paragraphs are",
+        f"{HUB}: the heading and the paragraphs are",
     ),
     "no page": (HUB, lambda text: "", f"{HUB}: no page, though station pages link to a calendar or poster"),
+    "another description": (
+        HUB,
+        swap("calendars for 1 town in 1 state.", "calendars for 2 towns in 1 state."),
+        f"{HUB}: description",
+    ),
+    "the sentence on what a calendar holds dropped": (
+        HUB,
+        swap(f"<p data-printables-about>{ABOUT}</p>", ""),
+        f"{HUB}: the heading and the paragraphs are",
+    ),
+    "home line missing": (
+        "index.html",
+        swap(HOME_ONE, ""),
+        "index.html: the line to tide-calendars/ is []",
+    ),
+    "home line miscounted": (
+        "index.html",
+        swap("for 1 town is listed", "for 40 towns are listed"),
+        "index.html: the line to tide-calendars/ is",
+    ),
+    "home line twice": (
+        "index.html",
+        swap(HOME_ONE, HOME_ONE + HOME_ONE),
+        "index.html: 3 links to tide-calendars/, exactly 2 expected",
+    ),
     "footer link missing": (
         "about/index.html",
         swap(ONE_FOOTER, ""),

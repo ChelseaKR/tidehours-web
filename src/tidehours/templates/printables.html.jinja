@@ -5,13 +5,17 @@
   page shows a calendar or poster link. Each town links to its station
   page and, with the station page's own plain link (0035), to each of its
   Etsy listings: no slug, no query string, no price, no claim, no image
-  and no click event.
+  and no click event. The title and description a search shows, and the
+  sentence on what a calendar holds, are 0053's.
 -#}
 {% block title %}{{ listing.title }} | Tide Hours{% endblock %}
 {% block description %}{{ listing.description }}{% endblock %}
 {% block content %}
 <h1>{{ listing.heading }}</h1>
 <p class="lead">{{ listing.intro }}</p>
+{% if listing.about %}
+<p data-printables-about>{{ listing.about }}</p>
+{% endif %}
 <p>{{ listing.how }}</p>
 {% for state in listing.states %}
 <section aria-labelledby="p-{{ state.code }}">

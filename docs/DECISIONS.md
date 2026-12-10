@@ -3250,6 +3250,73 @@ copy keys and the tests.
 
 **For the app:** nothing changes.
 
+## 0053: The calendars page says what a calendar is; one home line to it; the gifts title leads with the custom print (owner, 2026-11-19)
+
+(0049, 0050 and 0052 are reserved for other branches.) Search Console,
+read 2026-11-19: `tide-calendars/` entered Google on Nov 18 and was shown
+7 times on Nov 19 at an average position of 5.0, once for "tides 2027
+schedule".
+It is the one page where a search click lands one click from every Etsy
+listing. Its title and description said where the calendars are listed,
+not what a calendar holds. The owner approved the three changes below on
+2026-11-19, word for word as drafted in
+`growth/th-search-opportunities-2026-11-19/FOR-APPROVAL.md` (items 1, 3
+and 5), to ship on Dec 18, the day after the December king-tide fixes.
+
+**1. `tide-calendars/`.** With a calendar listed, the title is "2027 tide
+calendars and tide charts by town | Tide Hours" (the owner's choice on
+2026-11-29, in place of "2027 tide calendars by town, printable": the
+page's searches say "tide chart" and "tide tables" as often as "tide
+calendar"; ", printable" on the end would pass the 60-character limit)
+and the description is "Every
+predicted high and low tide of 2027 at one town, a month to a page:
+printable tide calendars for 40 towns in 14 states, and 8 year-of-tides
+posters." The counts are not written down: `printables.block` counts the
+towns with a calendar in this build, the states they are in, and the
+posters, so a new listing changes them with no edit. The poster clause
+drops when there are none, and one item reads in the singular ("1 town
+in 1 state"). Posters alone, a build whose items are not all of one year,
+or calendars none of whose towns has a state keep 0037's title and
+description. Under the intro, one sentence says what a calendar holds,
+the gifts page's calendars sentence (0041) as approved on 2026-11-19:
+"Every
+predicted high and low tide of the year at one town, a month to a page,
+with the lowest tides of each month marked. Printable PDFs in US Letter
+and A4." 0061 has since lengthened the gifts page's sentence; on
+2026-12-09 the owner chose to keep this one exactly as approved, so the
+test pins the sentence itself (once, after the intro), not equality with
+the gifts page. The heading is unchanged. `check_site` holds the title and
+description to `printables.block`'s, at most 60 and 155 characters, and
+the paragraphs to the heading, the intro, the sentence and the "how"
+line. Amends 0037.
+
+**2. The home page.** One line after the king tides section and before
+"What these numbers are": "Printable 2027 tide calendars for 40 towns
+are listed by state.", with "Printable 2027 tide calendars" linking to
+`/tide-calendars/`. The number is the towns with a calendar in this
+build (`printables.home`); with no calendar there is no line. It links
+this site's own page, not Etsy, so 0029 and 0035 are untouched. The home
+page now links to `/tide-calendars/` twice, this line and the footer;
+`check_site` expects exactly that, and the line word for word. Amends
+0040 by one line.
+
+**3. `tide-gifts/`.** With the custom tide chart print on the page (the
+print shop's link on, or a made-to-order print listed), the title is
+"Custom tide chart prints and tide gifts | Tide Hours". The heading stays
+"Tide chart gifts and tide art prints" (or "Tide chart gifts"), and a
+page without the custom print keeps its heading as its title. The
+description is unchanged here (0052 shortens it on Jan 5). Amends 0041.
+
+**Wording.** No water-sport or harvest word, no urgency or deadline, no
+timing claim, no price and no "no tracking"; tests read the built pages
+back with `htmlq` and pin each string.
+
+**Reversible.** Yes: drop `searchTitle`, `searchDescription`,
+`searchPosters`, `about`, the `home*` keys and `counted` from
+`copy/printables.json`, `searchTitleCustom` from `copy/gifts_page.json`,
+`printables.home` and the template lines, and the checks and tests.
+
+**For the app:** nothing changes.
 ## 0054: An Accessibility Conformance Report, and the gaps it found (2026-11-19)
 
 (0052 and 0053 are reserved for other branches.) The owner asked for a

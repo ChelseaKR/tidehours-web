@@ -997,7 +997,8 @@ event, `rel="noopener"` as in 0029. This is Tide Hours linking to its own
 book, not an affiliate link, and it stays untagged when the affiliate switch
 (0016) is on. Whether the Associates Operating Agreement asks for anything
 when a site in the program also links to its own book without a tag was not
-read for this change; that is with the owner.
+read for this change; that is with the owner. (Reversed on 2026-12-09 by
+0076: the link now carries the Associates tag `tidehours-20`.)
 
 **Where.** Only on that station's own page: one sentence with one link,
 after the tide tables and the paragraph about the app and NOAA's own
@@ -4451,3 +4452,46 @@ included. No exception was given, so this ships on or after Dec 16.
 
 **Reversible.** Yes: drop the template's paragraph, the copy key, `HOME_PAGE` and the privacy words.
 
+
+## 0076: Tide Hours' own book links carry the Associates tag tidehours-20 (owner, 2026-12-09)
+
+**Reverses** 0030's untagged link, and the same rule for the books on the tide gifts page (0041). On
+2026-12-09 the owner decided that every Amazon link to a Tide Hours book carries the Amazon Associates
+tracking ID `tidehours-20`, which she created on 2026-11-05 with tidehours.com in the account's website
+list.
+
+**The link.** Exactly `https://www.amazon.com/dp/ASIN?tag=tidehours-20`: the book's own page and the
+tag, nothing else (`booklets.book_url`). `rel="sponsored nofollow noopener"`, as 0016's links. Still no
+click event, no price, no claim and no image. The tag is a constant in `booklets.py`
+(`ASSOCIATE_TAG`), committed like the ASINs, so changing it is a reviewed change. It does not follow the
+affiliate switch (0016): book links are tagged whether `AMAZON_ASSOCIATE_TAG` is set or not, and 0016's
+king-tide searches stay off until that variable is set.
+
+**Where it applies.** Every Amazon link the site builds is a book link through `book_url`: each station
+page's book sentences (0030) and the book entries of the tide gifts page (0041; none is listed today).
+The tide calendars page's state books (0075, not yet merged) take the same address and rel from
+`Booklet.url` and `booklets.REL`.
+
+**Disclosure.** Amazon's sentence, byte for byte as 0016's, "As an Amazon Associate I earn from
+qualifying purchases.": on a station page, once, in its own paragraph right after the last book
+sentence; on the tide gifts page, after the book section's sentence, before the links. The privacy
+page's book section says the links are affiliate links and carries the same sentence, and its first
+paragraph says "no display ads" while a book link shows, as 0016's does while its links are on.
+
+**New words, for the owner's approval before the pull request opens.** The privacy page's book section
+had said the links are plain, not affiliate links, and that this site sends nothing to Amazon, which
+would no longer be true. Its three forms (`copy/booklet_link.json` `privacy`, `copy/gifts_page.json`
+`privacyBooks` and `privacyBooksAndBooklets`) now say "It is an affiliate link: if you buy something
+after following it, this site earns a commission, and it costs you nothing extra. As an Amazon Associate
+I earn from qualifying purchases." (or the plural), in place of that sentence, reusing 0016's approved
+words. The rest of each form is unchanged.
+
+**Checked.** `check_site._check_booklet` holds each station page's link to its book's tagged address and
+the new rel, and Amazon's disclosure to exactly once, word for word, right after the last book sentence;
+a disclosure on a page with no book fails. `check_gifts` holds a book's link on the gifts page to the
+new rel. The other Amazon rules (0016) are unchanged.
+
+**Reversible.** Yes: `book_url` back to the bare address, `REL` back to `noopener`, drop the disclosure
+paragraph, the gifts sentence's suffix and the privacy words.
+
+**For the app:** nothing changes. Amazon links stay on the website only.

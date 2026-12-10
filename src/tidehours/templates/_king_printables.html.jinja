@@ -1,0 +1,7 @@
+{#
+  The places on this king-tide page that have a printable calendar or poster
+  (docs/DECISIONS.md 0052, kingprint.py). Each name links to that place's
+  tide page on this site, where the calendar or poster is listed. No link to
+  a shop, no price, no image, no claim.
+#}
+<p data-kt-printables>{% for name, town_path, after in king_printables.towns %}<a href="/{{ town_path }}">{{ name }}</a>{{ after }}{% endfor %}{{ king_printables.tail }}</p>

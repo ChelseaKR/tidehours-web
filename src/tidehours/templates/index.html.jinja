@@ -1,5 +1,5 @@
 {% extends "base.html.jinja" %}
-{% block title %}Tide times today for every US tide station | Tide Hours{% endblock %}
+{% block title %}Tide Hours: tide times today for every US tide station{% endblock %}
 {% block description %}Free tide times for today and tomorrow at {{ "{:,}".format(station_count) }} NOAA tide prediction stations in the US, with high and low tides and a tide curve, computed from NOAA harmonic constants.{% endblock %}
 {% block jsonld %}
 {#- The site name and address only; the name is the header's brand. No
@@ -30,6 +30,18 @@
   </ul>
 {% endfor %}
 </section>
+{#- Places with a station page of their own, by the name each page leads
+    with (docs/DECISIONS.md 0052, copy/home_places.json). -#}
+{% if home_places %}
+<section aria-labelledby="places" data-home-places>
+  <h2 id="places">{{ home_places.heading }}</h2>
+  <ul class="stations">
+  {% for name, place_path in home_places.places %}
+    <li><a href="/{{ place_path }}">{{ name }}</a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
 <section aria-labelledby="kt">
   <h2 id="kt">{% if king_up %}King tides {{ fmt_months(king_months, "en", kc) }}{% else %}King tides 2026–27{% endif %}</h2>
   <p>{% if king_up %}The next West Coast king tides are {{ fmt_range(king_span.first, king_span.last, "en", kc) }}, {% if king_span.peak_first == king_span.peak_last %}highest on {{ fmt_date(king_span.peak_first, "en", kc) }}{% else %}peaking {{ fmt_range(king_span.peak_first, king_span.peak_last, "en", kc) }} depending on the place{% endif %}. {% endif %}The highest predicted tides of the season at 31 stations in Washington, Oregon and California. <a href="/king-tides/">King tide dates, times and heights</a>. By month, November to February: <a href="/king-tides/washington/">Washington</a> · <a href="/king-tides/oregon/">Oregon</a> · <a href="/king-tides/california/">California</a>.</p>

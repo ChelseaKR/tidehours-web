@@ -93,6 +93,7 @@ from tidehours import (
     calendars,
     gifts,
     htmlq,
+    kingprint,
     kingtides,
     ktformat,
     moon,
@@ -1458,6 +1459,59 @@ def _check_book_notice(root: Path, booklet_links: dict[str, Books], gift_books: 
     return []
 
 
+def check_king_printables(
+    root: Path,
+    cat: Catalog,
+    calendar_links: dict[str, calendars.Calendar] | None,
+    poster_links: dict[str, posters.Poster] | None,
+) -> list[str]:
+    """The English king-tide page carries exactly the sentence
+    kingprint.sentence gives for this build: its places that have a calendar
+    or poster, each linked to its station page and to nothing else, or no
+    sentence when there is none. The Spanish page and the state calendars
+    have none; the calendars name their towns in their Prints section
+    instead (docs/DECISIONS.md 0051, 0052)."""
+    seasons: list[kingtides.StationSeason] = site.king_tide_context(cat)["seasons"]
+    calendar_of = _station_ids(calendar_links)
+    poster_of = _station_ids(poster_links)
+    pages: list[tuple[str, bool]] = [("king-tides/", True), ("es/king-tides/", False)]
+    pages += [(kingtides.calendar_path(code), False) for code in kingtides.CALENDAR_STATES]
+    problems: list[str] = []
+    for rel, may in pages:
+        f = root / rel / "index.html"
+        if not f.is_file():
+            continue
+        found = htmlq.marked(htmlq.read(f.read_text(encoding="utf-8")), "data-kt-printables")
+        want = kingprint.sentence(seasons, calendar_of, poster_of) if may else None
+        if want is None:
+            if found:
+                problems.append(f"{rel}: names places with a printable calendar or poster, and is due no such sentence")
+            continue
+        links = [("/" + path, name) for name, path, _ in want["towns"]]
+        if len(found) != 1 or found[0].text != kingprint.text_of(want) or found[0].links != links:
+            problems.append(
+                f"{rel}: the sentence naming places with a printable calendar or poster is not this build's"
+            )
+    return problems
+
+
+def check_home_places(root: Path, cat: Catalog) -> list[str]:
+    """The home page's list of places is site.home_places for the stations
+    this build has pages for: the same heading, names and links, in order,
+    and no list when the build has none of them (docs/DECISIONS.md 0052)."""
+    by_id = {s.id: s for s in cat.stations if (root / "stations" / s.id / "index.html").is_file()}
+    want = site.home_places(by_id, site.place_names())
+    elements = htmlq.read((root / "index.html").read_text(encoding="utf-8"))
+    found = htmlq.marked(elements, "data-home-places")
+    if want is None:
+        return ["home page: a list of places with none of its stations in the build"] if found else []
+    links = [("/" + path, name) for name, path in want["places"]]
+    headings = [el.text for el in elements if el.tag == "h2" and el.attrs.get("id") == "places"]
+    if len(found) != 1 or found[0].links != links or headings != [want["heading"]]:
+        return ["home page: the list of places is not this build's"]
+    return []
+
+
 def check_print_shop(
     root: Path,
     html: list[Path],
@@ -1815,6 +1869,8 @@ def main(
         root, html, print_shop_url, calendar_links, poster_links, gifts.has_etsy(gift_page), moon_etsy, rings_links
     )
     problems += check_printables(root, html, cat, calendar_links, poster_links)
+    problems += check_king_printables(root, cat, calendar_links, poster_links)
+    problems += check_home_places(root, cat)
     problems += check_gifts(root, html, gift_page)
     problems += check_moon(root, html, shown)
     problems += check_sky(root, cat)

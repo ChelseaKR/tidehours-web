@@ -2,6 +2,20 @@
 
 ## 0.1.0 (unreleased)
 
+- The owner's wording set of 2026-11-17 (DECISIONS 0052, amending 0035).
+  The English king-tide page names its places that have a printable
+  calendar or poster, each linked to its tide page on this site: "Half
+  Moon Bay, La Jolla, Monterey, Garibaldi, Newport, Olympia, Eureka and
+  San Francisco each have a printable 2027 tide calendar or poster. It is
+  listed on that place's tide page." The state calendars get neither this
+  sentence nor a second "Prints" section: 0051 already gave them the
+  "Prints" section this set had planned, with a sentence naming their
+  calendar towns. The tide gifts page's description names four kinds and
+  counts the rest (146 characters, from 395). The home page's title is
+  "Tide Hours: tide times today for every US tide station", and the home
+  page lists twenty places by the name each one's page leads with, under
+  "Places people look up". The new checks and tests read built pages back
+  with `tidehours.htmlq`.
 - With the print shop on, the home page
   carries one sentence and one plain link to the Tide Hours shop on Etsy
   under the find box, counted as `shop_click`, and the privacy page's shop

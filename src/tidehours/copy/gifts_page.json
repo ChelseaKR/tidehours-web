@@ -1,7 +1,7 @@
 {
   "title": "Tide chart gifts",
   "titleArt": "Tide chart gifts and tide art prints",
-  "description": "Gifts from Tide Hours, listed by kind and by town: {kinds}.",
+  "description": "Gifts from Tide Hours, listed by kind and by town: {kinds}.", "descriptionKinds": ["custom", "posters", "calendars", "rings"], "moreKinds": "{count} more kinds", "moreKind": "1 more kind",
   "intro": "Each one is made by Tide Hours. The tide gifts are drawn from the same tide predictions as this site: art, not for navigation, and not a NOAA product.",
   "how": "They are listed by kind, and by town within each kind. A town's name links to its tide times on this site, and each gift links to where it is sold, on {stores}.",
   "footer": "Tide gifts",

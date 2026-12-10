@@ -70,6 +70,9 @@
   <p class="meta">{{ c.next.note }}</p>
 </div>
 {% endif %}
+{% if king_printables and lang == "en" %}
+{% include "_king_printables.html.jinja" %}
+{% endif %}
 
 <section aria-labelledby="kt-definition">
   <h2 id="kt-definition">{{ c.definition.heading }}</h2>

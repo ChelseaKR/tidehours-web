@@ -1,0 +1,54 @@
+{
+  "books": {
+    "CA": {
+      "asin": "B0HSKQZKBP",
+      "year": 2027,
+      "title": "2027 Tide Tables: Northern California Coast"
+    },
+    "DE": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "FL": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "GA": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "MA": {
+      "asin": "B0HRTG9CCK",
+      "year": 2027,
+      "title": "2027 Tide Tables: Massachusetts"
+    },
+    "MD": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "ME": {
+      "asin": "B0HRP6Z64Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Maine Coast"
+    },
+    "NJ": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "OR": {
+      "asin": "B0HRTYK4FR",
+      "year": 2027,
+      "title": "2027 Tide Tables: Washington and Oregon Coast"
+    },
+    "WA": {
+      "asin": "B0HRTYK4FR",
+      "year": 2027,
+      "title": "2027 Tide Tables: Washington and Oregon Coast"
+    }
+  }
+}

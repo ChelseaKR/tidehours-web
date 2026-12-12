@@ -19,9 +19,10 @@ configured, once on the About page and once on the English king-tide page,
 with that exact address; with none, "etsy" appears nowhere (0029). A
 station whose printed tide tables are listed (src/tidehours/copy/booklets.json)
 and whose year is not over links to each book once, on its own page, in the
-list's order, with exactly https://www.amazon.com/dp/ASIN; those sentences
-are the one exception to the Amazon rules above, and with no book listed
-they are unchanged (0030).
+list's order, with exactly https://www.amazon.com/dp/ASIN?tag=tidehours-20
+(0076), and Amazon's disclosure once, right after the last of them; those
+sentences are the one exception to the Amazon rules above, and with no book
+listed they are unchanged (0030).
 In the same way, a station whose printable calendar is listed
 (src/tidehours/copy/calendars.json) and whose year is not over links to it
 once, on its own page, with exactly https://www.etsy.com/listing/ID, after
@@ -138,6 +139,8 @@ JSON_LD = re.compile(r'<script type="application/ld\+json">.*?</script>', re.S)
 SKY = re.compile(r'<p class="sky" data-sky="([^"]*)">(.*?)</p>', re.S)
 TAG = re.compile(r"<[^>]+>")
 BOOKLET_P = re.compile(r'<p class="booklet"[^>]*>.*?</p>', re.S)
+BOOKLET_DISCLOSURE = f'<p class="booklet-disclosure">{booklets.DISCLOSURE}</p>'
+BOOKLET_DISCLOSURE_P = re.compile(r'<p class="booklet-disclosure"[^>]*>.*?</p>', re.S)
 CALENDAR_P = re.compile(r'<p class="calendar"[^>]*>.*?</p>', re.S)
 POSTER_P = re.compile(r'<p class="poster"[^>]*>.*?</p>', re.S)
 RINGS_P = re.compile(r'<p class="rings"[^>]*>.*?</p>', re.S)
@@ -885,14 +888,24 @@ def _check_booklet(rel: str, text: str, want: Books | None) -> tuple[str, list[s
     sentence on a page that is due none; or, on a page that is due some, a
     number of sentences other than its number of books, more than one link
     in a sentence, an address that is not exactly its book's (which covers
-    books out of order), a rel other than noopener, a click event, or a
-    place before the tide tables or after the page's closing notes."""
+    books out of order), a rel other than booklets.REL, a click event, a
+    place before the tide tables or after the page's closing notes, or
+    Amazon's disclosure not exactly once, word for word, right after the
+    last sentence (docs/DECISIONS.md 0076). The disclosure is taken out of
+    the page with the sentences."""
     blocks = list(BOOKLET_P.finditer(text))
+    notes = list(BOOKLET_DISCLOSURE_P.finditer(text))
     if not want:
-        return text, ([f"{rel}: a booklet link on a page that is due none"] if blocks else [])
+        problems = [f"{rel}: a booklet link on a page that is due none"] if blocks else []
+        problems += [f"{rel}: a booklet disclosure on a page that is due none"] if notes else []
+        return text, problems
+    without = BOOKLET_DISCLOSURE_P.sub("", BOOKLET_P.sub("", text))
     if len(blocks) != len(want):
-        return BOOKLET_P.sub("", text), [f"{rel}: {len(blocks)} booklet links, exactly {len(want)} expected"]
-    problems: list[str] = []
+        return without, [f"{rel}: {len(blocks)} booklet links, exactly {len(want)} expected"]
+    problems = []
+    after_last = text[blocks[-1].end() :].lstrip()
+    if len(notes) != 1 or notes[0].group(0) != BOOKLET_DISCLOSURE or not after_last.startswith(BOOKLET_DISCLOSURE):
+        problems.append(f"{rel}: Amazon's disclosure is not once, word for word, right after the booklet links")
     last_day = text.rfind('<section class="day"')
     for found, book in zip(blocks, want, strict=True):
         anchors = ANY_A.findall(found.group(0))
@@ -911,7 +924,7 @@ def _check_booklet(rel: str, text: str, want: Books | None) -> tuple[str, list[s
                 problems.append(f"{rel}: the booklet link carries a click event")
         if not 0 <= last_day < text.find("</section>", last_day) < found.start() < text.find('id="what"'):
             problems.append(f"{rel}: the booklet link is not between the tide tables and the closing notes")
-    return BOOKLET_P.sub("", text), problems
+    return without, problems
 
 
 def check_affiliate(
@@ -1412,7 +1425,9 @@ def _check_gifts_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]
     for m in outbound:
         rel_attr = REL_ATTR.search(m.group(0))
         tokens = set(rel_attr.group(1).split()) if rel_attr else set()
-        if tokens != set(listing["rel"].split()):
+        # A book's link is tagged and sponsored (docs/DECISIONS.md 0076).
+        want_rel = booklets.REL if AMAZON_A.fullmatch(m.group(0)) else listing["rel"]
+        if tokens != set(want_rel.split()):
             problems.append(f"{rel}: {htmllib.unescape(m.group(1))} rel is {sorted(tokens)}")
         if "data-ga" in m.group(0):
             problems.append(f"{rel}: a gift link carries a click event")

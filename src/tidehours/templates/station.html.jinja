@@ -142,6 +142,7 @@
 </section>
 {% for booklet in booklets %}
 {% include "_booklet.html.jinja" %}
+{% if loop.last %}<p class="booklet-disclosure">{{ booklet.disclosure }}</p>{% endif %}
 {% endfor %}
 {% if calendar %}
 {% include "_calendar.html.jinja" %}

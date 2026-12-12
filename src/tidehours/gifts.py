@@ -28,9 +28,12 @@ The one-day custom tide chart print is the print shop's own
 (0029): its sentence shows only when the shop address is set, and links to
 the shop.
 
-Every link to Etsy or Amazon is plain, as on the station pages: exactly
-`https://www.etsy.com/listing/ID` or `https://www.amazon.com/dp/ASIN`,
-`rel="noopener"`, no slug, query string, tag or click event. No price,
+Every link to Etsy is plain, as on the station pages: exactly
+`https://www.etsy.com/listing/ID`, `rel="noopener"`, no slug, query string,
+tag or click event. A link to a book is the station pages' too: exactly
+`https://www.amazon.com/dp/ASIN?tag=tidehours-20`, rel="sponsored nofollow
+noopener", no click event, with Amazon's disclosure in the book section's
+sentence, before the links (docs/DECISIONS.md 0076). No price,
 image, rating or claim, and no JSON-LD: nothing on this site is marked up
 as a product or an offer (0034). An entry leaves the page when its year is
 over by the build's date (UTC), as the calendars leave theirs, or on its
@@ -57,10 +60,9 @@ from pathlib import Path
 from typing import Any, cast
 from zoneinfo import ZoneInfo
 
-from . import printables
+from . import booklets, printables
 from .booklets import CLAIMS, STATION_ID, valid_asin
 from .booklets import TITLE_PATTERN as BOOK_TITLE
-from .booklets import URL_PREFIX as AMAZON_PREFIX
 from .calendars import REL, Calendar, valid_listing
 from .calendars import URL_PREFIX as ETSY_PREFIX
 from .catalog import STATE_NAMES, Station
@@ -235,8 +237,9 @@ class Gift:
 
     @property
     def url(self) -> str:
-        """The listing's or the book's own page, with nothing after the id."""
-        return (AMAZON_PREFIX if self.kind == "book" else ETSY_PREFIX) + self.ref
+        """The listing's own page, with nothing after the id, or the book's
+        own page with the Associates tag (docs/DECISIONS.md 0076)."""
+        return booklets.book_url(self.ref) if self.kind == "book" else ETSY_PREFIX + self.ref
 
     @property
     def store(self) -> str:
@@ -359,6 +362,7 @@ class Entry:
     tail: str = ""
     towns: tuple[tuple[str, str | None, str], ...] = ()  # (name, station page or None, text after it)
     about: str = ""  # after the link: the listing's own words for it
+    rel: str = ""  # the link's rel when not the page's (a book's, 0076)
 
 
 @dataclass(frozen=True)
@@ -430,7 +434,7 @@ def _book_entry(gift: Gift, stations: Mapping[str, Station], copy: dict[str, str
         .replace("{year}", str(gift.year))
         .replace("{count}", COUNTS[len(names) - 1])
     )
-    return Entry(gift.ref, gift.title, gift.url, tail=tail, towns=tuple(towns))
+    return Entry(gift.ref, gift.title, gift.url, tail=tail, towns=tuple(towns), rel=booklets.REL)
 
 
 def _daylight_years(text: str, years: set[int]) -> str:
@@ -438,6 +442,17 @@ def _daylight_years(text: str, years: set[int]) -> str:
     (load refuses a second solstice print, so there is one year)."""
     year = min(years)
     return text.replace("{year}", str(year)).replace("{next}", str(year + 1))
+
+
+def _section_text(key: str, text: str, years: set[int]) -> str:
+    """A section's sentence: the solstice print's with its years, and the
+    books' with Amazon's disclosure after it, before the tagged links
+    (docs/DECISIONS.md 0076)."""
+    if key == "daylight":
+        return _daylight_years(text, years)
+    if key == "book":
+        return f"{text} {booklets.DISCLOSURE}"
+    return text
 
 
 def sections(
@@ -482,7 +497,7 @@ def sections(
         elif key in found:
             years, entries = found[key]
             ordered = tuple(entries) if key in NO_TOWN or key == "book" else _by_town(entries)
-            text_ = _daylight_years(copy["text"], years) if key == "daylight" else copy["text"]
+            text_ = _section_text(key, copy["text"], years)
             out.append(Section(key, _one_year(set(years), copy["heading"]), _one_year(set(years), text_), ordered))
     return out
 

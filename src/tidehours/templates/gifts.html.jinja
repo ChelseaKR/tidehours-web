@@ -28,7 +28,7 @@
   {% if sec.entries %}
   <ul class="printables">
   {% for e in sec.entries %}
-    <li data-gift="{{ e.key }}">{% if e.town %}<a href="/{{ e.town_path }}">{{ e.town }}</a>{% if e.state %}, {{ e.state }}{% endif %}: {% endif %}<a href="{{ e.url }}" rel="{{ gifts_page.rel }}">{{ e.title }}</a>{{ e.tail }}{% for name, path, after in e.towns %}{% if path %}<a href="/{{ path }}">{{ name }}</a>{% else %}{{ name }}{% endif %}{{ after }}{% endfor %}{% if e.about %}. {{ e.about }}{% endif %}</li>
+    <li data-gift="{{ e.key }}">{% if e.town %}<a href="/{{ e.town_path }}">{{ e.town }}</a>{% if e.state %}, {{ e.state }}{% endif %}: {% endif %}<a href="{{ e.url }}" rel="{{ e.rel or gifts_page.rel }}">{{ e.title }}</a>{{ e.tail }}{% for name, path, after in e.towns %}{% if path %}<a href="/{{ path }}">{{ name }}</a>{% else %}{{ name }}{% endif %}{{ after }}{% endfor %}{% if e.about %}. {{ e.about }}{% endif %}</li>
   {% endfor %}
   </ul>
   {% endif %}

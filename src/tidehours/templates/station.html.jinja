@@ -46,6 +46,10 @@
 {% endfor %}
 </div>
 <p class="lead">Predicted for NOAA station {{ station.id }}{% if region %}, {{ region.name }}{% endif %}. {% set zone = zone_label(station.tz) %}{% if zone == zone_unknown %}Times are local to the station{% else %}Times are {{ zone }}, local to the station{% endif %}; heights are feet above mean lower low water (MLLW). The tide chart and table for each day are below.</p>
+{% if live %}
+{% include "_live.html.jinja" %}
+
+{% endif %}
 {% if station.filed_by == "reference" %}
 <p>NOAA's station list gives this station no state. It is listed under {{ state.name }}, the state of the reference station NOAA predicts it from.</p>
 {% elif station.filed_by in ("territory", "name") %}
@@ -110,6 +114,10 @@
 </section>
 {% endfor %}
 
+{% if flood %}
+{% include "_flood.html.jinja" %}
+
+{% endif %}
 {% if nearby %}
 <section aria-labelledby="near">
   <h2 id="near">Nearby</h2>
@@ -346,4 +354,8 @@ var tidehoursNext = (function () {
   } catch (e) { /* the build's sentence stays */ }
 })();
 </script>
+{% if live %}
+{% include "_live_script.html.jinja" %}
+
+{% endif %}
 {% endblock %}

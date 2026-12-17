@@ -1,0 +1,13 @@
+{#
+  The live gauge reading (docs/DECISIONS.md 0079): the one observation on
+  the site. The build writes no number here. The section is hidden and its
+  reading empty until the script in _live_script.html.jinja has NOAA's
+  answer, and it stays hidden when NOAA does not answer or the reading is
+  old. Included only with the live switch on, on the page of a station
+  whose gauge reports.
+#}
+<section class="live callout" id="live-water" aria-labelledby="live" data-live="{{ live.station }}" hidden>
+  <h2 id="live">{{ live.heading }}</h2>
+  <p id="live-reading"></p>
+  <p class="live-source">{{ live.source }} {{ live.nws_before }} <a href="{{ live.nws_url }}">{{ live.nws_link }}</a>.</p>
+</section>

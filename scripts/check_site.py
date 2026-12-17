@@ -84,6 +84,11 @@ book (0075).
     uv run python scripts/check_site.py SITE_DIR [--amazon-tag TAG] [--print-shop-url URL] [--booklets FILE]
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
                                        [--state-books FILE] [--king-feeds]
+                                       [--flood] [--live-water] [--flood-data FILE]
+
+Flood levels and the live gauge reading (0079) are held to the rules in
+src/tidehours/floodcheck.py: with their switches off, no trace of either
+is anywhere in the build.
 """
 
 from __future__ import annotations
@@ -103,6 +108,7 @@ from tidehours import (
     booklets,
     calendars,
     custom,
+    floodcheck,
     gifts,
     htmlq,
     kingfeeds_check,
@@ -2064,6 +2070,9 @@ def main(
     state_books_file: Path | None = None,
     custom_calendar_file: Path | None = None,
     king_feeds: bool = False,
+    flood_on: bool = False,
+    live_on: bool = False,
+    flood_file: Path | None = None,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -2126,6 +2135,8 @@ def main(
     problems += check_places(root, cat)
     problems += check_links(root, cat)
     problems += check_share_files(root)
+    # Flood levels and the live gauge reading (docs/DECISIONS.md 0079).
+    problems += floodcheck.check(root, cat.stations, flood_on=flood_on, live_on=live_on, flood_file=flood_file)
     for p in problems[:50]:
         print(p, file=sys.stderr)
     locs = LOC.findall((root / "sitemap.xml").read_text(encoding="utf-8"))
@@ -2153,6 +2164,9 @@ if __name__ == "__main__":
         help="the made-to-order calendar file the site was built with, if not the committed one",
     )
     ap.add_argument("--king-feeds", action="store_true", help="the site was built with --king-feeds")
+    ap.add_argument("--flood", action="store_true", help="the site was built with --flood")
+    ap.add_argument("--live-water", action="store_true", help="the site was built with --live-water")
+    ap.add_argument("--flood-data", type=Path, help="the flood file the site was built with, if not the committed one")
     args = ap.parse_args()
     sys.exit(
         main(
@@ -2166,5 +2180,8 @@ if __name__ == "__main__":
             args.state_books,
             args.custom_calendar,
             args.king_feeds,
+            args.flood,
+            args.live_water,
+            args.flood_data,
         )
     )

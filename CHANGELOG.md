@@ -13,6 +13,14 @@
   on the king-tide page and for each state calendar, and those pages link
   to them in one sentence each. Without the flag nothing changes
   (DECISIONS 0081).
+- Off until the owner approves the wording and sets the switches: with
+  `--flood`, the pages of the 186 stations NOAA publishes a flood level
+  for show the levels where minor, moderate and major flooding begin and
+  which of the page's predicted high tides reach one; with `--live-water`
+  as well, the pages of the 236 stations with a reporting gauge ask NOAA,
+  from the reader's browser, for the latest observed water level and show
+  it beside NOAA's prediction. The privacy page says so. With both off the
+  build is byte for byte what it was (DECISIONS 0079).
 - Every Amazon link to a Tide Hours book carries the Associates tag
   `tidehours-20`: `https://www.amazon.com/dp/ASIN?tag=tidehours-20`, with
   `rel="sponsored nofollow noopener"` and Amazon's disclosure next to the

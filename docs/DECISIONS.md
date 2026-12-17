@@ -4719,3 +4719,116 @@ control for each rule, each asserting the sabotage changed the build.
 `copy/king_feeds.json`, the two template blocks, the `Config` field and the two flags.
 
 **For the app:** nothing changes. The app keeps the seven-day table, favorites and widgets.
+
+## 0079: Flood levels on station pages, and the one observation on the site: the live gauge reading (owner asked for a local draft, 2026-12-16; OFF, WORDING AND BOTH SWITCHES AWAITING HER APPROVAL)
+
+On 2026-12-16 the owner asked for a local draft of "live water and flooding" on station pages, in three
+parts: flood thresholds, observed against predicted water level, and National Weather Service coastal
+flood advisories (scope only). Nothing here is on: both switches default to off, and with them off the
+build is byte for byte the build before this change (measured on the full site, 3,760 pages,
+`--now 2026-11-01T11:20:00Z`, `diff -r`).
+
+**Source and terms.** NOAA CO-OPS's Metadata API lists its active water-level stations with their flood
+levels (`mdapi/prod/webapi/stations.json?type=waterlevels&expand=floodlevels`): `nws_minor`,
+`nws_moderate` and `nws_major`, the National Weather Service's levels for the gauge, and `nos_minor`,
+`nos_moderate` and `nos_major`, NOAA's own high tide flooding levels, which it derives from the
+station's tide range. They are feet on the station datum, so each station's MLLW on that datum comes
+from `stations/{id}/datums.json` (same tidal epoch, 1983-2001, as `datums.json`). U.S. Government work
+in the public domain; NOAA asks for attribution, which every page gives, and that its information not
+be "modified in content and then presented as official government material"
+(https://tidesandcurrents.noaa.gov/disclaimers.html). `api.tidesandcurrents.noaa.gov` serves no
+robots.txt (HTTP 403, measured 2026-12-16).
+
+**Coverage, measured 2026-12-16.** Of the site's 3,256 stations (1,232 harmonic, 2,024 subordinate),
+236 harmonic stations are in NOAA's list, so have a gauge that reports. 186 of those have a minor flood
+level: 170 from the National Weather Service (143 with all three levels, 11 minor and moderate, 15
+minor only, 1 minor and major) and 132 from NOAA (all three), 116 with both. No subordinate station has
+either. `data/flood.json` holds the 236, by `scripts/refresh_flood.py` (187 requests), hashed in
+docs/DATA.md.
+
+**Part 1, flood levels (`--flood`, `Config.flood`).** A station with a minor level gets one section,
+after its two days and before Nearby (`flood.py`, `_flood.html.jinja`, words in `copy/flood.json`):
+
+- One set of levels, in feet above MLLW: the National Weather Service's when it has a minor level,
+  because its watches and advisories are issued against them, and NOAA's otherwise (16 stations), with
+  a sentence saying NOAA works those out from the tide range. The two sets are never mixed on a page.
+- Which of the page's predicted high tides reach a level, or that none does and which is highest. A
+  page with no high tide in its two days says so and names no height.
+- Heights are compared as the page prints them, at a tenth of a foot (`flood.tenth`). San Francisco's
+  minor level is 7.04 ft and prints as 7.0 ft; a predicted high of 6.96 ft prints as 7.0 ft in the
+  table and so counts as reaching it. The other choice, comparing the unrounded numbers, would have the
+  sentence say a tide the table shows at 7.0 ft does not reach a level shown at 7.0 ft. The section's
+  last line says how heights are compared.
+- That it is not a flood forecast, what moves real water, that flood watches, warnings and advisories
+  come from the National Weather Service, with a link to its forecast for the station's coordinates
+  (`forecast.weather.gov/MapClick.php?lat=..&lon=..`), and a link to NOAA's observed water levels for
+  the station. The word "official" stays out of the copy, as `check_hygiene` requires.
+
+For the build of 2026-12-23, 17 of the 186 pages have a predicted high at or above their minor level
+(San Francisco on December 23 and 24); on 2026-11-01, none.
+
+**Part 2, the water now (`--live-water`, `Config.live_water`; needs `--flood`).** Every page has said
+its numbers are predictions, not observations. This is the first observation, and the exception is
+kept this narrow:
+
+- The build never writes one. On the page of a station in `data/flood.json`, `_live.html.jinja` puts a
+  hidden section with an empty paragraph after the lead, and `_live_script.html.jinja` asks NOAA's Data
+  API from the reader's browser: `datagetter?date=latest&product=water_level` and the same for
+  `product=predictions`, datum MLLW, `application=tidehours.com` as NOAA asks callers to identify
+  themselves. It shows the reading, its time on the station's clock, NOAA's own prediction for the same
+  minute and the difference, and says when the reading is at or above a flood level and when NOAA has
+  not yet checked it (`q` other than `v`).
+- No answer, an answer that is not a number, a reading over 30 minutes old or after the reader's
+  clock: the section stays hidden. An absent reading is never shown as a value.
+- The comparison is NOAA's prediction against NOAA's observation, both fetched; the script never
+  computes a tide and never touches the build's numbers.
+- The section says the reading is an observation the browser asked NOAA for, that every other number
+  on the page is a prediction, and where flood watches, warnings and advisories come from. The page's
+  closing "They are predictions, not observed water levels" stays, and is now checked.
+- The privacy page gains a section saying the browser asks NOAA and that NOAA sees the reader's IP
+  address and the station. The request is sent without credentials and with no referrer.
+
+Checked before building: NOAA's Data API answers a browser on another origin
+(`access-control-allow-origin: *`, measured); it publishes no fixed rate limit, says it throttles heavy
+use by a single customer, and each reader's two requests come from the reader's own address; it marks
+real-time data preliminary. Measured in a browser from a local build on 2026-12-16 (Charleston: observed
+2.4 ft, predicted 2.7 ft). **Not yet possible on the live site:** tidehours.com's Content-Security-Policy
+(a CloudFront response headers policy, not in this repository) has `connect-src 'self'` plus Google's
+hosts, so the browser would refuse the request and the section would stay hidden. Turning this on is
+three owner steps in order: approve the words, add `https://api.tidesandcurrents.noaa.gov` to
+`connect-src`, then add `--flood --live-water` to the build and to `check_site` in `publish.yml`.
+
+A more frequent build was the alternative and is not a fit: gauges report every 6 minutes, the site
+builds once a day, and the build must not depend on NOAA being up.
+
+**Checked (`floodcheck.py`, called by `scripts/check_site.py --flood --live-water`).** Every station
+page says its numbers are predictions, not observed water levels. Each flood levels section is rebuilt
+from the page's own tide tables and compared word for word, with its stamp, links and place. The live
+section must be hidden, empty and free of digits, on exactly the gauge pages, with its source sentence,
+one script and one mention of NOAA's service; the privacy section is there exactly while the switch is
+on. With a switch off, any trace of its feature anywhere in the build fails. `tests/test_flood.py` has a
+negative control for each rule and runs the page's script in Node against faked NOAA answers.
+
+**Part 3, National Weather Service coastal flood advisories: scoped, not built.** The source would be
+`api.weather.gov/alerts/active` (public domain). Three ways on a static site:
+
+1. From the reader's browser, as part 2: no hosting cost, about a day of work, one more `connect-src`
+   host and privacy sentence. Its risk is the reverse of part 2's: when the request fails the page shows
+   nothing, and nothing reads as "no advisory". An advisory's text is long, and a gauge on a pier can
+   sit just outside the land zone an advisory names, so it needs a station-to-zone file, which was not
+   measured because `api.weather.gov/robots.txt` disallows everything to automated clients (measured
+   2026-12-16) and the portfolio's agents respect robots.txt.
+2. At build time: an advisory lasts hours, so the build would have to run every 15 to 30 minutes, about
+   2,900 builds a month in place of 30: past the private repository's Actions minutes, roughly $9 a
+   month of CloudFront invalidations beyond the free 1,000, and a stale warning whenever a build fails.
+3. A scheduled job that writes one small file the pages read: new AWS pieces, the same robots question,
+   and a file that can go stale unseen.
+
+Part 1's link to the National Weather Service forecast for the station's coordinates already leads to
+any advisory in force, costs nothing and cannot go stale. The recommendation is to stop there.
+
+**Reversible.** Yes: both are switches. Removing the feature is `flood.py`, `floodcheck.py`, the three
+partials, `copy/flood.json`, `data/flood.json` with its DATA.md line, `scripts/refresh_flood.py`, the
+includes in the station and privacy templates and the flags.
+
+**For the app:** nothing changes. The app shows predictions only.

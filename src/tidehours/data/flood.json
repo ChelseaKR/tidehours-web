@@ -1,0 +1,2083 @@
+{
+ "source": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels&expand=floodlevels&units=english and https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/{id}/datums.json?units=english (NOAA CO-OPS), public domain",
+ "retrieved": "2026-12-16",
+ "units": "feet on the station datum",
+ "stations": {
+  "1611400": {
+   "mllwOnStationDatumFt": 2.29,
+   "nws": {
+    "minor": 5.22
+   },
+   "nos": {
+    "minor": 5.11,
+    "moderate": 6.8,
+    "major": 8.03
+   }
+  },
+  "1612340": {
+   "mllwOnStationDatumFt": 3.81,
+   "nws": {
+    "minor": 6.41
+   },
+   "nos": {
+    "minor": 6.71,
+    "moderate": 8.39,
+    "major": 9.63
+   }
+  },
+  "1612401": {},
+  "1612480": {
+   "mllwOnStationDatumFt": 2.92,
+   "nws": {
+    "minor": 6.34
+   },
+   "nos": {
+    "minor": 6.04,
+    "moderate": 7.73,
+    "major": 8.96
+   }
+  },
+  "1615680": {
+   "mllwOnStationDatumFt": 2.41,
+   "nws": {
+    "minor": 5.47
+   },
+   "nos": {
+    "minor": 5.66,
+    "moderate": 7.36,
+    "major": 8.59
+   }
+  },
+  "1617433": {
+   "mllwOnStationDatumFt": 2.63,
+   "nws": {
+    "minor": 6.15
+   },
+   "nos": {
+    "minor": 5.73,
+    "moderate": 7.66,
+    "major": 8.89
+   }
+  },
+  "1617760": {
+   "mllwOnStationDatumFt": 3.92,
+   "nws": {
+    "minor": 7.22
+   },
+   "nos": {
+    "minor": 7.32,
+    "moderate": 9.02,
+    "major": 10.26
+   }
+  },
+  "1619910": {
+   "mllwOnStationDatumFt": 2.7,
+   "nos": {
+    "minor": 4.95,
+    "moderate": 6.62,
+    "major": 7.84
+   }
+  },
+  "1630000": {
+   "mllwOnStationDatumFt": 1.34,
+   "nos": {
+    "minor": 4.68,
+    "moderate": 6.37,
+    "major": 7.61
+   }
+  },
+  "1631428": {},
+  "1770000": {
+   "mllwOnStationDatumFt": 3.32,
+   "nws": {
+    "minor": 6.71,
+    "moderate": 6.91,
+    "major": 7.11
+   },
+   "nos": {
+    "minor": 7.1,
+    "moderate": 8.69,
+    "major": 9.93
+   }
+  },
+  "1890000": {
+   "mllwOnStationDatumFt": 4.14,
+   "nos": {
+    "minor": 7.49,
+    "moderate": 9.19,
+    "major": 10.43
+   }
+  },
+  "8410140": {
+   "mllwOnStationDatumFt": 4.8,
+   "nws": {
+    "minor": 27.8,
+    "moderate": 28.8,
+    "major": 29.8
+   },
+   "nos": {
+    "minor": 26.48,
+    "moderate": 27.27,
+    "major": 28.68
+   }
+  },
+  "8411060": {
+   "mllwOnStationDatumFt": 5.47,
+   "nws": {
+    "minor": 23.48,
+    "moderate": 24.48,
+    "major": 26.48
+   }
+  },
+  "8413320": {
+   "mllwOnStationDatumFt": 3.47,
+   "nws": {
+    "minor": 18.97,
+    "moderate": 20.47,
+    "major": 21.47
+   },
+   "nos": {
+    "minor": 16.94,
+    "moderate": 17.81,
+    "major": 19.14
+   }
+  },
+  "8418150": {
+   "mllwOnStationDatumFt": 8.55,
+   "nws": {
+    "minor": 20.55,
+    "moderate": 21.55,
+    "major": 22.56
+   },
+   "nos": {
+    "minor": 20.5,
+    "moderate": 21.38,
+    "major": 22.69
+   }
+  },
+  "8419870": {
+   "mllwOnStationDatumFt": 2.27,
+   "nws": {
+    "minor": 13.27,
+    "moderate": 14.27,
+    "major": 15.27
+   }
+  },
+  "8443970": {
+   "mllwOnStationDatumFt": 3.53,
+   "nws": {
+    "minor": 16.03,
+    "moderate": 18.02,
+    "major": 19.53
+   },
+   "nos": {
+    "minor": 15.85,
+    "moderate": 16.73,
+    "major": 18.04
+   }
+  },
+  "8447386": {
+   "mllwOnStationDatumFt": 20.87,
+   "nws": {
+    "minor": 27.85,
+    "moderate": 30.35,
+    "major": 32.85
+   },
+   "nos": {
+    "minor": 27.47,
+    "moderate": 28.41,
+    "major": 29.67
+   }
+  },
+  "8447435": {
+   "mllwOnStationDatumFt": 4.19,
+   "nws": {
+    "minor": 12.29,
+    "moderate": 13.29,
+    "major": 15.29
+   }
+  },
+  "8447636": {},
+  "8447930": {
+   "mllwOnStationDatumFt": 2.61,
+   "nws": {
+    "minor": 8.11,
+    "moderate": 9.62,
+    "major": 11.11
+   },
+   "nos": {
+    "minor": 6.55,
+    "moderate": 7.51,
+    "major": 8.75
+   }
+  },
+  "8449130": {
+   "mllwOnStationDatumFt": 3.0,
+   "nws": {
+    "minor": 8.0,
+    "moderate": 9.5,
+    "major": 11.0
+   },
+   "nos": {
+    "minor": 8.36,
+    "moderate": 9.31,
+    "major": 10.56
+   }
+  },
+  "8452660": {
+   "mllwOnStationDatumFt": 1.89,
+   "nws": {
+    "minor": 7.89,
+    "moderate": 9.4,
+    "major": 10.9
+   },
+   "nos": {
+    "minor": 7.54,
+    "moderate": 8.48,
+    "major": 9.74
+   }
+  },
+  "8452944": {
+   "mllwOnStationDatumFt": 18.54,
+   "nws": {
+    "minor": 25.54,
+    "moderate": 27.03,
+    "major": 28.53
+   }
+  },
+  "8454000": {
+   "mllwOnStationDatumFt": 3.49,
+   "nws": {
+    "minor": 10.49,
+    "moderate": 12.49,
+    "major": 13.99
+   },
+   "nos": {
+    "minor": 10.16,
+    "moderate": 11.1,
+    "major": 12.36
+   }
+  },
+  "8461490": {
+   "mllwOnStationDatumFt": 3.52,
+   "nws": {
+    "minor": 8.47,
+    "moderate": 9.47,
+    "major": 11.32
+   },
+   "nos": {
+    "minor": 8.33,
+    "moderate": 9.29,
+    "major": 10.53
+   }
+  },
+  "8465705": {
+   "mllwOnStationDatumFt": 18.42,
+   "nws": {
+    "minor": 27.04,
+    "moderate": 27.64,
+    "major": 28.94
+   },
+   "nos": {
+    "minor": 27.05,
+    "moderate": 27.97,
+    "major": 29.25
+   }
+  },
+  "8467150": {
+   "mllwOnStationDatumFt": 1.98,
+   "nws": {
+    "minor": 10.9,
+    "moderate": 12.4,
+    "major": 13.4
+   },
+   "nos": {
+    "minor": 11.23,
+    "moderate": 12.15,
+    "major": 13.43
+   }
+  },
+  "8510560": {
+   "mllwOnStationDatumFt": 3.86,
+   "nws": {
+    "minor": 8.39,
+    "moderate": 9.19,
+    "major": 10.89
+   },
+   "nos": {
+    "minor": 8.13,
+    "moderate": 9.09,
+    "major": 10.33
+   }
+  },
+  "8516945": {
+   "mllwOnStationDatumFt": 12.88,
+   "nws": {
+    "minor": 22.89,
+    "moderate": 23.39,
+    "major": 25.89
+   },
+   "nos": {
+    "minor": 22.64,
+    "moderate": 23.55,
+    "major": 24.84
+   }
+  },
+  "8518750": {
+   "mllwOnStationDatumFt": 3.29,
+   "nws": {
+    "minor": 10.49,
+    "moderate": 11.74,
+    "major": 13.24
+   },
+   "nos": {
+    "minor": 10.19,
+    "moderate": 11.12,
+    "major": 12.39
+   }
+  },
+  "8518962": {},
+  "8518979": {},
+  "8531680": {
+   "mllwOnStationDatumFt": 2.51,
+   "nws": {
+    "minor": 9.21,
+    "moderate": 10.24,
+    "major": 11.24
+   },
+   "nos": {
+    "minor": 9.59,
+    "moderate": 10.52,
+    "major": 11.79
+   }
+  },
+  "8534720": {
+   "mllwOnStationDatumFt": 4.96,
+   "nws": {
+    "minor": 10.96,
+    "moderate": 11.96,
+    "major": 12.96
+   },
+   "nos": {
+    "minor": 11.38,
+    "moderate": 12.32,
+    "major": 13.58
+   }
+  },
+  "8536110": {
+   "mllwOnStationDatumFt": 2.42,
+   "nws": {
+    "minor": 9.12,
+    "moderate": 10.12,
+    "major": 11.12
+   },
+   "nos": {
+    "minor": 9.72,
+    "moderate": 10.66,
+    "major": 11.92
+   }
+  },
+  "8537121": {},
+  "8539094": {
+   "mllwOnStationDatumFt": 16.84,
+   "nws": {
+    "minor": 26.16,
+    "moderate": 27.16,
+    "major": 28.16
+   }
+  },
+  "8540433": {
+   "mllwOnStationDatumFt": 21.65,
+   "nws": {
+    "minor": 29.3,
+    "moderate": 30.3,
+    "major": 31.31
+   },
+   "nos": {
+    "minor": 29.7,
+    "moderate": 30.63,
+    "major": 31.9
+   }
+  },
+  "8545240": {
+   "mllwOnStationDatumFt": 3.82,
+   "nws": {
+    "minor": 12.02,
+    "moderate": 13.02,
+    "major": 14.03
+   },
+   "nos": {
+    "minor": 12.42,
+    "moderate": 13.34,
+    "major": 14.62
+   }
+  },
+  "8546252": {
+   "mllwOnStationDatumFt": 19.53,
+   "nws": {
+    "minor": 28.01,
+    "moderate": 29.01,
+    "major": 30.01
+   }
+  },
+  "8548989": {
+   "mllwOnStationDatumFt": 14.32,
+   "nws": {
+    "minor": 24.57,
+    "moderate": 25.57,
+    "major": 26.57
+   }
+  },
+  "8551762": {
+   "mllwOnStationDatumFt": 22.4,
+   "nws": {
+    "minor": 29.89,
+    "moderate": 30.9,
+    "major": 31.9
+   },
+   "nos": {
+    "minor": 30.28,
+    "moderate": 31.2,
+    "major": 32.48
+   }
+  },
+  "8551910": {
+   "mllwOnStationDatumFt": 1.35,
+   "nos": {
+    "minor": 9.06,
+    "moderate": 9.99,
+    "major": 11.26
+   }
+  },
+  "8555889": {},
+  "8557380": {
+   "mllwOnStationDatumFt": 2.78,
+   "nws": {
+    "minor": 8.78,
+    "moderate": 9.78,
+    "major": 10.78
+   },
+   "nos": {
+    "minor": 9.26,
+    "moderate": 10.2,
+    "major": 11.46
+   }
+  },
+  "8570283": {
+   "mllwOnStationDatumFt": 8.06,
+   "nws": {
+    "minor": 12.06,
+    "moderate": 12.56,
+    "major": 13.56
+   },
+   "nos": {
+    "minor": 12.25,
+    "moderate": 13.21,
+    "major": 14.45
+   }
+  },
+  "8571421": {
+   "mllwOnStationDatumFt": 28.95,
+   "nws": {
+    "minor": 32.14,
+    "moderate": 32.64,
+    "major": 33.14
+   },
+   "nos": {
+    "minor": 32.74,
+    "moderate": 33.7,
+    "major": 34.93
+   }
+  },
+  "8571892": {
+   "mllwOnStationDatumFt": 2.46,
+   "nws": {
+    "minor": 5.96,
+    "moderate": 6.46,
+    "major": 6.96
+   },
+   "nos": {
+    "minor": 6.22,
+    "moderate": 7.19,
+    "major": 8.42
+   }
+  },
+  "8573364": {
+   "mllwOnStationDatumFt": 3.41,
+   "nws": {
+    "minor": 6.91,
+    "moderate": 7.91,
+    "major": 8.91
+   },
+   "nos": {
+    "minor": 6.85,
+    "moderate": 7.82,
+    "major": 9.05
+   }
+  },
+  "8573927": {
+   "mllwOnStationDatumFt": 3.15,
+   "nws": {
+    "minor": 8.64,
+    "moderate": 9.64,
+    "major": 10.64
+   },
+   "nos": {
+    "minor": 8.15,
+    "moderate": 9.1,
+    "major": 10.34
+   }
+  },
+  "8574680": {
+   "mllwOnStationDatumFt": 4.11,
+   "nws": {
+    "minor": 7.5,
+    "moderate": 8.7,
+    "major": 10.1
+   },
+   "nos": {
+    "minor": 7.47,
+    "moderate": 8.44,
+    "major": 9.67
+   }
+  },
+  "8575512": {
+   "mllwOnStationDatumFt": 4.52,
+   "nws": {
+    "minor": 7.12,
+    "moderate": 7.82,
+    "major": 9.52
+   },
+   "nos": {
+    "minor": 7.65,
+    "moderate": 8.62,
+    "major": 9.85
+   }
+  },
+  "8577330": {
+   "mllwOnStationDatumFt": 3.72,
+   "nws": {
+    "minor": 6.72,
+    "moderate": 7.72,
+    "major": 8.72
+   },
+   "nos": {
+    "minor": 6.9,
+    "moderate": 7.86,
+    "major": 9.09
+   }
+  },
+  "8594900": {
+   "mllwOnStationDatumFt": 4.55,
+   "nws": {
+    "minor": 9.85,
+    "moderate": 11.05,
+    "major": 11.55
+   },
+   "nos": {
+    "minor": 9.49,
+    "moderate": 10.44,
+    "major": 11.69
+   }
+  },
+  "8631044": {
+   "mllwOnStationDatumFt": 2.32,
+   "nws": {
+    "minor": 8.82,
+    "moderate": 9.82,
+    "major": 10.31
+   },
+   "nos": {
+    "minor": 8.64,
+    "moderate": 9.58,
+    "major": 10.84
+   }
+  },
+  "8632200": {
+   "mllwOnStationDatumFt": 3.63,
+   "nws": {
+    "minor": 8.13,
+    "moderate": 8.63,
+    "major": 9.12
+   },
+   "nos": {
+    "minor": 8.32,
+    "moderate": 9.28,
+    "major": 10.52
+   }
+  },
+  "8635027": {
+   "mllwOnStationDatumFt": 16.17,
+   "nws": {
+    "minor": 19.67,
+    "moderate": 21.17,
+    "major": 23.18
+   }
+  },
+  "8635750": {
+   "mllwOnStationDatumFt": 4.77,
+   "nws": {
+    "minor": 7.77,
+    "moderate": 8.27,
+    "major": 8.77
+   },
+   "nos": {
+    "minor": 7.98,
+    "moderate": 8.95,
+    "major": 10.17
+   }
+  },
+  "8636580": {
+   "mllwOnStationDatumFt": 2.21,
+   "nws": {
+    "minor": 5.26,
+    "moderate": 5.76,
+    "major": 6.26
+   },
+   "nos": {
+    "minor": 5.35,
+    "moderate": 6.32,
+    "major": 7.55
+   }
+  },
+  "8637689": {
+   "mllwOnStationDatumFt": 5.2,
+   "nws": {
+    "minor": 9.7,
+    "moderate": 10.2,
+    "major": 10.7
+   },
+   "nos": {
+    "minor": 9.52,
+    "moderate": 10.48,
+    "major": 11.72
+   }
+  },
+  "8638610": {
+   "mllwOnStationDatumFt": 4.38,
+   "nws": {
+    "minor": 8.88,
+    "moderate": 9.88,
+    "major": 10.88
+   },
+   "nos": {
+    "minor": 8.89,
+    "moderate": 9.85,
+    "major": 11.09
+   }
+  },
+  "8638901": {
+   "mllwOnStationDatumFt": 4.45,
+   "nws": {
+    "minor": 9.28,
+    "moderate": 9.78,
+    "major": 10.28
+   }
+  },
+  "8639348": {
+   "mllwOnStationDatumFt": 21.6,
+   "nws": {
+    "minor": 26.61,
+    "moderate": 27.61,
+    "major": 28.61
+   },
+   "nos": {
+    "minor": 26.57,
+    "moderate": 27.52,
+    "major": 28.77
+   }
+  },
+  "8651370": {
+   "mllwOnStationDatumFt": 18.58,
+   "nws": {
+    "minor": 24.08,
+    "moderate": 24.58,
+    "major": 25.08
+   },
+   "nos": {
+    "minor": 24.05,
+    "moderate": 25.0,
+    "major": 26.25
+   }
+  },
+  "8652587": {
+   "mllwOnStationDatumFt": 2.59,
+   "nws": {
+    "minor": 5.58,
+    "moderate": 7.09,
+    "major": 8.08
+   },
+   "nos": {
+    "minor": 5.45,
+    "moderate": 6.43,
+    "major": 7.65
+   }
+  },
+  "8654467": {
+   "mllwOnStationDatumFt": 27.47,
+   "nws": {
+    "minor": 29.88,
+    "moderate": 30.88,
+    "major": 31.88
+   }
+  },
+  "8656483": {
+   "mllwOnStationDatumFt": 1.84,
+   "nws": {
+    "minor": 6.84,
+    "moderate": 7.35,
+    "major": 8.35
+   },
+   "nos": {
+    "minor": 7.16,
+    "moderate": 8.11,
+    "major": 9.36
+   }
+  },
+  "8658120": {
+   "mllwOnStationDatumFt": 2.45,
+   "nws": {
+    "minor": 7.95,
+    "moderate": 9.15,
+    "major": 12.47
+   },
+   "nos": {
+    "minor": 8.96,
+    "moderate": 9.9,
+    "major": 11.16
+   }
+  },
+  "8658163": {
+   "mllwOnStationDatumFt": 18.83,
+   "nws": {
+    "minor": 25.01,
+    "moderate": 27.01,
+    "major": 29.01
+   },
+   "nos": {
+    "minor": 25.13,
+    "moderate": 26.07,
+    "major": 27.33
+   }
+  },
+  "8661070": {
+   "mllwOnStationDatumFt": 29.29,
+   "nws": {
+    "minor": 36.29,
+    "moderate": 37.79,
+    "major": 39.79
+   },
+   "nos": {
+    "minor": 36.75,
+    "moderate": 37.68,
+    "major": 38.95
+   }
+  },
+  "8665530": {
+   "mllwOnStationDatumFt": 2.76,
+   "nws": {
+    "minor": 9.77,
+    "moderate": 10.27,
+    "major": 10.77
+   },
+   "nos": {
+    "minor": 10.4,
+    "moderate": 11.33,
+    "major": 12.6
+   }
+  },
+  "8670870": {
+   "mllwOnStationDatumFt": 3.5,
+   "nws": {
+    "minor": 13.0,
+    "moderate": 13.5,
+    "major": 14.0
+   },
+   "nos": {
+    "minor": 12.94,
+    "moderate": 13.85,
+    "major": 15.14
+   }
+  },
+  "8679598": {
+   "mllwOnStationDatumFt": 8.12,
+   "nws": {
+    "minor": 17.04,
+    "moderate": 17.54,
+    "major": 18.54
+   }
+  },
+  "8720030": {
+   "mllwOnStationDatumFt": 1.7,
+   "nws": {
+    "minor": 10.26,
+    "moderate": 10.76,
+    "major": 11.76
+   },
+   "nos": {
+    "minor": 10.16,
+    "moderate": 11.08,
+    "major": 12.36
+   }
+  },
+  "8720218": {
+   "mllwOnStationDatumFt": 9.08,
+   "nws": {
+    "minor": 15.83,
+    "moderate": 16.33,
+    "major": 17.33
+   },
+   "nos": {
+    "minor": 15.86,
+    "moderate": 16.8,
+    "major": 18.06
+   }
+  },
+  "8720219": {
+   "mllwOnStationDatumFt": 3.82,
+   "nws": {
+    "minor": 9.07,
+    "moderate": 9.57,
+    "major": 10.57
+   }
+  },
+  "8720226": {
+   "mllwOnStationDatumFt": -1.31,
+   "nws": {
+    "minor": 2.13,
+    "moderate": 2.63,
+    "major": 3.63
+   }
+  },
+  "8720357": {
+   "mllwOnStationDatumFt": -0.63,
+   "nws": {
+    "minor": 1.87,
+    "moderate": 2.37,
+    "major": 3.37
+   }
+  },
+  "8721604": {
+   "mllwOnStationDatumFt": 18.0,
+   "nws": {
+    "minor": 23.69,
+    "moderate": 24.03,
+    "major": 24.53
+   },
+   "nos": {
+    "minor": 23.69,
+    "moderate": 24.64,
+    "major": 25.89
+   }
+  },
+  "8722670": {
+   "mllwOnStationDatumFt": 29.99,
+   "nws": {
+    "minor": 34.35,
+    "moderate": 34.75,
+    "major": 35.55
+   },
+   "nos": {
+    "minor": 34.82,
+    "moderate": 35.77,
+    "major": 37.01
+   }
+  },
+  "8722956": {
+   "mllwOnStationDatumFt": 24.13,
+   "nws": {
+    "minor": 28.21,
+    "moderate": 28.61,
+    "major": 29.41
+   }
+  },
+  "8723214": {
+   "mllwOnStationDatumFt": 10.13,
+   "nws": {
+    "minor": 13.68,
+    "moderate": 14.08,
+    "major": 14.88
+   },
+   "nos": {
+    "minor": 14.07,
+    "moderate": 15.04,
+    "major": 16.27
+   }
+  },
+  "8723970": {
+   "mllwOnStationDatumFt": 2.54,
+   "nws": {
+    "minor": 4.62,
+    "moderate": 5.12,
+    "major": 5.62
+   },
+   "nos": {
+    "minor": 5.2,
+    "moderate": 6.17,
+    "major": 7.39
+   }
+  },
+  "8724580": {
+   "mllwOnStationDatumFt": 4.56,
+   "nws": {
+    "minor": 7.47,
+    "moderate": 7.97,
+    "major": 8.47
+   },
+   "nos": {
+    "minor": 8.08,
+    "moderate": 9.05,
+    "major": 10.28
+   }
+  },
+  "8725114": {
+   "mllwOnStationDatumFt": 1.86,
+   "nws": {
+    "minor": 6.12,
+    "moderate": 7.12,
+    "major": 8.12
+   }
+  },
+  "8725520": {
+   "mllwOnStationDatumFt": 4.36,
+   "nws": {
+    "minor": 7.68,
+    "moderate": 9.18,
+    "major": 10.68
+   },
+   "nos": {
+    "minor": 7.37,
+    "moderate": 8.34,
+    "major": 9.57
+   }
+  },
+  "8726384": {
+   "mllwOnStationDatumFt": 0.21,
+   "nws": {
+    "minor": 4.38,
+    "moderate": 5.38,
+    "major": 6.38
+   },
+   "nos": {
+    "minor": 4.11,
+    "moderate": 5.08,
+    "major": 6.31
+   }
+  },
+  "8726520": {
+   "mllwOnStationDatumFt": 3.37,
+   "nws": {
+    "minor": 8.33,
+    "moderate": 10.63,
+    "major": 11.63
+   },
+   "nos": {
+    "minor": 7.36,
+    "moderate": 8.32,
+    "major": 9.56
+   }
+  },
+  "8726607": {
+   "mllwOnStationDatumFt": 28.27,
+   "nws": {
+    "minor": 33.45,
+    "moderate": 34.75,
+    "major": 36.75
+   },
+   "nos": {
+    "minor": 32.49,
+    "moderate": 33.45,
+    "major": 34.68
+   }
+  },
+  "8726674": {
+   "mllwOnStationDatumFt": 0.16,
+   "nws": {
+    "minor": 5.54,
+    "moderate": 6.84,
+    "major": 8.84
+   }
+  },
+  "8726724": {
+   "mllwOnStationDatumFt": 1.73,
+   "nws": {
+    "minor": 7.19,
+    "moderate": 8.49,
+    "major": 10.49
+   },
+   "nos": {
+    "minor": 6.24,
+    "moderate": 7.2,
+    "major": 8.44
+   }
+  },
+  "8727520": {
+   "mllwOnStationDatumFt": 1.8,
+   "nws": {
+    "minor": 7.81,
+    "moderate": 9.6,
+    "major": 11.8
+   },
+   "nos": {
+    "minor": 7.39,
+    "moderate": 8.34,
+    "major": 9.59
+   }
+  },
+  "8728690": {
+   "mllwOnStationDatumFt": 4.29,
+   "nws": {
+    "minor": 8.1,
+    "moderate": 9.9,
+    "major": 11.9
+   },
+   "nos": {
+    "minor": 7.61,
+    "moderate": 8.58,
+    "major": 9.81
+   }
+  },
+  "8729108": {
+   "mllwOnStationDatumFt": 3.34,
+   "nws": {
+    "minor": 6.68,
+    "moderate": 8.18,
+    "major": 9.68
+   },
+   "nos": {
+    "minor": 6.38,
+    "moderate": 7.35,
+    "major": 8.58
+   }
+  },
+  "8729210": {
+   "mllwOnStationDatumFt": 27.0,
+   "nws": {
+    "minor": 30.6,
+    "moderate": 32.4,
+    "major": 34.4
+   },
+   "nos": {
+    "minor": 30.09,
+    "moderate": 31.07,
+    "major": 32.29
+   }
+  },
+  "8729840": {
+   "mllwOnStationDatumFt": 8.43,
+   "nws": {
+    "minor": 11.69,
+    "moderate": 12.69,
+    "major": 15.69
+   },
+   "nos": {
+    "minor": 11.37,
+    "moderate": 12.35,
+    "major": 13.57
+   }
+  },
+  "8735180": {
+   "mllwOnStationDatumFt": 2.87,
+   "nws": {
+    "minor": 6.09,
+    "moderate": 7.09,
+    "major": 10.09
+   },
+   "nos": {
+    "minor": 5.77,
+    "moderate": 6.74,
+    "major": 7.97
+   }
+  },
+  "8735391": {
+   "mllwOnStationDatumFt": 28.94,
+   "nws": {
+    "minor": 32.58,
+    "moderate": 33.58,
+    "major": 36.58
+   },
+   "nos": {
+    "minor": 32.28,
+    "moderate": 33.25,
+    "major": 34.48
+   }
+  },
+  "8735523": {
+   "mllwOnStationDatumFt": 13.48,
+   "nws": {
+    "minor": 16.95,
+    "moderate": 17.95,
+    "major": 20.95
+   },
+   "nos": {
+    "minor": 16.65,
+    "moderate": 17.62,
+    "major": 18.85
+   }
+  },
+  "8736897": {
+   "mllwOnStationDatumFt": 28.63,
+   "nws": {
+    "minor": 32.02,
+    "moderate": 33.32,
+    "major": 36.32
+   },
+   "nos": {
+    "minor": 32.03,
+    "moderate": 33.0,
+    "major": 34.23
+   }
+  },
+  "8737048": {
+   "mllwOnStationDatumFt": 1.48,
+   "nws": {
+    "minor": 4.83,
+    "moderate": 6.13,
+    "major": 9.13
+   },
+   "nos": {
+    "minor": 4.83,
+    "moderate": 5.8,
+    "major": 7.03
+   }
+  },
+  "8737138": {
+   "mllwOnStationDatumFt": 24.58,
+   "nws": {
+    "minor": 28.0,
+    "moderate": 29.3,
+    "major": 32.3
+   },
+   "nos": {
+    "minor": 28.01,
+    "moderate": 28.98,
+    "major": 30.21
+   }
+  },
+  "8738043": {
+   "mllwOnStationDatumFt": 19.48,
+   "nws": {
+    "minor": 23.16,
+    "moderate": 24.16,
+    "major": 27.16
+   },
+   "nos": {
+    "minor": 22.87,
+    "moderate": 23.83,
+    "major": 25.07
+   }
+  },
+  "8739803": {
+   "mllwOnStationDatumFt": 26.75,
+   "nws": {
+    "minor": 30.41,
+    "moderate": 31.41,
+    "major": 34.41
+   },
+   "nos": {
+    "minor": 30.11,
+    "moderate": 31.08,
+    "major": 32.31
+   }
+  },
+  "8741533": {
+   "mllwOnStationDatumFt": 21.88,
+   "nws": {
+    "minor": 25.42,
+    "moderate": 26.41,
+    "major": 29.42
+   },
+   "nos": {
+    "minor": 25.11,
+    "moderate": 26.08,
+    "major": 27.31
+   }
+  },
+  "8747437": {
+   "mllwOnStationDatumFt": 2.36,
+   "nws": {
+    "minor": 5.61,
+    "moderate": 6.61,
+    "major": 11.11
+   },
+   "nos": {
+    "minor": 5.86,
+    "moderate": 6.83,
+    "major": 8.06
+   }
+  },
+  "8760721": {},
+  "8760922": {
+   "mllwOnStationDatumFt": 30.84,
+   "nos": {
+    "minor": 33.69,
+    "moderate": 34.67,
+    "major": 35.89
+   }
+  },
+  "8761305": {
+   "mllwOnStationDatumFt": 31.35,
+   "nws": {
+    "minor": 34.74,
+    "moderate": 35.74,
+    "major": 38.74
+   },
+   "nos": {
+    "minor": 34.52,
+    "moderate": 35.49,
+    "major": 36.72
+   }
+  },
+  "8761724": {
+   "mllwOnStationDatumFt": 6.35,
+   "nos": {
+    "minor": 8.82,
+    "moderate": 9.79,
+    "major": 11.01
+   }
+  },
+  "8761927": {
+   "mllwOnStationDatumFt": 4.3,
+   "nws": {
+    "minor": 8.9,
+    "moderate": 9.89,
+    "major": 12.9
+   },
+   "nos": {
+    "minor": 6.5,
+    "moderate": 7.48,
+    "major": 8.7
+   }
+  },
+  "8762075": {
+   "mllwOnStationDatumFt": 29.91,
+   "nws": {
+    "minor": 32.82,
+    "moderate": 33.82,
+    "major": 36.82
+   },
+   "nos": {
+    "minor": 32.81,
+    "moderate": 33.78,
+    "major": 35.01
+   }
+  },
+  "8764044": {
+   "mllwOnStationDatumFt": 19.59,
+   "nws": {
+    "minor": 22.22,
+    "moderate": 23.22,
+    "major": 28.22
+   },
+   "nos": {
+    "minor": 21.78,
+    "moderate": 22.77,
+    "major": 23.98
+   }
+  },
+  "8764227": {
+   "mllwOnStationDatumFt": 23.43,
+   "nws": {
+    "minor": 27.49,
+    "moderate": 28.49,
+    "major": 29.49
+   },
+   "nos": {
+    "minor": 26.75,
+    "moderate": 27.72,
+    "major": 28.95
+   }
+  },
+  "8764314": {},
+  "8766072": {
+   "mllwOnStationDatumFt": 21.01,
+   "nws": {
+    "minor": 24.96,
+    "moderate": 25.96,
+    "major": 26.96
+   },
+   "nos": {
+    "minor": 24.82,
+    "moderate": 25.78,
+    "major": 27.01
+   }
+  },
+  "8767816": {
+   "mllwOnStationDatumFt": 26.39,
+   "nws": {
+    "minor": 29.43,
+    "moderate": 30.43,
+    "major": 32.43
+   },
+   "nos": {
+    "minor": 29.49,
+    "moderate": 30.46,
+    "major": 31.69
+   }
+  },
+  "8767961": {
+   "mllwOnStationDatumFt": 23.09,
+   "nos": {
+    "minor": 26.13,
+    "moderate": 27.1,
+    "major": 28.33
+   }
+  },
+  "8768094": {
+   "mllwOnStationDatumFt": 26.88,
+   "nws": {
+    "minor": 30.87,
+    "moderate": 31.87,
+    "major": 32.87
+   },
+   "nos": {
+    "minor": 30.4,
+    "moderate": 31.37,
+    "major": 32.6
+   }
+  },
+  "8770475": {},
+  "8770520": {
+   "mllwOnStationDatumFt": 3.84,
+   "nws": {
+    "minor": 6.84,
+    "moderate": 7.84,
+    "major": 8.84
+   }
+  },
+  "8770613": {
+   "mllwOnStationDatumFt": 5.13,
+   "nws": {
+    "minor": 8.91,
+    "moderate": 9.72,
+    "major": 10.31
+   },
+   "nos": {
+    "minor": 8.22,
+    "moderate": 9.19,
+    "major": 10.42
+   }
+  },
+  "8770777": {
+   "mllwOnStationDatumFt": 5.52,
+   "nws": {
+    "minor": 9.2,
+    "moderate": 10.0,
+    "major": 10.5
+   }
+  },
+  "8770808": {
+   "mllwOnStationDatumFt": 13.19,
+   "nws": {
+    "minor": 17.63,
+    "moderate": 18.13,
+    "major": 18.63
+   }
+  },
+  "8770822": {
+   "mllwOnStationDatumFt": 3.18,
+   "nws": {
+    "minor": 7.11,
+    "moderate": 7.61,
+    "major": 8.11
+   },
+   "nos": {
+    "minor": 6.83,
+    "moderate": 7.8,
+    "major": 9.03
+   }
+  },
+  "8770971": {
+   "mllwOnStationDatumFt": 3.2,
+   "nws": {
+    "minor": 6.71,
+    "moderate": 7.71,
+    "major": 8.22
+   }
+  },
+  "8771013": {
+   "mllwOnStationDatumFt": 4.27,
+   "nws": {
+    "minor": 8.22,
+    "moderate": 8.72,
+    "major": 9.22
+   },
+   "nos": {
+    "minor": 7.01,
+    "moderate": 7.98,
+    "major": 9.21
+   }
+  },
+  "8771341": {
+   "mllwOnStationDatumFt": 9.09,
+   "nws": {
+    "minor": 12.57,
+    "moderate": 13.06,
+    "major": 13.56
+   },
+   "nos": {
+    "minor": 12.46,
+    "moderate": 13.43,
+    "major": 14.66
+   }
+  },
+  "8771367": {},
+  "8771450": {
+   "mllwOnStationDatumFt": 4.38,
+   "nws": {
+    "minor": 8.38,
+    "moderate": 8.88,
+    "major": 9.38
+   },
+   "nos": {
+    "minor": 7.49,
+    "moderate": 8.46,
+    "major": 9.68
+   }
+  },
+  "8771486": {
+   "mllwOnStationDatumFt": 19.45,
+   "nws": {
+    "minor": 23.1,
+    "moderate": 23.6,
+    "major": 24.1
+   }
+  },
+  "8771972": {
+   "mllwOnStationDatumFt": 4.05,
+   "nws": {
+    "minor": 7.91,
+    "moderate": 8.41,
+    "major": 8.91
+   }
+  },
+  "8772471": {
+   "mllwOnStationDatumFt": 27.35,
+   "nws": {
+    "minor": 31.23,
+    "moderate": 32.03,
+    "major": 33.03
+   }
+  },
+  "8772985": {
+   "mllwOnStationDatumFt": 31.11,
+   "nws": {
+    "minor": 35.44,
+    "moderate": 35.94,
+    "major": 36.44
+   }
+  },
+  "8773037": {
+   "mllwOnStationDatumFt": 1.28,
+   "nws": {
+    "minor": 3.42,
+    "moderate": 4.42,
+    "major": 5.42
+   }
+  },
+  "8773146": {
+   "mllwOnStationDatumFt": 30.85,
+   "nws": {
+    "minor": 35.5,
+    "moderate": 36.5,
+    "major": 37.0
+   }
+  },
+  "8773259": {
+   "mllwOnStationDatumFt": 3.0,
+   "nws": {
+    "minor": 5.46,
+    "moderate": 6.46,
+    "major": 7.46
+   }
+  },
+  "8773701": {
+   "mllwOnStationDatumFt": 11.41,
+   "nws": {
+    "minor": 13.76,
+    "moderate": 14.76,
+    "major": 15.76
+   }
+  },
+  "8773767": {
+   "mllwOnStationDatumFt": 25.38,
+   "nws": {
+    "minor": 29.37,
+    "moderate": 29.87,
+    "major": 30.37
+   }
+  },
+  "8774230": {
+   "mllwOnStationDatumFt": 28.95,
+   "nws": {
+    "minor": 31.09,
+    "moderate": 32.09,
+    "major": 33.09
+   }
+  },
+  "8774513": {
+   "mllwOnStationDatumFt": 5.21,
+   "nws": {
+    "minor": 7.42,
+    "moderate": 8.43,
+    "major": 9.42
+   }
+  },
+  "8774770": {
+   "mllwOnStationDatumFt": 6.45,
+   "nws": {
+    "minor": 8.64,
+    "moderate": 9.64,
+    "major": 10.64
+   },
+   "nos": {
+    "minor": 8.47,
+    "moderate": 9.45,
+    "major": 10.67
+   }
+  },
+  "8775132": {},
+  "8775222": {},
+  "8775237": {
+   "mllwOnStationDatumFt": 4.61,
+   "nws": {
+    "minor": 7.24,
+    "moderate": 8.24,
+    "major": 9.24
+   }
+  },
+  "8775241": {
+   "mllwOnStationDatumFt": 24.09,
+   "nws": {
+    "minor": 26.94,
+    "moderate": 27.94,
+    "major": 28.94
+   }
+  },
+  "8775283": {},
+  "8775296": {
+   "mllwOnStationDatumFt": 4.62,
+   "nws": {
+    "minor": 6.95,
+    "moderate": 7.95,
+    "major": 8.95
+   }
+  },
+  "8775792": {
+   "mllwOnStationDatumFt": 2.84,
+   "nws": {
+    "minor": 5.11,
+    "moderate": 6.11,
+    "major": 7.11
+   },
+   "nos": {
+    "minor": 4.92,
+    "moderate": 5.9,
+    "major": 7.12
+   }
+  },
+  "8775870": {
+   "mllwOnStationDatumFt": 20.81,
+   "nws": {
+    "minor": 23.77,
+    "moderate": 24.77,
+    "major": 25.77
+   },
+   "nos": {
+    "minor": 24.18,
+    "moderate": 25.15,
+    "major": 26.38
+   }
+  },
+  "8779280": {},
+  "8779748": {
+   "mllwOnStationDatumFt": 3.63,
+   "nws": {
+    "minor": 6.15,
+    "moderate": 7.16,
+    "major": 8.16
+   }
+  },
+  "8779749": {
+   "mllwOnStationDatumFt": 24.24,
+   "nws": {
+    "minor": 26.97,
+    "moderate": 27.97,
+    "major": 28.72
+   }
+  },
+  "8779770": {
+   "mllwOnStationDatumFt": 3.86,
+   "nws": {
+    "minor": 6.35,
+    "moderate": 7.36,
+    "major": 8.36
+   },
+   "nos": {
+    "minor": 7.29,
+    "moderate": 7.9,
+    "major": 9.12
+   }
+  },
+  "9410170": {
+   "mllwOnStationDatumFt": 3.79,
+   "nws": {
+    "minor": 11.32
+   },
+   "nos": {
+    "minor": 11.38,
+    "moderate": 12.31,
+    "major": 13.58
+   }
+  },
+  "9410230": {
+   "mllwOnStationDatumFt": 4.37,
+   "nws": {
+    "minor": 11.39
+   },
+   "nos": {
+    "minor": 11.55,
+    "moderate": 12.48,
+    "major": 13.75
+   }
+  },
+  "9410660": {
+   "mllwOnStationDatumFt": 3.83,
+   "nws": {
+    "minor": 10.83,
+    "moderate": 11.83
+   },
+   "nos": {
+    "minor": 11.18,
+    "moderate": 12.11,
+    "major": 13.38
+   }
+  },
+  "9410678": {},
+  "9410840": {
+   "mllwOnStationDatumFt": 2.44,
+   "nws": {
+    "minor": 9.45,
+    "moderate": 10.44
+   },
+   "nos": {
+    "minor": 9.72,
+    "moderate": 10.66,
+    "major": 11.92
+   }
+  },
+  "9411340": {
+   "mllwOnStationDatumFt": 3.14,
+   "nws": {
+    "minor": 10.16,
+    "moderate": 11.16
+   }
+  },
+  "9412110": {
+   "mllwOnStationDatumFt": 4.25,
+   "nws": {
+    "minor": 11.28,
+    "moderate": 12.28
+   },
+   "nos": {
+    "minor": 11.43,
+    "moderate": 12.36,
+    "major": 13.63
+   }
+  },
+  "9413450": {
+   "mllwOnStationDatumFt": 3.38,
+   "nos": {
+    "minor": 10.57,
+    "moderate": 11.5,
+    "major": 12.77
+   }
+  },
+  "9414290": {
+   "mllwOnStationDatumFt": 5.98,
+   "nws": {
+    "minor": 13.02
+   },
+   "nos": {
+    "minor": 13.69,
+    "moderate": 14.62,
+    "major": 15.89
+   }
+  },
+  "9414523": {},
+  "9414750": {
+   "mllwOnStationDatumFt": 3.33,
+   "nos": {
+    "minor": 11.83,
+    "moderate": 12.75,
+    "major": 14.03
+   }
+  },
+  "9414863": {},
+  "9415020": {
+   "mllwOnStationDatumFt": 3.96,
+   "nos": {
+    "minor": 11.59,
+    "moderate": 12.52,
+    "major": 13.79
+   }
+  },
+  "9415102": {},
+  "9415144": {
+   "mllwOnStationDatumFt": 3.99,
+   "nos": {
+    "minor": 10.74,
+    "moderate": 11.67,
+    "major": 12.94
+   }
+  },
+  "9416131": {},
+  "9416841": {
+   "mllwOnStationDatumFt": 28.93,
+   "nws": {
+    "minor": 36.81
+   },
+   "nos": {
+    "minor": 36.68,
+    "moderate": 37.61,
+    "major": 38.88
+   }
+  },
+  "9418767": {
+   "mllwOnStationDatumFt": 14.55,
+   "nws": {
+    "minor": 23.3,
+    "moderate": 24.0
+   },
+   "nos": {
+    "minor": 23.32,
+    "moderate": 24.24,
+    "major": 25.52
+   }
+  },
+  "9419750": {
+   "mllwOnStationDatumFt": 3.69,
+   "nws": {
+    "minor": 12.56
+   },
+   "nos": {
+    "minor": 12.48,
+    "moderate": 13.39,
+    "major": 14.68
+   }
+  },
+  "9431647": {
+   "mllwOnStationDatumFt": 23.11,
+   "nos": {
+    "minor": 32.27,
+    "moderate": 33.18,
+    "major": 34.46
+   }
+  },
+  "9432780": {
+   "mllwOnStationDatumFt": 3.76,
+   "nos": {
+    "minor": 13.33,
+    "moderate": 14.24,
+    "major": 15.52
+   }
+  },
+  "9435380": {
+   "mllwOnStationDatumFt": 4.57,
+   "nws": {
+    "minor": 16.61,
+    "moderate": 19.11
+   },
+   "nos": {
+    "minor": 14.88,
+    "moderate": 15.78,
+    "major": 17.08
+   }
+  },
+  "9437540": {},
+  "9439040": {
+   "mllwOnStationDatumFt": 2.23,
+   "nws": {
+    "minor": 14.24,
+    "moderate": 16.74
+   },
+   "nos": {
+    "minor": 12.83,
+    "moderate": 13.73,
+    "major": 15.03
+   }
+  },
+  "9439099": {
+   "mllwOnStationDatumFt": 1.01,
+   "nws": {
+    "minor": 11.89,
+    "major": 12.89
+   }
+  },
+  "9439201": {
+   "mllwOnStationDatumFt": 1.8,
+   "nws": {
+    "minor": 15.49,
+    "moderate": 17.99,
+    "major": 20.98
+   }
+  },
+  "9440083": {
+   "mllwOnStationDatumFt": 1.65,
+   "nws": {
+    "minor": 15.87,
+    "moderate": 19.88,
+    "major": 24.88
+   }
+  },
+  "9440357": {
+   "mllwOnStationDatumFt": 7.83,
+   "nws": {
+    "minor": 20.0,
+    "moderate": 23.0,
+    "major": 25.0
+   }
+  },
+  "9440422": {
+   "mllwOnStationDatumFt": 2.33,
+   "nws": {
+    "minor": 13.78,
+    "moderate": 15.28,
+    "major": 18.28
+   }
+  },
+  "9440569": {},
+  "9440581": {},
+  "9440910": {
+   "mllwOnStationDatumFt": 4.52,
+   "nws": {
+    "minor": 15.54,
+    "moderate": 19.04
+   },
+   "nos": {
+    "minor": 15.44,
+    "moderate": 16.34,
+    "major": 17.64
+   }
+  },
+  "9441102": {
+   "mllwOnStationDatumFt": 3.0,
+   "nws": {
+    "minor": 13.94,
+    "moderate": 14.39,
+    "major": 14.84
+   }
+  },
+  "9442396": {
+   "mllwOnStationDatumFt": 5.17,
+   "nws": {
+    "minor": 16.28
+   }
+  },
+  "9443090": {
+   "mllwOnStationDatumFt": 2.0,
+   "nws": {
+    "minor": 12.58
+   },
+   "nos": {
+    "minor": 11.92,
+    "moderate": 12.82,
+    "major": 14.11
+   }
+  },
+  "9444090": {
+   "mllwOnStationDatumFt": 30.31,
+   "nws": {
+    "minor": 39.48
+   },
+   "nos": {
+    "minor": 39.3,
+    "moderate": 40.22,
+    "major": 41.5
+   }
+  },
+  "9444900": {
+   "mllwOnStationDatumFt": 3.36,
+   "nws": {
+    "minor": 14.73,
+    "moderate": 15.18
+   },
+   "nos": {
+    "minor": 13.86,
+    "moderate": 14.76,
+    "major": 16.06
+   }
+  },
+  "9445958": {
+   "mllwOnStationDatumFt": 11.38,
+   "nws": {
+    "minor": 25.5,
+    "moderate": 26.14,
+    "major": 26.54
+   }
+  },
+  "9446484": {
+   "mllwOnStationDatumFt": 0.62,
+   "nws": {
+    "minor": 14.69,
+    "moderate": 15.39,
+    "major": 15.79
+   }
+  },
+  "9447130": {
+   "mllwOnStationDatumFt": 7.94,
+   "nws": {
+    "minor": 21.4,
+    "moderate": 22.3,
+    "major": 22.7
+   },
+   "nos": {
+    "minor": 21.39,
+    "moderate": 22.26,
+    "major": 23.59
+   }
+  },
+  "9449424": {
+   "mllwOnStationDatumFt": 6.34,
+   "nws": {
+    "minor": 17.34,
+    "moderate": 18.34,
+    "major": 19.34
+   },
+   "nos": {
+    "minor": 17.5,
+    "moderate": 18.39,
+    "major": 19.69
+   }
+  },
+  "9449880": {
+   "mllwOnStationDatumFt": 3.85,
+   "nws": {
+    "minor": 13.36,
+    "moderate": 13.86,
+    "major": 14.36
+   },
+   "nos": {
+    "minor": 13.56,
+    "moderate": 14.47,
+    "major": 15.76
+   }
+  },
+  "9450460": {
+   "mllwOnStationDatumFt": 6.19,
+   "nws": {
+    "minor": 27.19,
+    "moderate": 28.19,
+    "major": 29.19
+   }
+  },
+  "9451054": {
+   "mllwOnStationDatumFt": 3.76,
+   "nws": {
+    "minor": 16.76,
+    "moderate": 17.76,
+    "major": 18.18
+   }
+  },
+  "9451600": {
+   "mllwOnStationDatumFt": 4.52,
+   "nws": {
+    "minor": 17.52,
+    "moderate": 19.52,
+    "major": 21.52
+   }
+  },
+  "9452210": {
+   "mllwOnStationDatumFt": 3.15,
+   "nws": {
+    "minor": 26.66,
+    "moderate": 28.16,
+    "major": 31.15
+   }
+  },
+  "9452400": {
+   "mllwOnStationDatumFt": 1.98,
+   "nws": {
+    "minor": 27.99,
+    "moderate": 28.98
+   }
+  },
+  "9452634": {},
+  "9453220": {
+   "mllwOnStationDatumFt": 1.19,
+   "nws": {
+    "minor": 15.19,
+    "moderate": 15.69,
+    "major": 16.19
+   }
+  },
+  "9454050": {},
+  "9454240": {},
+  "9455090": {},
+  "9455500": {},
+  "9455760": {},
+  "9455920": {},
+  "9457292": {},
+  "9457804": {},
+  "9459450": {},
+  "9459881": {},
+  "9461380": {},
+  "9461710": {},
+  "9462450": {},
+  "9462620": {},
+  "9463502": {},
+  "9464212": {
+   "mllwOnStationDatumFt": 1.44,
+   "nws": {
+    "minor": 8.47,
+    "moderate": 11.48
+   }
+  },
+  "9468333": {},
+  "9468756": {},
+  "9491094": {},
+  "9497645": {},
+  "9751364": {},
+  "9751381": {},
+  "9751401": {
+   "mllwOnStationDatumFt": 34.08,
+   "nos": {
+    "minor": 36.46,
+    "moderate": 37.44,
+    "major": 38.66
+   }
+  },
+  "9751639": {
+   "mllwOnStationDatumFt": 5.25,
+   "nos": {
+    "minor": 7.71,
+    "moderate": 8.69,
+    "major": 9.91
+   }
+  },
+  "9752235": {},
+  "9752695": {},
+  "9753216": {},
+  "9755371": {
+   "mllwOnStationDatumFt": 3.39,
+   "nws": {
+    "minor": 5.89
+   },
+   "nos": {
+    "minor": 6.66,
+    "moderate": 7.63,
+    "major": 8.86
+   }
+  },
+  "9759110": {
+   "mllwOnStationDatumFt": 3.58,
+   "nos": {
+    "minor": 5.91,
+    "moderate": 6.89,
+    "major": 8.11
+   }
+  },
+  "9759394": {},
+  "9759938": {}
+ }
+}

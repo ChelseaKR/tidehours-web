@@ -50,6 +50,13 @@ def parse_now(text: str | None) -> dt.datetime:
     return now
 
 
+def _states(text: str | None) -> set[str] | None:
+    """The state codes `--states` names, or None for every state."""
+    if not text:
+        return None
+    return {s.strip().upper() if s.strip() != "other" else "other" for s in text.split(",")}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tidehours")
     ap.add_argument("--out", type=Path, required=True)
@@ -118,14 +125,11 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"custom calendar: {err}") from err
     started = time.monotonic()
     cat = catalog.load()
-    states = None
-    if args.states:
-        states = {s.strip().upper() if s.strip() != "other" else "other" for s in args.states.split(",")}
     cfg = site.Config(
         args.base_url,
         args.ga4_id,
         args.app_store_url,
-        states,
+        _states(args.states),
         args.amazon_tag,
         args.print_shop_url,
         args.booklets,

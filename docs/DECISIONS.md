@@ -4672,11 +4672,10 @@ run's highest tide). The English king-tide page gains one sentence with one link
 each state calendar one sentence with one link under its "When are the king tides" box. Nothing is
 computed that the pages do not already show: the feeds are the runs `kingtides.py` ranks.
 
-**Off by default.** `Config.king_feeds` is False and `publish.yml` does not pass the flag, so the live
-site is unchanged: no file, no sentence, byte for byte (`tests/test_king_feeds.py` holds that, and a
-build of this branch without the flag was compared with a build of `main`). Turning it on is the flag in
-`publish.yml` on both the build and `check_site.py`, after the owner approves the words in
-`copy/king_feeds.json`.
+**Off by default.** `Config.king_feeds` is False, and a build without the flag has no feed file and no
+sentence, byte for byte (`tests/test_king_feeds.py` holds that, and a build of this branch without the
+flag was compared with a build of `main`). `publish.yml` passes the flag to both the build and
+`check_site.py`.
 
 **How an event is written.**
 - `DTSTART` is the high tide's instant in UTC, so there is no VTIMEZONE to get wrong and every app
@@ -4720,11 +4719,16 @@ control for each rule, each asserting the sabotage changed the build.
 
 **For the app:** nothing changes. The app keeps the seven-day table, favorites and widgets.
 
-## 0079: Flood levels on station pages, and the one observation on the site: the live gauge reading (owner asked for a local draft, 2026-12-16; OFF, WORDING AND BOTH SWITCHES AWAITING HER APPROVAL)
+## 0079: Flood levels on station pages, and the one observation on the site: the live gauge reading (owner, 2026-12-16; flood levels on, the live reading off)
+
+**Status: on 2026-12-16 the owner approved the flood levels words ("Approve flood levels"), with the National
+Weather Service's levels where they exist and NOAA's at the other 16 stations, heights compared as printed,
+and advisories as a link only. `publish.yml` passes `--flood` to the build and to `check_site.py`. The live
+gauge reading (`--live-water`) stays off: its words and the Content-Security-Policy change are not approved.**
 
 On 2026-12-16 the owner asked for a local draft of "live water and flooding" on station pages, in three
 parts: flood thresholds, observed against predicted water level, and National Weather Service coastal
-flood advisories (scope only). Nothing here is on: both switches default to off, and with them off the
+flood advisories (scope only). Both switches default to off, and with them off the
 build is byte for byte the build before this change (measured on the full site, 3,760 pages,
 `--now 2026-11-01T11:20:00Z`, `diff -r`).
 

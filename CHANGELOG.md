@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- The page of each station with harmonic constants of its own and no town
+  calendar (1,193 pages) carries one sentence and one plain link to the
+  made-to-order tide calendar in the Tide Hours shop on Etsy, counted as
+  `shop_click`. The tide calendars page carries a sentence of its own with
+  the same link, for a town it does not list. The privacy page's shop
+  section says "many station pages" (DECISIONS 0077).
 - Every Amazon link to a Tide Hours book carries the Associates tag
   `tidehours-20`: `https://www.amazon.com/dp/ASIN?tag=tidehours-20`, with
   `rel="sponsored nofollow noopener"` and Amazon's disclosure next to the

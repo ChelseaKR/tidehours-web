@@ -4582,3 +4582,76 @@ new rel. The other Amazon rules (0016) are unchanged.
 paragraph, the gifts sentence's suffix and the privacy words.
 
 **For the app:** nothing changes. Amazon links stay on the website only.
+
+## 0077: Station pages and the tide calendars page link to the made-to-order tide calendar (2026-12-16)
+
+**Status: prepared at the owner's request on 2026-12-16 ("Prepare the link", then "Add it there too"
+for the tide calendars page). She approved the two sentences and the privacy words below on 2026-12-16
+("Approve all").**
+
+**Why.** The shop sells printable calendars for 40 towns, and a station page links to its own town's
+calendar (0035). The other station pages link to no calendar, though the shop has one listing that is
+made for any U.S. coast town a buyer names (Etsy listing 4620608762, live at the time of writing, with
+up to 20 of the buyer's own dates marked). Nothing on this site links to it. A station's own page is
+the best-matched place to say that a calendar can be made for that station. Each click is counted, so
+the link also feeds the 2026-11-18 rule for revisiting a checkout on this site (100 clicks to Etsy a
+month, two months running). The listing was not fetched for this change.
+
+**The file.** `src/tidehours/copy/custom_calendar.json` holds the listing id, the calendar's year, the
+link text and the two halves of each of the two sentences. `custom.py` refuses anything else: an address in place
+of an id, a title other than "Custom Tide Calendar" and the year, a price, a link or a claim word in
+the sentence. An empty listing id turns the link off, and the build is then byte for byte what it was.
+
+**The sentence.** "A printable 2027 tide calendar can be made to order for this station, with up to 20
+of your own dates marked on it, in the Tide Hours shop on Etsy: Custom Tide Calendar 2027." with the
+title as the link. The link is exactly `https://www.etsy.com/listing/4620608762` with `rel="noopener"`,
+as in 0035: no slug, no query string, no tracking parameter, no click event of its own, no price, image
+or claim, and nothing in JSON-LD, the sitemap, robots.txt or llms.txt. The markup is
+`templates/_custom_calendar.html.jinja`.
+
+**Where it shows.** On the page of a station with harmonic constants of its own and no town calendar
+showing, in the place the town calendar's sentence takes: after any booklet sentence, before any
+poster or tide rings sentence. That is 1,193 of the 3,256 station pages today. A subordinate station's
+page does not carry it: its tides are estimated from another station's, and the made-to-order
+calendar's check against NOAA is made station by station at order time. Hull, the one subordinate
+station with a town calendar, keeps that calendar's sentence. The sentence leaves a page when the
+calendar's year is over on the station's own date, so it is gone with the builds of January 1, 2028
+unless the file is given the next year's listing.
+
+**The tide calendars page.** In the 30 days to 2026-12-15, 10 of the site's 15 clicks to Etsy came
+from the tide calendars page and none from a station page, and station pages had 74 sessions. So the
+page that lists the town calendars (0037) carries a sentence of its own, right after its two opening
+paragraphs: "For a town that is not listed here, a printable 2027 tide calendar can be made to order,
+with up to 20 of your own dates marked on it: Custom Tide Calendar 2027." with the same plain link. It
+shows while any station page of the build carries the station sentence, and `check_printables` holds
+it to exactly one, word for word, in that place (`_check_page_custom`).
+
+**Open for the owner.** Along the Gulf of Mexico the tide turns slowly, and the order tool's
+one-minute rule against NOAA refused two Galveston stations in the 2026-12-01 trial. The sentence
+shows on Gulf stations too, as the listing itself says any U.S. coast town; an order the tool refuses
+would have to be declined or made under a wider rule. Leaving the Gulf states out is a one-line change
+if she prefers it.
+
+**Privacy page.** With this link on, far more station pages link to Etsy than the towns with a product
+of their own, so the shop section's list of pages ends "and many station pages" in place of "the
+station pages of towns with a printable calendar, poster or tide rings art print". As published it
+would read: "The home, About and king tides pages, the tide calendars and posters page, the tide gifts
+page, the moon calendar page, and many station pages, link to the Tide Hours shop on Etsy. This site
+sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
+`gifts.shop_notice` composes it; with the link off the words are as before.
+
+**Clicks.** With GA4 on, a page that links to Etsy already carries the one `shop_click` handler
+(0057), which sends `link_kind` "listing" and never the address. Nothing about the handler changes;
+it now sits on these station pages too, and on no page without an Etsy link.
+
+**Checks.** `scripts/check_site.py` works out the pages due the sentence from the catalog, the calendar
+list and each page's own date (`custom_pages`) and holds it to the town calendar sentence's rules
+(`_check_custom`): exactly one on each due page and none elsewhere, one link with exactly the listing's
+address and `rel="noopener"`, no click event, the sentence word for word, between the tide tables and
+the closing notes, after any booklet sentence and before any poster or tide rings sentence, and never
+beside a town calendar's sentence. `tests/test_station_custom_calendar.py` proves each rule can fail.
+The other tests build with the link off (`tests/conftest.py`), as they do for the gift list.
+
+**Reversible.** Yes: set `"listing": ""` in `copy/custom_calendar.json`.
+
+**For the app:** nothing changes. Shop links stay on the website only.

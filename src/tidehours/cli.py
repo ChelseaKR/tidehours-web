@@ -36,7 +36,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import affiliate, booklets, calendars, catalog, gifts, posters, printshop, site
+from . import affiliate, booklets, calendars, catalog, custom, gifts, posters, printshop, site
 
 
 def parse_now(text: str | None) -> dt.datetime:
@@ -62,6 +62,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--calendars", type=Path, help="a calendar list to use in place of copy/calendars.json (tests)")
     ap.add_argument("--posters", type=Path, help="a poster list to use in place of copy/posters.json (tests)")
     ap.add_argument("--gifts", type=Path, help="a gift list to use in place of copy/gifts.json (tests)")
+    ap.add_argument(
+        "--custom-calendar",
+        type=Path,
+        help="a made-to-order calendar file to use in place of copy/custom_calendar.json (tests)",
+    )
     ap.add_argument(
         "--state-books", type=Path, help="a state book list to use in place of copy/state_books.json (tests)"
     )
@@ -99,6 +104,10 @@ def main(argv: list[str] | None = None) -> int:
         gifts.load(args.gifts)
     except (OSError, ValueError) as err:
         raise SystemExit(f"gifts: {err}") from err
+    try:
+        custom.load(args.custom_calendar)
+    except (OSError, ValueError) as err:
+        raise SystemExit(f"custom calendar: {err}") from err
     started = time.monotonic()
     cat = catalog.load()
     states = None
@@ -116,6 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         args.posters,
         args.gifts,
         state_books_file=args.state_books,
+        custom_calendar_file=args.custom_calendar,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

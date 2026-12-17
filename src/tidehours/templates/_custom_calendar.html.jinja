@@ -1,0 +1,9 @@
+{#
+  The link to the made-to-order tide calendar in the Tide Hours shop on Etsy
+  (docs/DECISIONS.md 0077). station.html.jinja includes this only on the
+  page of a station with harmonic constants of its own and no town calendar
+  showing (0035), while the calendar's year is not over, where the town
+  calendar's sentence would be. One sentence, one plain link: no slug, no
+  query string, no price, no claim, no image and no click event.
+#}
+<p class="custom-calendar" data-custom-calendar="{{ custom_calendar.listing }}">{{ custom_calendar.before }} <a href="{{ custom_calendar.url }}" rel="{{ custom_calendar.rel }}">{{ custom_calendar.title }}</a>{{ custom_calendar.after }}</p>

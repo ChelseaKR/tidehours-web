@@ -602,6 +602,7 @@ def shop_notice(
     gift_etsy: bool,
     moon_etsy: bool = False,
     rings_etsy: bool = False,
+    custom_etsy: bool = False,
 ) -> dict[str, str] | None:
     """The privacy page's words about the links to Etsy. Without an Etsy
     link on this page or a tide rings link on a station page,
@@ -611,8 +612,12 @@ def shop_notice(
     calendar (0069), and the station pages of towns with a printable
     calendar, poster or tide rings art print, by what they link to (0073).
     `which` is printables.kind's value; `rings_etsy` is whether a station
-    page of this build links to a tide rings print."""
-    if not gift_etsy and not rings_etsy:
+    page of this build links to a tide rings print. With `custom_etsy`, a
+    station page of this build links to the made-to-order calendar (0077):
+    far more station pages than the towns with a product of their own link
+    to Etsy then, so the sentence names "many station pages" in place of
+    those towns' pages."""
+    if not gift_etsy and not rings_etsy and not custom_etsy:
         return printables.notice(which, print_shop)
     text = _copy()
     plural = ""
@@ -628,7 +633,13 @@ def shop_notice(
         *([f"the tide {plural} page"] if which else []),
         *(["the tide gifts page"] if gift_etsy else []),
         *(["the moon calendar page"] if moon_etsy else []),
-        *([f"the station pages of towns with a printable {one}"] if one else []),
+        *(
+            ["many station pages"]
+            if custom_etsy
+            else [f"the station pages of towns with a printable {one}"]
+            if one
+            else []
+        ),
     ]
     joined = places[0] if len(places) == 1 else _join(places) if len(places) == 2 else ", ".join(places[:-1])
     if len(places) > 2:

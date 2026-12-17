@@ -9,7 +9,9 @@
   one sentence with one link to it (0075), the book's own page with Tide
   Hours' Associates tag (0076): no other query parameter, no price, no
   claim and no click event. Amazon's disclosure comes once, before the
-  first state section, while any state shows a book.
+  first state section, while any state shows a book. After the two opening
+  paragraphs, one sentence with one plain link to the made-to-order
+  calendar (0077), while a station page carries that calendar's sentence.
 -#}
 {% block title %}{{ listing.title }} | Tide Hours{% endblock %}
 {% block description %}{{ listing.description }}{% endblock %}
@@ -17,6 +19,9 @@
 <h1>{{ listing.heading }}</h1>
 <p class="lead">{{ listing.intro }}</p>
 <p>{{ listing.how }}</p>
+{% if custom_calendar %}
+<p class="custom-calendar-page" data-custom-calendar="{{ custom_calendar.listing }}">{{ custom_calendar.before }} <a href="{{ custom_calendar.url }}" rel="{{ custom_calendar.rel }}">{{ custom_calendar.title }}</a>{{ custom_calendar.after }}</p>
+{% endif %}
 {% if listing.books %}
 <p class="state-book-disclosure">{{ listing.disclosure }}</p>
 {% endif %}

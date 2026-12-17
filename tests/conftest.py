@@ -7,7 +7,13 @@ link. The tests that are about other things build without it: for the
 whole session, `gifts.load()` with no path reads an empty list.
 tests/test_gifts.py names the committed list with `--gifts` wherever it
 means the site as published, as tests/test_site.py names empty calendar and
-poster lists so that its tests stay about the site without them."""
+poster lists so that its tests stay about the site without them.
+
+The made-to-order calendar (docs/DECISIONS.md 0077) puts a sentence on the
+page of every station with harmonic constants of its own, so it is off for
+the session in the same way: `custom.load()` with no path reads a file
+with an empty listing id. tests/test_station_custom_calendar.py names its
+own file, or the committed one, with `--custom-calendar`."""
 
 from __future__ import annotations
 
@@ -16,13 +22,19 @@ from pathlib import Path
 
 import pytest
 
-from tidehours import gifts
+from tidehours import custom, gifts
 
 
 @pytest.fixture(scope="session", autouse=True)
 def no_gifts_unless_named(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     empty = tmp_path_factory.mktemp("no-gifts") / "gifts.json"
     empty.write_text('{"gifts": []}', encoding="utf-8")
+    off = empty.with_name("custom_calendar.json")
+    off.write_text(
+        '{"listing": "", "year": 2027, "title": "", "before": "", "after": "", "pageBefore": "", "pageAfter": ""}',
+        encoding="utf-8",
+    )
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(gifts, "LIST", empty)
+        mp.setattr(custom, "LIST", off)
         yield empty

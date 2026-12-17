@@ -7,7 +7,7 @@
               [--print-shop-url https://www.etsy.com/shop/...]
               [--booklets booklets.json] [--calendars calendars.json]
               [--posters posters.json] [--gifts gifts.json]
-              [--state-books state_books.json]
+              [--state-books state_books.json] [--king-feeds]
 
 `--now` pins the clock (tests and reproducible builds); without it the
 build uses the current time. `--amazon-tag` turns on the Amazon links on
@@ -23,7 +23,9 @@ for the printable posters there, src/tidehours/copy/posters.json (0037),
 and `--gifts` for the other products the tide gifts page lists,
 src/tidehours/copy/gifts.json (0041), and `--state-books` for the book
 the tide calendars page names under each state,
-src/tidehours/copy/state_books.json (0075).
+src/tidehours/copy/state_books.json (0075). `--king-feeds` turns on the
+king-tide calendar feeds and their sentences (0081); without it, the
+default, there are none.
 Each station's "today" is its own local date at that instant. Nothing is fetched: the NOAA data is committed in
 src/tidehours/data/ (scripts/refresh_data.py refreshes it).
 """
@@ -70,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--state-books", type=Path, help="a state book list to use in place of copy/state_books.json (tests)"
     )
+    ap.add_argument("--king-feeds", action="store_true", help="write the king-tide calendar feeds (.ics)")
     ap.add_argument(
         "--previous",
         type=Path,
@@ -126,6 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         args.gifts,
         state_books_file=args.state_books,
         custom_calendar_file=args.custom_calendar,
+        king_feeds=args.king_feeds,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

@@ -29,6 +29,7 @@ dev = [
     "ruff>=0.15.0",
     "mypy>=1.18",
     "pip-audit>=2.7",
+    "icalendar>=7.0",
 ]
 
 [tool.ruff]

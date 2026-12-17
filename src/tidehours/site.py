@@ -31,6 +31,7 @@ from . import (
     custom,
     gifts,
     indexnow,
+    kingfeeds,
     kingtides,
     ktformat,
     llms,
@@ -383,6 +384,9 @@ class Config:
     # default) reads the committed list, copy/state_books.json; a test
     # passes its own (docs/DECISIONS.md 0075).
     state_books_file: Path | None = None
+    # The king-tide calendar feeds (kingfeeds.py). False (the default) means
+    # off: no .ics file and no sentence on any page (docs/DECISIONS.md 0081).
+    king_feeds: bool = False
 
 
 @dataclass
@@ -1345,6 +1349,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "king_shop_towns": printables.state_lines(calendar_of, poster_of, by_id),
         # The king-tide print sentences inside those Prints sections (0058).
         "king_prints": printshop.king_prints(shop, cat, kt["seasons"]),
+        "king_feeds": kingfeeds.sentences(cfg.king_feeds, base),
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
         "retrieved": cat.retrieved,
@@ -1621,6 +1626,8 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
     for f in STATIC_FILES:
         shutil.copyfile(STATIC_DIR / f, out / f)
     (out / "lastmod.json").write_text(page_manifest(pages), encoding="utf-8")
+    if cfg.king_feeds:
+        kingfeeds.write(out, cat, king_tide_context(cat), base)
     # The home page's find list (0040), fetched only when someone uses the box.
     (out / "places.json").write_text(places_json(stations, place_names()), encoding="utf-8")
     # The IndexNow ownership file (indexnow.py), served from the domain's

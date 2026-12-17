@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from jinja2 import Environment, PackageLoader, StrictUndefined, Template, select_autoescape
@@ -43,9 +44,10 @@ from . import (
     rings,
     schema,
     subordinate,
+    tideclock,
 )
 from .catalog import DATA_DIR, STATE_NAMES, Catalog, Station, tidy_name
-from .days import Day, feet, local_today, long_date, short_date, station_day
+from .days import Day, feet, local_midnight, local_today, long_date, short_date, station_day
 from .engine import Offsets
 from .zones import UNKNOWN as ZONE_UNKNOWN
 from .zones import label as zone_label
@@ -394,6 +396,12 @@ class Config:
     flood: bool = False
     live_water: bool = False
     flood_file: Path | None = None
+    # The tide clock page, and each station page's tide clock section and
+    # clock face. False (the default) means off: none of them, and no link
+    # (docs/DECISIONS.md 0082). `tide_clock_file` None reads the committed
+    # data/tideclock.json; a test passes its own.
+    tide_clock: bool = False
+    tide_clock_file: Path | None = None
 
 
 @dataclass
@@ -1289,6 +1297,48 @@ def gifts_page(page: Callable[..., None], listing: dict[str, Any] | None) -> Non
         page(gifts.PATH, "gifts.html.jinja", gifts_page=listing)
 
 
+def tide_clock_rows(table: tideclock.Table, states: list[State]) -> list[tideclock.StateRow]:
+    """The tide clock page's line for each state with a measured station,
+    by state name (docs/DECISIONS.md 0082)."""
+    rows = []
+    for st in states:
+        ids = [s.id for r in st.regions for s in r.stations] + [s.id for s in st.unregioned]
+        row = tideclock.state_row(table, st.code, st.name, st.path, ids)
+        if row is not None:
+            rows.append(row)
+    return sorted(rows, key=lambda r: (r.code == OTHER, r.name))
+
+
+def tide_clock_page(
+    page: Callable[..., None], table: tideclock.Table | None, states: list[State], stations: list[Station]
+) -> None:
+    """The tide clock page, when the switch is on (docs/DECISIONS.md 0082)."""
+    if table is None:
+        return
+    page(
+        tideclock.PATH,
+        "tide_clock.html.jinja",
+        clock_rows=tide_clock_rows(table, states),
+        clock_year=table.year,
+        clock_count=sum(1 for s in stations if s.id in table.by_id),
+        verdicts=tideclock.VERDICTS,
+    )
+
+
+def tide_clock_station(table: tideclock.Table | None, cat: Catalog, s: Station, first: dt.date) -> dict[str, Any]:
+    """What a station page's tide clock section needs: the measurement it
+    shows, the last tide before the page's first day for the clock face,
+    and the year measured; all None with the switch off (0082)."""
+    if table is None:
+        return {"tide_clock": None, "clock_before": None, "clock_year": None}
+    zone = ZoneInfo(s.tz)
+    return {
+        "tide_clock": tideclock.shown(table, s.id, s.reference_id),
+        "clock_before": tideclock.before(cat.predictor(s.id), local_midnight(first, zone), zone),
+        "clock_year": table.year,
+    }
+
+
 def selected(cat: Catalog, cfg: Config) -> list[Station]:
     """The stations this build makes pages for."""
     return [s for s in cat.stations if cfg.states is None or (s.state or OTHER) in cfg.states]
@@ -1335,6 +1385,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
     gauges, flood_retrieved = flood.load(cfg.flood_file) if cfg.flood else ({}, "")
     flood_text = flood.copy() if cfg.flood else {}
+    clock_table = tideclock.load(cfg.tide_clock_file) if cfg.tide_clock else None
     base = cfg.base_url if cfg.base_url.endswith("/") else cfg.base_url + "/"
     common: dict[str, Any] = {
         "ui": {lang: kt["copy"][lang]["chrome"] for lang in ("en", "es")},
@@ -1361,6 +1412,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "king_feeds": kingfeeds.sentences(cfg.king_feeds, base),
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
+        "tide_clock_link": tideclock.LINK if cfg.tide_clock else None,
         "retrieved": cat.retrieved,
         "built": now.astimezone(dt.UTC).date().isoformat(),
         "station_count": len(cat.stations),
@@ -1409,6 +1461,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     printables_page(page, calendar_of, poster_of, by_id, state_book_of, next(iter(custom_of.values()), None))
     gifts_page(page, gift_page)
     page(moon.PATH, "moon.html.jinja", moon_page=moon_page, schema_nodes=schema.moon_nodes(base, moon.PATH, moon_page))
+    tide_clock_page(page, clock_table, states, stations)
     for lang in ("en", "es"):
         page(
             "king-tides/" if lang == "en" else "es/king-tides/",
@@ -1531,6 +1584,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             rings=rings.block(rings_of.get(s.id)),
             flood=flood_levels,
             live=live,
+            **tide_clock_station(clock_table, cat, s, days[0].date),
             **twin,
         )
     return pages
@@ -1627,6 +1681,7 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
         "printables": printables.link(printed),
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
+        "tide_clock_link": tideclock.LINK if cfg.tide_clock else None,
         "retrieved": cat.retrieved,
         "built": built,
         "station_count": len(cat.stations),

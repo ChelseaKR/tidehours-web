@@ -45,11 +45,16 @@ constants for the highs and lows of the first 30 minutes of the next
     uv run python scripts/share_image.py --fonts DIR --logo PNG --out share.html   # the share image's page, drawn once with Chrome (DECISIONS 0042)
     uv run python scripts/refresh_data.py --app-checkout ~/portfolio/tide-app   # refresh NOAA data (network)
     uv run python scripts/fetch_golden.py [--month | --add | --year-boundary]    # refresh the NOAA fixtures (network)
+    uv run python scripts/refresh_tide_clock.py   # recompute data/tideclock.json from stations.json (no network, about 35 s; DECISIONS 0082)
 
 Build options: `--now` (pin the clock), `--states CA,OR,WA` (a subset),
 `--base-url`, `--ga4-id` (empty: no analytics), `--app-store-url`,
 `--flood` and `--live-water` (flood levels and the live gauge reading on
 station pages, both off unless given; DECISIONS 0079),
+`--tide-clock` (the tide clock page and each station page's tide clock
+section and clock face, off unless given; `--tide-clock-data FILE` names
+measurements in place of `src/tidehours/data/tideclock.json`, for tests;
+DECISIONS 0082),
 `--amazon-tag` (empty: no Amazon links; DECISIONS 0016), `--print-shop-url`
 (empty: no link to the print shop; DECISIONS 0029), `--booklets FILE` (a
 list of printed booklets in place of `src/tidehours/copy/booklets.json`,

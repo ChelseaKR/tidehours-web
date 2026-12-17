@@ -8,6 +8,7 @@
               [--booklets booklets.json] [--calendars calendars.json]
               [--posters posters.json] [--gifts gifts.json]
               [--state-books state_books.json] [--king-feeds]
+              [--tide-clock] [--tide-clock-data tideclock.json]
 
 `--now` pins the clock (tests and reproducible builds); without it the
 build uses the current time. `--amazon-tag` turns on the Amazon links on
@@ -25,7 +26,11 @@ src/tidehours/copy/gifts.json (0041), and `--state-books` for the book
 the tide calendars page names under each state,
 src/tidehours/copy/state_books.json (0075). `--king-feeds` turns on the
 king-tide calendar feeds and their sentences (0081); without it, the
-default, there are none.
+default, there are none. `--tide-clock` turns on the tide clock page and
+the tide clock section on station pages (0082); without it, the default,
+there is neither. `--tide-clock-data` names a tide clock file to use in
+place of the committed one, src/tidehours/data/tideclock.json; it is for
+tests.
 Each station's "today" is its own local date at that instant. Nothing is fetched: the NOAA data is committed in
 src/tidehours/data/ (scripts/refresh_data.py refreshes it).
 """
@@ -83,6 +88,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--flood", action="store_true", help="flood levels on station pages (DECISIONS 0079)")
     ap.add_argument("--live-water", action="store_true", help="the live gauge reading; needs --flood")
     ap.add_argument("--flood-data", type=Path, help="a flood file to use in place of data/flood.json (tests)")
+    ap.add_argument(
+        "--tide-clock", action="store_true", help="the tide clock page and station sections (DECISIONS 0082)"
+    )
+    ap.add_argument(
+        "--tide-clock-data", type=Path, help="a tide clock file to use in place of data/tideclock.json (tests)"
+    )
     ap.add_argument(
         "--previous",
         type=Path,
@@ -142,6 +153,8 @@ def main(argv: list[str] | None = None) -> int:
         flood=args.flood,
         live_water=args.live_water,
         flood_file=args.flood_data,
+        tide_clock=args.tide_clock,
+        tide_clock_file=args.tide_clock_data,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

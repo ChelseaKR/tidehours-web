@@ -177,6 +177,18 @@ table.events { border-collapse: collapse; width: 100%; margin-block: 0.4rem; fon
 .table-scroll { overflow-x: auto; position: relative; }
 .note { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
 
+/* The clock face on station pages (docs/DECISIONS.md 0082). */
+.clock-face { margin: 0.8rem 0 0; display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 1rem; align-items: center; }
+.clock-face[hidden] { display: none; }
+.clock-face svg { width: 100%; height: auto; }
+.clock-face figcaption { color: var(--muted); }
+.clock-face #tide-clock-text { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cf-rim { fill: var(--surface); stroke: var(--brand); stroke-width: 3; }
+.cf-ticks line { stroke: var(--datum); stroke-width: 2; }
+.cf-label { fill: var(--fg); font: 600 15px var(--serif); }
+.cf-side { fill: var(--muted); font: 12px var(--sans); }
+.cf-hand { stroke: var(--brand); stroke-width: 5; stroke-linecap: round; }
+.cf-hub { fill: var(--brand); }
 .chart { margin: 0.6rem 0 0; }
 .tide-chart { display: block; width: 100%; height: auto; }
 .tide-chart .curve { fill: none; stroke: var(--curve); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }

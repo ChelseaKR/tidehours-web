@@ -40,7 +40,9 @@ echo "== build the site"
 # sections (about, the king-tide hub and state calendars) and the footer's
 # analytics opt-out as published; Google Analytics is blocked below. The
 # king-tide feeds and the flood levels are on, as in publish.yml.
-(cd "$root" && uv run --frozen tidehours --out "$work/site" --now 2026-11-01T11:20:00Z --print-shop-url https://www.etsy.com/shop/TideHoursCheck --ga4-id G-SITECHECKS --king-feeds --flood)
+# The tide clock page and station sections are on too, as there (docs/
+# DECISIONS.md 0082).
+(cd "$root" && uv run --frozen tidehours --out "$work/site" --now 2026-11-01T11:20:00Z --print-shop-url https://www.etsy.com/shop/TideHoursCheck --ga4-id G-SITECHECKS --king-feeds --flood --tide-clock)
 
 pages_file="$work/pages.txt"
 (cd "$root" && uv run --frozen python scripts/site_sample.py "$work/site" > "$pages_file")

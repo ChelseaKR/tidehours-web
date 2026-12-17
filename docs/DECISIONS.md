@@ -4957,3 +4957,38 @@ tide clock pages together have under 500 impressions in 28 days or none ranks be
 **Reversible.** Yes: take `--tide-clock` out of both commands in `publish.yml`.
 
 **For the app:** nothing changes. The app does not show a tide clock or this measurement.
+
+## 0083: Three drawings on the About page, computed (owner, 2026-12-17)
+
+The About page explained the method in words only. The owner asked for
+graphics on it on 2026-12-17.
+
+**What.** Three drawings, each the engine's own numbers for a fixed day
+(San Francisco, 2026-11-10 and 11), so the page is the same from build to
+build and its sitemap lastmod does not move:
+
+- **A tide as a sum of waves**, in The method: San Francisco's four
+  largest constituents by the year's amplitude (M2, K1, O1, S2), each drawn
+  alone, and the sum of all 33, over two days. `aboutfigs.contributions`
+  gives each constituent's part; a test holds their sum plus the mean level
+  to `HarmonicPredictor.heights` within 1e-9 ft, and fails without the
+  largest one.
+- **A subordinate station**, after it: San Francisco's highs and lows for
+  one day and the same ones at Napa (station 9415623) after NOAA's
+  corrections, 2 h 5 min and 2 h 37 min later, highs times 1.22 and lows
+  times 0.9. A test holds the moved points to `SubordinatePredictor`'s own.
+- **A station page's chart with a key**, in How to read a tide page: the
+  chart `station_day` draws for that day, unchanged, and a key for the
+  dots, the datum line and the shading.
+
+**How.** `src/tidehours/aboutfigs.py`, inline SVG with the chart classes
+and color tokens already in `style.css`; no image file, no script, nothing
+fetched. No drawing has text in it, as on the station charts (axe cannot
+measure text over a drawing): the words are an HTML key and a caption, the
+caption says what the drawing shows with its numbers, and the SVG is
+hidden from assistive technology. `Catalog.constituent_names` is new, for
+the names in the predictor's order.
+
+**For the app:** none; display only, the method is unchanged.
+
+**Reversible.** Yes: remove the three figures from `about.html.jinja`.

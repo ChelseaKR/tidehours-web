@@ -13,6 +13,10 @@
   `src/tidehours/data/tideclock.json`, written by
   `scripts/refresh_tide_clock.py`. Without the flag nothing changes
   (DECISIONS 0082).
+- The About page has three drawings, computed from the committed NOAA data
+  for fixed days: a tide as the sum of its constituents, a subordinate
+  station's highs and lows moved from its reference station's, and a
+  station page's chart with a key (DECISIONS 0083).
 - The page of each station with harmonic constants of its own and no town
   calendar (1,193 pages) carries one sentence and one plain link to the
   made-to-order tide calendar in the Tide Hours shop on Etsy, counted as

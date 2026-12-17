@@ -4655,7 +4655,14 @@ The other tests build with the link off (`tests/conftest.py`), as they do for th
 **Reversible.** Yes: set `"listing": ""` in `copy/custom_calendar.json`.
 
 **For the app:** nothing changes. Shop links stay on the website only.
-## 0081: King-tide calendar feeds, built and off until the owner approves the words (draft, 2026-12-16)
+
+## 0081: King-tide calendar feeds (owner, 2026-12-16)
+
+**Status: the owner approved the words on 2026-12-16 ("Approve as recommended"): one `webcal` link in each
+sentence, the state feeds kept, Maine and Massachusetts stations in their state feeds only, 30-minute
+events, no new privacy words and no counting. `publish.yml` passes `--king-feeds` to the build and to
+`check_site.py`, so the feeds are on for the published site; a build without the flag is still the site
+without them.**
 
 **What.** With `tidehours --king-feeds`, the build writes static `.ics` files a visitor subscribes to
 (`kingfeeds.py`): one per station on the king-tide page (`king-tides/stations/ID.ics`, an event for each

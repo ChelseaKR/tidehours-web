@@ -8,10 +8,10 @@
   `shop_click`. The tide calendars page carries a sentence of its own with
   the same link, for a town it does not list. The privacy page's shop
   section says "many station pages" (DECISIONS 0077).
-- Built and off by default: with `--king-feeds`, the build writes a
-  calendar feed (`.ics`) of predicted king tides for each station on the
-  king-tide page and for each state calendar, and those pages link to
-  them in one sentence each. Without the flag nothing changes
+- With `--king-feeds`, which the publish workflow now passes, the build
+  writes a calendar feed (`.ics`) of predicted king tides for each station
+  on the king-tide page and for each state calendar, and those pages link
+  to them in one sentence each. Without the flag nothing changes
   (DECISIONS 0081).
 - Every Amazon link to a Tide Hours book carries the Associates tag
   `tidehours-20`: `https://www.amazon.com/dp/ASIN?tag=tidehours-20`, with

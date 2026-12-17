@@ -4655,3 +4655,60 @@ The other tests build with the link off (`tests/conftest.py`), as they do for th
 **Reversible.** Yes: set `"listing": ""` in `copy/custom_calendar.json`.
 
 **For the app:** nothing changes. Shop links stay on the website only.
+## 0081: King-tide calendar feeds, built and off until the owner approves the words (draft, 2026-12-16)
+
+**What.** With `tidehours --king-feeds`, the build writes static `.ics` files a visitor subscribes to
+(`kingfeeds.py`): one per station on the king-tide page (`king-tides/stations/ID.ics`, an event for each
+day of each of the station's runs in the twelve-month window, at that day's highest predicted tide), and
+one per state calendar (`king-tides/STATE.ics`, an event for each run that state's page lists, at the
+run's highest tide). The English king-tide page gains one sentence with one link under each station, and
+each state calendar one sentence with one link under its "When are the king tides" box. Nothing is
+computed that the pages do not already show: the feeds are the runs `kingtides.py` ranks.
+
+**Off by default.** `Config.king_feeds` is False and `publish.yml` does not pass the flag, so the live
+site is unchanged: no file, no sentence, byte for byte (`tests/test_king_feeds.py` holds that, and a
+build of this branch without the flag was compared with a build of `main`). Turning it on is the flag in
+`publish.yml` on both the build and `check_site.py`, after the owner approves the words in
+`copy/king_feeds.json`.
+
+**How an event is written.**
+- `DTSTART` is the high tide's instant in UTC, so there is no VTIMEZONE to get wrong and every app
+  places it right; the title and description give the time on the station's own clock with its
+  abbreviation ("5:57 AM PST"), because a subscriber elsewhere sees the instant in their own zone.
+- The instant is the engine's own event, found over the season's window (`kingfeeds.instants`), never a
+  wall time converted back: the 1 AM hour repeats each November, and a high tide falls in it at some
+  stations (Cape Cod Canal, 2026-11-01, in the tests). The window must be the season's: the engine
+  refines events from a grid that starts where the window does, and a one-day window put one high a
+  tenth of a second later, across a minute (Alameda, 2026-12-23).
+- UID `king-tide-STATION-YYYYMMDD@tidehours.com` (a state feed's: `king-tide-run-…`), from the station
+  and the local date, so a feed fetched again or subscribed to twice never duplicates. The domain in it
+  must never change once a feed is live.
+- `DTSTAMP` is the day the harmonic constants were retrieved, so a rebuild is byte-identical and the
+  feeds are not re-uploaded daily.
+- Thirty minutes long (`EVENT_MINUTES`): a high tide is an instant, and apps draw a zero-length event
+  inconsistently. `TRANSP:TRANSPARENT`, so it never marks anyone busy.
+- Every event says prediction, not an observation, not a flood forecast, not for navigation, not a NOAA
+  product, and links to the station's page. Calendar names hold nothing that needs escaping, because
+  parsers differ on whether they unescape `NAME` and `X-WR-CALNAME`.
+
+**The link** is the feed's `webcal://` address, which Apple Calendar and Outlook open as a subscription.
+Google Calendar does not; the state sentence says to paste the address under "From URL". No click event.
+
+**Not built.** No feed for the Maine and Massachusetts stations one by one (they have no section on the
+king-tide page to carry a sentence; their state feeds exist). No Spanish events, so no sentence on the
+Spanish page. No feed of ordinary daily tides: the week and beyond stay in the app.
+
+**Checked.** `kingfeeds_check.problems`, called by `check_site.py`: with the switch off, no `.ics` file
+and no feed sentence or `webcal:` link anywhere; with it on, every feed reads as RFC 5545 with a reader
+that shares no code with the writer, its events are exactly the days or runs recomputed, each `DTSTART`
+read from UTC into the station's zone is the day and minute computed, each title has that day's zone
+abbreviation and the page's height, each description has the notices and the station link, a state feed
+matches its page's rows, the bytes are the build's, and each page that names a feed has its sentence
+once with one link. `tests/test_king_feeds.py` parses every feed with the `icalendar` library (a dev
+dependency), checks both sides of each daylight-saving change and the repeated hour, and has a negative
+control for each rule, each asserting the sabotage changed the build.
+
+**Reversible.** Yes: do not pass the flag. To remove the code, drop `kingfeeds.py`, `kingfeeds_check.py`,
+`copy/king_feeds.json`, the two template blocks, the `Config` field and the two flags.
+
+**For the app:** nothing changes. The app keeps the seven-day table, favorites and widgets.

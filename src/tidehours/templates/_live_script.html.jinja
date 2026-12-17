@@ -1,0 +1,85 @@
+<script>
+// The water now (docs/DECISIONS.md 0079). The reader's browser asks NOAA's
+// public data service for the gauge's latest observed water level and for
+// NOAA's prediction for the same minute, and this writes them as sentences.
+// It never computes a tide and never touches the build's predictions. With
+// no answer, a reading that is not a number, or one over half an hour old
+// by the reader's clock, the section stays hidden: no reading is not a
+// reading of zero.
+var tidehoursLive = (function () {
+  function tenth(x) { var r = Math.round(x * 10) / 10; return r === 0 ? 0 : r; }
+  function feet(x) { return tenth(x).toFixed(1).replace("-", "\u2212") + "\u00a0ft"; }
+  function number(v) {
+    if (typeof v !== "string" || v.trim() === "") return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  // "2026-12-17 02:42", GMT, to milliseconds.
+  function utc(t) {
+    var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(t || "");
+    return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN;
+  }
+  // NOAA's answer to product=water_level, date=latest: the reading or null.
+  function reading(json) {
+    var d = json && json.data && json.data[json.data.length - 1];
+    var ft = d ? number(d.v) : null, at = d ? utc(d.t) : NaN;
+    if (ft === null || !isFinite(at)) return null;
+    return { at: at, t: d.t, ft: ft, preliminary: d.q !== "v" };
+  }
+  // NOAA's prediction for the reading's own minute, or null.
+  function predicted(json, t) {
+    var list = (json && json.predictions) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].t === t) return number(list[i].v);
+    return null;
+  }
+  // The sentences to show, or null to show nothing.
+  function sentences(r, p, cfg, now, clock) {
+    if (!r) return null;
+    var age = now - r.at;
+    if (age > cfg.maxAgeMinutes * 60000 || age < -6 * 60000) return null;
+    var w = cfg.words;
+    var out = [w.reading.replace("{time}", clock(r.at)).replace("{height}", feet(r.ft))];
+    if (p !== null) {
+      var diff = Math.round((tenth(r.ft) - tenth(p)) * 10) / 10;
+      out.push((diff > 0 ? w.above : diff < 0 ? w.below : w.same)
+        .replace("{predicted}", feet(p)).replace("{diff}", feet(Math.abs(diff))));
+    }
+    var hit = null;
+    cfg.levels.forEach(function (l) { if (tenth(r.ft) >= l[1]) hit = l; });
+    if (hit) out.push(w.flood.replace("{name}", hit[0]).replace("{level}", feet(hit[1])));
+    if (r.preliminary) out.push(w.preliminary);
+    return out;
+  }
+  function ask(cfg, station, product, fetcher) {
+    return fetcher(cfg.api + "?" + cfg.query + "&station=" + encodeURIComponent(station) + "&product=" + product,
+      { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" })
+      .then(function (res) { return res.ok ? res.json() : null; });
+  }
+  function start(doc, cfg, fetcher, now) {
+    var box = doc.getElementById("live-water");
+    if (!box || !fetcher) return null;
+    var format = new Intl.DateTimeFormat("en-US", {
+      timeZone: doc.getElementById("main").getAttribute("data-tz"), hour: "numeric", minute: "2-digit"
+    });
+    function clock(ms) { return format.format(new Date(ms)).replace(/\u202f/g, " "); }
+    var station = box.getAttribute("data-live");
+    var tide = ask(cfg, station, "predictions", fetcher).catch(function () { return null; });
+    return ask(cfg, station, "water_level", fetcher).then(function (level) {
+      return tide.then(function (pred) {
+        var r = reading(level);
+        var s = sentences(r, r ? predicted(pred, r.t) : null, cfg, now(), clock);
+        if (!s) return;
+        doc.getElementById("live-reading").textContent = s.join(" ");
+        box.hidden = false;
+      });
+    }).catch(function () { /* the section stays hidden */ });
+  }
+  return { reading: reading, predicted: predicted, sentences: sentences, start: start };
+})();
+(function () {
+  try {
+    tidehoursLive.start(document, {{ live.script|tojson }}, window.fetch && window.fetch.bind(window),
+      function () { return new Date().getTime(); });
+  } catch (e) { /* the section stays hidden */ }
+})();
+</script>

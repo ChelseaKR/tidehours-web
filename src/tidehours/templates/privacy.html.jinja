@@ -20,5 +20,9 @@
 <h2 id="booklets">{{ booklet_links.heading }}</h2>
 <p>{{ booklet_links.body }}</p>
 {% endif %}
+{% if live_water %}
+<h2 id="live">{{ live_water.heading }}</h2>
+<p>{{ live_water.body }}</p>
+{% endif %}
 <p>The Tide Hours iPhone app has its own privacy policy: <a href="https://chelseakr.com/tide-hours/privacy">Tide Hours app privacy</a>.</p>
 {% endblock %}

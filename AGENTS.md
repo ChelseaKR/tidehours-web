@@ -22,6 +22,8 @@ Follow /Users/chelsea/portfolio/AGENTS.md first. In this repository:
 - **Every page must say:** predictions, not observations; not for
   navigation; not a NOAA product; NOAA CO-OPS credited; the app "coming soon"
   until approved. `scripts/check_site.py` enforces it.
+  The one observation on the site is the live gauge reading, which the
+  reader's browser fetches and the build never writes (DECISIONS 0079).
 - **Absence never renders as a value.** A day with no high or low says so;
   a missing curve draws nothing.
 - American English everywhere. No AI attribution in commits or PR bodies;

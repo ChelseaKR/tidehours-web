@@ -1,0 +1,16 @@
+{#
+  The flood levels NOAA publishes for this station's gauge, and which of
+  the page's predicted high tides reach one (docs/DECISIONS.md 0079).
+  station.html.jinja includes this only with the flood switch on, on the
+  page of a station with a minor flood level in data/flood.json. Every
+  number here is the build's: a published level or a predicted tide. The
+  section says it is not a flood forecast and names the National Weather
+  Service as the source of flood watches, warnings and advisories.
+#}
+<section class="flood" aria-labelledby="flood" data-flood="{{ flood.source }}" data-flood-minor="{{ flood.minor }}" data-flood-reach="{{ flood.reach }}">
+  <h2 id="flood">{{ flood.heading }}</h2>
+  <p class="flood-levels">{{ flood.levels }}</p>
+  <p class="flood-reach">{{ flood.reaching }}</p>
+  <p class="flood-caveat">{{ flood.caveat }} {{ flood.nws_before }} <a href="{{ flood.nws_url }}">{{ flood.nws_link }}</a>. {{ flood.noaa_before }} <a href="{{ flood.noaa_url }}">{{ flood.noaa_link }}</a>.</p>
+  <p class="meta">{{ flood.meta }}</p>
+</section>

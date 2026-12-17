@@ -50,6 +50,13 @@ def parse_now(text: str | None) -> dt.datetime:
     return now
 
 
+def _states(text: str | None) -> set[str] | None:
+    """The state codes `--states` names, or None for every state."""
+    if not text:
+        return None
+    return {s.strip().upper() if s.strip() != "other" else "other" for s in text.split(",")}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tidehours")
     ap.add_argument("--out", type=Path, required=True)
@@ -73,12 +80,17 @@ def main(argv: list[str] | None = None) -> int:
         "--state-books", type=Path, help="a state book list to use in place of copy/state_books.json (tests)"
     )
     ap.add_argument("--king-feeds", action="store_true", help="write the king-tide calendar feeds (.ics)")
+    ap.add_argument("--flood", action="store_true", help="flood levels on station pages (DECISIONS 0079)")
+    ap.add_argument("--live-water", action="store_true", help="the live gauge reading; needs --flood")
+    ap.add_argument("--flood-data", type=Path, help="a flood file to use in place of data/flood.json (tests)")
     ap.add_argument(
         "--previous",
         type=Path,
         help="directory holding the live sitemap.xml and lastmod.json: unchanged pages keep their lastmod",
     )
     args = ap.parse_args(argv)
+    if args.live_water and not args.flood:
+        raise SystemExit("--live-water needs --flood")
     if args.ga4_id and not args.ga4_id.startswith("G-"):
         raise SystemExit("--ga4-id must look like G-XXXXXXX")
     if args.app_store_url and not args.app_store_url.startswith("https://apps.apple.com/"):
@@ -113,14 +125,11 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"custom calendar: {err}") from err
     started = time.monotonic()
     cat = catalog.load()
-    states = None
-    if args.states:
-        states = {s.strip().upper() if s.strip() != "other" else "other" for s in args.states.split(",")}
     cfg = site.Config(
         args.base_url,
         args.ga4_id,
         args.app_store_url,
-        states,
+        _states(args.states),
         args.amazon_tag,
         args.print_shop_url,
         args.booklets,
@@ -130,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
         state_books_file=args.state_books,
         custom_calendar_file=args.custom_calendar,
         king_feeds=args.king_feeds,
+        flood=args.flood,
+        live_water=args.live_water,
+        flood_file=args.flood_data,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

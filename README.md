@@ -48,6 +48,8 @@ constants for the highs and lows of the first 30 minutes of the next
 
 Build options: `--now` (pin the clock), `--states CA,OR,WA` (a subset),
 `--base-url`, `--ga4-id` (empty: no analytics), `--app-store-url`,
+`--flood` and `--live-water` (flood levels and the live gauge reading on
+station pages, both off unless given; DECISIONS 0079),
 `--amazon-tag` (empty: no Amazon links; DECISIONS 0016), `--print-shop-url`
 (empty: no link to the print shop; DECISIONS 0029), `--booklets FILE` (a
 list of printed booklets in place of `src/tidehours/copy/booklets.json`,

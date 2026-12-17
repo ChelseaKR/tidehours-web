@@ -29,6 +29,7 @@ from . import (
     booklets,
     calendars,
     custom,
+    flood,
     gifts,
     indexnow,
     kingfeeds,
@@ -387,6 +388,12 @@ class Config:
     # The king-tide calendar feeds (kingfeeds.py). False (the default) means
     # off: no .ics file and no sentence on any page (docs/DECISIONS.md 0081).
     king_feeds: bool = False
+    # Flood levels on station pages, and the live gauge reading, which
+    # needs them. Both off by default (docs/DECISIONS.md 0079). `flood_file`
+    # None reads the committed data/flood.json; a test passes its own.
+    flood: bool = False
+    live_water: bool = False
+    flood_file: Path | None = None
 
 
 @dataclass
@@ -1326,6 +1333,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     rings_of = rings_shown(cat, stations, cfg, now)
     custom_of = custom_shown(stations, cfg, now, calendar_of)
     moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
+    gauges, flood_retrieved = flood.load(cfg.flood_file) if cfg.flood else ({}, "")
+    flood_text = flood.copy() if cfg.flood else {}
     base = cfg.base_url if cfg.base_url.endswith("/") else cfg.base_url + "/"
     common: dict[str, Any] = {
         "ui": {lang: kt["copy"][lang]["chrome"] for lang in ("en", "es")},
@@ -1356,6 +1365,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "built": now.astimezone(dt.UTC).date().isoformat(),
         "station_count": len(cat.stations),
         "date_modified": schema.DATE_MODIFIED,
+        "live_water": flood.privacy(flood_text) if cfg.flood and cfg.live_water else None,
     }
     gear = affiliate.block(cfg.amazon_tag)
     region_of: dict[str, tuple[State, Region | None]] = {}
@@ -1466,6 +1476,20 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         # A twin's canonical is its reference station's page (DECISIONS 0033).
         twin: dict[str, Any] = {"canonical_path": f"stations/{s.twin_of}/"} if s.twin_of else {}
         close = neighbors(near, s)
+        flood_levels, live = (
+            flood.page_blocks(
+                gauges.get(s.id),
+                station_id=s.id,
+                lat=s.lat,
+                lon=s.lon,
+                days=days,
+                retrieved=flood_retrieved,
+                text=flood_text,
+                live=cfg.live_water,
+            )
+            if cfg.flood
+            else (None, None)
+        )
         page(
             f"stations/{s.id}/",
             "station.html.jinja",
@@ -1505,6 +1529,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             custom_calendar=custom.block(custom_of.get(s.id)),
             poster=posters.block(poster_of.get(s.id)),
             rings=rings.block(rings_of.get(s.id)),
+            flood=flood_levels,
+            live=live,
             **twin,
         )
     return pages

@@ -40,6 +40,10 @@
   </ul>
   <p class="meta">Predicted, not observed. Each month below lists every place's days, the time of its highest tide ({{ zone_words }}) and its height in feet above MLLW.</p>
 </section>
+{% if state_code in king_feeds %}
+{% set f = king_feeds[state_code] %}
+<p data-kt-feed="{{ state_code }}">{{ f.before }}<a href="{{ f.href }}">{{ f.link }}</a>{{ f.after }}</p>
+{% endif %}
 <p>These are predictions, not observations or flood forecasts. Times are {{ zone_words }}. Heights are feet above mean lower low water (MLLW), the datum on NOAA charts. “Above a normal high tide” is the height above mean higher high water (MHHW), the average of each day's higher high tide at that station{% if epochs|length == 1 %}, for NOAA's {{ epochs[0]|replace("-", "–") }} tidal datum epoch{% else %}, for NOAA's tidal datum epochs {{ epochs|join(", ")|replace("-", "–") }}{% endif %}.</p>
 <p class="meta">Computed from NOAA CO-OPS harmonic constants retrieved {{ fmt_long_date(retrieved, "en", kc) }}.</p>
 

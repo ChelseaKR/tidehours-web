@@ -136,6 +136,10 @@
         </ul>
       </details>
       <p class="meta"><a href="/stations/{{ s.id }}/">{{ fill(c.stations.siteLink, place=s.place) }}</a> · <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id={{ s.id }}">{{ fill(c.stations.noaaLink, id=s.id) }}</a></p>
+      {% if lang == "en" and s.id in king_feeds %}
+      {% set f = king_feeds[s.id] %}
+      <p class="meta" data-kt-feed="{{ s.id }}">{{ f.before }}<a href="{{ f.href }}">{{ f.link }}</a>{{ f.after }}</p>
+      {% endif %}
     </section>
     {% endfor %}
   </section>

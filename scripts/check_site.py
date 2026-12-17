@@ -83,7 +83,7 @@ book (0075).
 
     uv run python scripts/check_site.py SITE_DIR [--amazon-tag TAG] [--print-shop-url URL] [--booklets FILE]
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
-                                       [--state-books FILE]
+                                       [--state-books FILE] [--king-feeds]
 """
 
 from __future__ import annotations
@@ -105,6 +105,7 @@ from tidehours import (
     custom,
     gifts,
     htmlq,
+    kingfeeds_check,
     kingtides,
     ktformat,
     moon,
@@ -2062,6 +2063,7 @@ def main(
     gifts_file: Path | None = None,
     state_books_file: Path | None = None,
     custom_calendar_file: Path | None = None,
+    king_feeds: bool = False,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -2078,6 +2080,8 @@ def main(
     problems += check_tide_types(root, cat)
     problems += check_king_tides(root, cat)
     problems += check_king_calendar(root, cat)
+    # The king-tide calendar feeds, or none with the switch off (0081).
+    problems += kingfeeds_check.problems(root, cat, king_feeds)
     booklet_links, undated = booklet_pages(root, booklets.load(booklets_file))
     problems += undated
     calendar_links, undated = calendar_pages(root, calendars.load(calendars_file))
@@ -2148,6 +2152,7 @@ if __name__ == "__main__":
         type=Path,
         help="the made-to-order calendar file the site was built with, if not the committed one",
     )
+    ap.add_argument("--king-feeds", action="store_true", help="the site was built with --king-feeds")
     args = ap.parse_args()
     sys.exit(
         main(
@@ -2160,5 +2165,6 @@ if __name__ == "__main__":
             args.gifts,
             args.state_books,
             args.custom_calendar,
+            args.king_feeds,
         )
     )

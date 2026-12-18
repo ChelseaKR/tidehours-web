@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--tide-clock`, which the publish workflow now passes, the build
+  writes `/tide-clock/`:
+  whether a tide clock follows the predicted high tides, by coast and by
+  state. Each station page gains a section with its own measured answer
+  (the percent of a tide clock's high tides within 30 and within 60 minutes
+  of a predicted high in 2027) and a clock face that the page's script
+  sets from the predicted times already on the page. English pages gain a
+  footer link. The counts for the 1,232 harmonic stations are committed in
+  `src/tidehours/data/tideclock.json`, written by
+  `scripts/refresh_tide_clock.py`. Without the flag nothing changes
+  (DECISIONS 0082).
 - The page of each station with harmonic constants of its own and no town
   calendar (1,193 pages) carries one sentence and one plain link to the
   made-to-order tide calendar in the Tide Hours shop on Etsy, counted as

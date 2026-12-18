@@ -85,10 +85,17 @@ book (0075).
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
                                        [--state-books FILE] [--king-feeds]
                                        [--flood] [--live-water] [--flood-data FILE]
+                                       [--tide-clock] [--tide-clock-data FILE]
 
 Flood levels and the live gauge reading (0079) are held to the rules in
 src/tidehours/floodcheck.py: with their switches off, no trace of either
 is anywhere in the build.
+The tide clock (0082) is held to the rules in
+src/tidehours/tideclockcheck.py: a station page's section gives the verdict
+and the shares worked out again from data/tideclock.json, its clock face
+is hidden as built, tide-clock/ has one row for each state with a measured
+station, and every English page's footer links to it once; with the switch
+off, no trace of it is anywhere in the build.
 """
 
 from __future__ import annotations
@@ -120,6 +127,7 @@ from tidehours import (
     printshop,
     rings,
     site,
+    tideclockcheck,
 )
 from tidehours.catalog import Catalog, Station, load
 from tidehours.days import sky_text
@@ -2073,6 +2081,8 @@ def main(
     flood_on: bool = False,
     live_on: bool = False,
     flood_file: Path | None = None,
+    tide_clock_on: bool = False,
+    tide_clock_file: Path | None = None,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -2137,6 +2147,8 @@ def main(
     problems += check_share_files(root)
     # Flood levels and the live gauge reading (docs/DECISIONS.md 0079).
     problems += floodcheck.check(root, cat.stations, flood_on=flood_on, live_on=live_on, flood_file=flood_file)
+    # The tide clock page and station sections, or none with the switch off (0082).
+    problems += tideclockcheck.check(root, cat, tide_clock_on, tide_clock_file)
     for p in problems[:50]:
         print(p, file=sys.stderr)
     locs = LOC.findall((root / "sitemap.xml").read_text(encoding="utf-8"))
@@ -2167,6 +2179,10 @@ if __name__ == "__main__":
     ap.add_argument("--flood", action="store_true", help="the site was built with --flood")
     ap.add_argument("--live-water", action="store_true", help="the site was built with --live-water")
     ap.add_argument("--flood-data", type=Path, help="the flood file the site was built with, if not the committed one")
+    ap.add_argument("--tide-clock", action="store_true", help="the site was built with --tide-clock")
+    ap.add_argument(
+        "--tide-clock-data", type=Path, help="the tide clock file the site was built with, if not the committed one"
+    )
     args = ap.parse_args()
     sys.exit(
         main(
@@ -2183,5 +2199,7 @@ if __name__ == "__main__":
             args.flood,
             args.live_water,
             args.flood_data,
+            args.tide_clock,
+            args.tide_clock_data,
         )
     )

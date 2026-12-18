@@ -172,6 +172,10 @@
   <p class="meta">Computed from this station's NOAA harmonic constants: the form factor (K1 + O1) / (M2 + S2) is {{ "%.2f"|format(tide_type.form_factor) }}. Under 0.25 is semidiurnal, 0.25 to 1.5 mixed and mainly semidiurnal, 1.5 to 3 mixed and mainly diurnal, and over 3 diurnal, as in NOAA's Tide and Current Glossary. It describes the usual pattern; the highs and lows above are the ones for each day.</p>
 </section>
 {% endif %}
+{% if tide_clock %}
+{% include "_tide_clock.html.jinja" %}
+
+{% endif %}
 
 {% if king_season and not (king_link and king_link.own) %}
 <section aria-labelledby="king">
@@ -354,6 +358,10 @@ var tidehoursNext = (function () {
   } catch (e) { /* the build's sentence stays */ }
 })();
 </script>
+{% if tide_clock %}
+{% include "_tide_clock_script.html.jinja" %}
+
+{% endif %}
 {% if live %}
 {% include "_live_script.html.jinja" %}
 

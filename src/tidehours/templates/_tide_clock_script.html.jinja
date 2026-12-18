@@ -1,0 +1,55 @@
+<script>
+// The clock face (docs/DECISIONS.md 0082). Like the next-tide line, this
+// never computes a tide: it finds the high or low before the reader's clock
+// and the one after it among the times the build wrote (the day tables,
+// and data-before for the last one before the page's first day), and turns
+// the hand that share of the way from one to the other. High is at the
+// top, low at the bottom, falling down the right side and rising up the
+// left. Outside those times, or between two highs or two lows, the dial
+// stays hidden: no reading is not a reading.
+var tidehoursClock = (function () {
+  // "2026-11-12T19:05-08:00 low": the tide before the first day, or null.
+  function before(text) {
+    var m = /^(\S+) (high|low)$/.exec(text || "");
+    var at = m ? Date.parse(m[1]) : NaN;
+    return isFinite(at) ? { at: at, kind: m[2] } : null;
+  }
+  // list: highs and lows in time order. Where the hand points, in degrees
+  // clockwise from the top, what comes next and how long until then; null
+  // when now is not between a high and a low on the list.
+  function place(list, now) {
+    var prev = null, next = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].at <= now) prev = list[i];
+      else { next = list[i]; break; }
+    }
+    if (!prev || !next || prev.kind === next.kind) return null;
+    var part = (now - prev.at) / (next.at - prev.at);
+    return {
+      angle: Math.round(((prev.kind === "high" ? 0 : 180) + 180 * part) * 10) / 10,
+      kind: next.kind,
+      ms: next.at - now
+    };
+  }
+  function show(doc, now) {
+    var fig = doc.getElementById("tide-clock");
+    if (!fig) return null;
+    var first = before(fig.getAttribute("data-before"));
+    var p = place((first ? [first] : []).concat(tidehoursNext.events(doc)), now);
+    if (!p) { fig.hidden = true; return null; }
+    doc.getElementById("tide-clock-hand").setAttribute("transform", "rotate(" + p.angle + " 100 100)");
+    doc.getElementById("tide-clock-text").textContent =
+      fig.getAttribute("data-" + p.kind).replace("{until}", tidehoursNext.until(p.ms));
+    fig.hidden = false;
+    return p;
+  }
+  return { before: before, place: place, show: show };
+})();
+(function () {
+  function tick() {
+    try { tidehoursClock.show(document, new Date().getTime()); } catch (e) { /* the dial stays hidden */ }
+  }
+  tick();
+  setInterval(tick, 60000);
+})();
+</script>

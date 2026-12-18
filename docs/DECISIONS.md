@@ -4836,3 +4836,124 @@ partials, `copy/flood.json`, `data/flood.json` with its DATA.md line, `scripts/r
 includes in the station and privacy templates and the flags.
 
 **For the app:** nothing changes. The app shows predictions only.
+
+## 0082: A tide clock page, and each station's answer, measured; on in the publish workflow (owner, 2026-12-17)
+
+**Status: on. On 2026-12-17 the owner said to start, and the same day approved the wording, so
+`publish.yml` passes `--tide-clock` to the build and to `check_site.py`. The build's own default stays off.**
+
+**Why.** Google's Keyword Planner puts "tide clock" at 1K to 10K US searches a month (read 2026-12-17,
+for December 2025 to November 2026). The questions Google suggests with it are ones this site's engine
+can answer for each station: "do tide clocks work on the west coast", "do tide clocks work in the gulf
+of mexico", "are tide clocks accurate", "how to set a tide clock", "tide clock online". Nothing on the
+site answered them.
+
+**What a tide clock is.** A clock with one hand that goes around once every 12 hours 25 minutes 14
+seconds, half a mean lunar day (44,714 seconds), and points to "high tide" once a turn. It assumes high
+tides that far apart, every time.
+
+**The measurement (`src/tidehours/tideclock.py`).** For each of the 1,232 harmonic stations, the
+engine's own predicted highs for 2027 (the UTC year, plus a day each side). For each UTC month the
+clock is set to the setting that fits that month's predicted highs best: their circular mean on the
+clock's cycle. Then each of the clock's high-tide moments in the month is compared with the nearest
+predicted high, and counted when it is within 30 minutes and when it is within 60. That is 704 to 707
+clock highs a station, 705 at most of them. No station had a month without a predicted high.
+
+This is the best case for the clock. A real one is set once, at one high tide, so a real one does no
+better than this.
+
+**The verdict** is from the percent of clock highs within an hour of a predicted high, as a whole
+percent, the number the page shows, so the number and the label never disagree (as 0014):
+
+- 90 and up: "keeps close".
+- 70 to 89: "rough guide".
+- 50 to 69: "often more than an hour off".
+- under 50: "does not follow the tide".
+
+These cut-offs are the site's own, not NOAA's. For scale: a clock pointing at random would be within an
+hour of one of two daily highs about 16% of the time (4 hours of each 24 hours 50 minutes). The lowest
+stations measure 14%.
+
+**Results, computed 2026-12-17 from the committed `stations.json`.** Of the 1,232 stations: 470 keep
+close, 302 rough guide, 149 often more than an hour off, 311 do not follow the tide. By the home
+page's groups of states (0040), the percent within an hour at the lowest station, the middle station
+(the median) and the highest:
+
+| Group | Stations | Lowest | Middle | Highest | Close | Rough | Often off | Does not follow |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Atlantic coast, ME to FL | 592 | 14 | 96 | 100 | 429 | 48 | 43 | 72 |
+| Gulf Coast, FL to TX | 364 | 14 | 40 | 100 | 74 | 26 | 40 | 224 |
+| Pacific coast, WA, OR, CA | 149 | 25 | 66 | 100 | 10 | 49 | 68 | 22 |
+| Alaska | 260 | 16 | 77 | 100 | 29 | 175 | 26 | 30 |
+| Hawaii and the Pacific islands | 18 | 34 | 68.5 | 97 | 1 | 7 | 7 | 3 |
+| Caribbean (PR, VI) | 59 | 17 | 47 | 89 | 0 | 23 | 5 | 31 |
+
+Florida's 211 stations are in both the Atlantic and the Gulf group, as on the home page, so the groups
+add up to more than 1,232. One station has no state and is in no group. No station in Alabama (19
+stations, highest 43), Mississippi (15, highest 45), Louisiana (50, highest 46) or Texas (69, highest
+40) reaches 50.
+
+Named stations, percent within an hour: Boston 99, Newport, RI 100, New York (The Battery) 94,
+Charleston (Customhouse Wharf), SC 94, Wilmington, NC 90, Key West 76, Honolulu 76, San Diego
+(Broadway) 66, San Francisco (Golden Gate) 63, Monterey 59, Seattle 56, Pensacola 43, Galveston
+(Galveston Channel) 32.
+
+By type of tide (0014), lowest, middle and highest: semidiurnal 69, 98, 100; mixed, mainly semidiurnal
+32, 78, 100; mixed, mainly diurnal 16, 30, 88; diurnal 14, 32, 49. So the type of tide does not settle
+it by itself: a mixed, mainly semidiurnal station can be at 32 or at 100. That is why each station is
+measured.
+
+**Data.** The counts are committed in `src/tidehours/data/tideclock.json` (schema 1): the year, the
+cycle in seconds, the date computed, the SHA-256 of the `stations.json` it came from, and for each
+station three numbers: clock highs, within 30 minutes, within 60. `scripts/refresh_tide_clock.py`
+writes it with no network, in about 35 seconds (measured), and docs/DATA.md records its hash. It is not
+computed in the daily build: that would add about 35 seconds to a build of about 9. A test recomputes
+a sample of stations from the raw constants and fails if the file was computed from another
+`stations.json`.
+
+The 2,024 subordinate stations have no constants of their own. Their highs are the reference station's
+moved by a fixed number of minutes, so a subordinate page shows its reference station's measurement
+and says so.
+
+**On the site, with `--tide-clock`** (`Config.tide_clock`, off by default; `--tide-clock-data` names
+another file, for tests):
+
+- `/tide-clock/`: the answer by coast first, then a table of every state with a measured station
+  (stations measured, the middle station's percent, the lowest and the highest, the verdict), what a
+  tide clock is, how to set one, and how it was measured. In a state's row the middle of an even
+  number of stations is the lower of the two, so the row's percent is always one station's. English
+  pages get a footer link, "Do tide clocks work here?".
+- Each station page: a section "Does a tide clock work at {place}?" with the verdict sentence and both
+  percents, and a clock face.
+- The clock face is a dial whose hand the page's script places between the last and the next
+  predicted high or low already on the page. The build adds one more time in `data-before`, the last
+  high or low before the page's first day (looked for in the 36 hours before it), so the hand has
+  somewhere to be before the day's first tide. The script never computes a tide (as 0038) and fetches
+  nothing. The face is hidden in the HTML and shown only when the reader's clock is between a high
+  and a low that are on the page: absence never renders as a value.
+- The face differs from a real tide clock on purpose. It follows the predictions, not a fixed 12 hour
+  25 minute cycle, and the page says so.
+
+The measurement is of predictions against a fixed cycle. It says nothing about observed water, and
+the pages keep saying what every page says: predictions, not observations, not for navigation, not a
+NOAA product.
+
+**Relation to earlier decisions.** 0002 (build time, not the browser) is unchanged in substance: like
+0038, the script only reads the times the build wrote. 0016 left a tide clock out of the Amazon links
+because the king-tide stations are mixed tides and the page could not stand behind the claim. This
+entry measures exactly that. It adds no Amazon link. Whether the hub links to clocks, only for coasts
+where they keep close, is a separate owner decision and is not taken here.
+
+**Checked.** `scripts/check_site.py` (`src/tidehours/tideclockcheck.py`) checks that every station
+page shows exactly its measured verdict and percents, or none; the hub's rows; the footer link; and
+that nothing of the feature appears with the switch off. The tests include negative controls, and the
+clock face is tested by running the shipped script under Node.
+
+**Stop rules** (the owner's plan, `growth/tide-clock-plan-2026-12-17.md` in the portfolio's
+`_agent-tools`). Read Search Console 8 weeks after the pages are indexed. No more page types if the
+tide clock pages together have under 500 impressions in 28 days or none ranks better than position
+30.
+
+**Reversible.** Yes: take `--tide-clock` out of both commands in `publish.yml`.
+
+**For the app:** nothing changes. The app does not show a tide clock or this measurement.

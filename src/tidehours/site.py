@@ -26,6 +26,7 @@ import numpy as np
 from jinja2 import Environment, PackageLoader, StrictUndefined, Template, select_autoescape
 
 from . import (
+    aboutfigs,
     affiliate,
     booklets,
     calendars,
@@ -1455,7 +1456,13 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     }
     groups = coast_groups(states)
     page("", "index.html.jinja", groups=groups, partial=cfg.states is not None, **king_common)
-    page("about/", "about.html.jinja")
+    page(
+        "about/",
+        "about.html.jinja",
+        fig_waves=aboutfigs.waves(cat),
+        fig_day=aboutfigs.reading(cat),
+        fig_moved=aboutfigs.moved(cat),
+    )
     page("privacy/", "privacy.html.jinja")
     page("terms/", "terms.html.jinja")
     printables_page(page, calendar_of, poster_of, by_id, state_book_of, next(iter(custom_of.values()), None))

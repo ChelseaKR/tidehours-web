@@ -305,6 +305,10 @@ class Catalog:
     def harmonic(self, station_id: str) -> HarmonicPredictor:
         return self._harmonic[station_id]
 
+    def constituent_names(self, station_id: str) -> list[str]:
+        """A harmonic station's constituents by name, in its predictor's order."""
+        return list(self._amplitudes[station_id])
+
     def tide_type(self, station_id: str) -> TideType | None:
         """A harmonic station's type of tide from its own constants; None for a
         subordinate station or one missing K1, O1, M2 or S2 (DECISIONS 0014)."""

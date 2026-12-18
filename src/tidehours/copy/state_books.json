@@ -35,6 +35,11 @@
       "year": 2027,
       "title": "2027 Tide Tables: Maine Coast"
     },
+    "NC": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
     "NJ": {
       "asin": "B0HT7QZKP9",
       "year": 2027,
@@ -44,6 +49,11 @@
       "asin": "B0HRTYK4FR",
       "year": 2027,
       "title": "2027 Tide Tables: Washington and Oregon Coast"
+    },
+    "SC": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
     },
     "WA": {
       "asin": "B0HRTYK4FR",

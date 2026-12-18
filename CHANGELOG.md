@@ -2,6 +2,14 @@
 
 ## 0.1.0 (unreleased)
 
+- Station pages link the twelve Tide Hours books that went live on Amazon
+  after the first seven: booklets for Point Reyes, Crescent City, Monterey,
+  La Jolla, Westport and Eastport, and the Oregon, Northern California,
+  Southern California, Carolinas, New Jersey to Maryland and Georgia to
+  Florida hardcovers. 54 station pages now carry a book link (19 before).
+  A book sold in two formats is linked once, as its hardcover. The tide
+  calendars page names the Carolinas book under North and South Carolina
+  (DECISIONS 0030, 0075, 0076).
 - With `--tide-clock`, which the publish workflow now passes, the build
   writes `/tide-clock/`:
   whether a tide clock follows the predicted high tides, by coast and by

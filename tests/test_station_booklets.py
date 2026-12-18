@@ -38,9 +38,11 @@ SENTENCE = "A printed 2027 tide table for this station is sold on Amazon as 2027
 TAG = "tidehours-20"
 REL = "sponsored nofollow noopener"
 DISCLOSURE = '<p class="booklet-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>'
-# The committed list, as the owner approved it on 2026-11-16: four booklets
-# and three six-town hardcovers. Station id -> its books, (ASIN, title), in
-# the order its page shows them: its own booklet first.
+# The committed list: the owner's seven books of 2026-11-16, and the twelve
+# more that were live on KDP on 2026-12-18 (six booklets and six regional
+# hardcovers). Station id -> its books, (ASIN, title), in the order its page
+# shows them: its own booklet first. A book in two formats is listed once,
+# as its hardcover.
 BAR_HARBOR = ("B0HRK68249", "2027 Tide Tables: Bar Harbor")
 HALF_MOON_BAY = ("B0HRJ4XF7W", "2027 Tide Tables: Half Moon Bay")
 GARIBALDI = ("B0HRT487NL", "2027 Tide Tables: Garibaldi")
@@ -48,8 +50,20 @@ BREWSTER_FLATS = ("B0HRTL7GPY", "2027 Tide Tables: Brewster Flats")
 MAINE = ("B0HRP6Z64Q", "2027 Tide Tables: Maine Coast")
 MASSACHUSETTS = ("B0HRTG9CCK", "2027 Tide Tables: Massachusetts")
 WA_OR = ("B0HRTYK4FR", "2027 Tide Tables: Washington and Oregon Coast")
+POINT_REYES = ("B0HWGJWYFL", "2027 Tide Tables: Point Reyes")
+CRESCENT_CITY = ("B0HWH6MF68", "2027 Tide Tables: Crescent City, California")
+MONTEREY = ("B0HSLZ5HM3", "2027 Tide Tables: Monterey")
+LA_JOLLA = ("B0HSLY6MC8", "2027 Tide Tables: La Jolla")
+WESTPORT = ("B0HT7J5TP1", "2027 Tide Tables: Westport")
+EASTPORT = ("B0HT7YV4N8", "2027 Tide Tables: Eastport")
+OREGON = ("B0HVY29WCY", "2027 Tide Tables: Oregon Coast")
+NORCAL = ("B0HSKQZKBP", "2027 Tide Tables: Northern California Coast")
+SOCAL = ("B0HV3Y2Q7D", "2027 Tide Tables: Southern California Coast")
+CAROLINAS = ("B0HV2V8NMK", "2027 Tide Tables: North and South Carolina Coast")
+NJ_DE_MD = ("B0HT7QZKP9", "2027 Tide Tables: New Jersey, Delaware and Maryland")
+GA_FL = ("B0HSKSRJFT", "2027 Tide Tables: Georgia and Florida Atlantic Coast")
 COMMITTED = {
-    "8410140": (MAINE,),
+    "8410140": (EASTPORT, MAINE),
     "8413320": (BAR_HARBOR, MAINE),
     "8415490": (MAINE,),
     "8418150": (MAINE,),
@@ -61,15 +75,50 @@ COMMITTED = {
     "8446166": (MASSACHUSETTS,),
     "8446493": (MASSACHUSETTS,),
     "8447241": (BREWSTER_FLATS, MASSACHUSETTS),
-    "9414131": (HALF_MOON_BAY,),
+    "8533615": (NJ_DE_MD,),
+    "8534720": (NJ_DE_MD,),
+    "8536110": (NJ_DE_MD,),
+    "8557380": (NJ_DE_MD,),
+    "8558690": (NJ_DE_MD,),
+    "8570283": (NJ_DE_MD,),
+    "8651370": (CAROLINAS,),
+    "8656590": (CAROLINAS,),
+    "8658163": (CAROLINAS,),
+    "8659897": (CAROLINAS,),
+    "8661070": (CAROLINAS,),
+    "8665530": (CAROLINAS,),
+    "8670870": (GA_FL,),
+    "8677344": (GA_FL,),
+    "8720030": (GA_FL,),
+    "8720587": (GA_FL,),
+    "8721164": (GA_FL,),
+    "8721649": (GA_FL,),
+    "9410079": (SOCAL,),
+    "9410230": (LA_JOLLA, SOCAL),
+    "9410580": (SOCAL,),
+    "9410660": (SOCAL,),
+    "9410840": (SOCAL,),
+    "9411399": (SOCAL,),
+    "9413450": (MONTEREY, NORCAL),
+    "9414131": (HALF_MOON_BAY, NORCAL),
+    "9415020": (POINT_REYES, NORCAL),
+    "9417426": (NORCAL,),
+    "9418767": (NORCAL,),
+    "9419750": (CRESCENT_CITY, NORCAL),
+    "9431011": (OREGON,),
+    "9431647": (OREGON,),
+    "9432780": (OREGON,),
+    "9434098": (OREGON,),
     "9435380": (WA_OR,),
+    "9435827": (OREGON,),
     "9437540": (GARIBALDI, WA_OR),
+    "9439040": (OREGON,),
     "9440581": (WA_OR,),
-    "9441102": (WA_OR,),
+    "9441102": (WESTPORT, WA_OR),
     "9442396": (WA_OR,),
     "9446807": (WA_OR,),
 }
-COMMITTED_STATES = "ME,MA,OR,WA,CA"
+COMMITTED_STATES = "ME,MA,OR,WA,CA,NC,SC,NJ,DE,MD,GA,FL"
 PRIVACY = (
     "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on "
     "Amazon. It is an affiliate link: if you buy something after following it, this site earns a commission, and "
@@ -231,8 +280,9 @@ def test_the_committed_list_is_the_owners_books() -> None:
         for asin, _ in pairs:
             covers[asin] = covers.get(asin, 0) + 1
     assert covers == {
-        BAR_HARBOR[0]: 1, HALF_MOON_BAY[0]: 1, GARIBALDI[0]: 1, BREWSTER_FLATS[0]: 1,
-        MAINE[0]: 6, MASSACHUSETTS[0]: 6, WA_OR[0]: 6,
+        BAR_HARBOR[0]: 1, BREWSTER_FLATS[0]: 1, CRESCENT_CITY[0]: 1, EASTPORT[0]: 1, GARIBALDI[0]: 1,
+        HALF_MOON_BAY[0]: 1, LA_JOLLA[0]: 1, MONTEREY[0]: 1, POINT_REYES[0]: 1, WESTPORT[0]: 1,
+        CAROLINAS[0]: 6, GA_FL[0]: 6, MAINE[0]: 6, MASSACHUSETTS[0]: 6, NJ_DE_MD[0]: 6, NORCAL[0]: 6, OREGON[0]: 6, SOCAL[0]: 6, WA_OR[0]: 6,
     }  # fmt: skip
 
 

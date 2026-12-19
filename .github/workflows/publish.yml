@@ -89,9 +89,9 @@ jobs:
           uv run --frozen tidehours --out site \
             --ga4-id "$GA4_MEASUREMENT_ID" --app-store-url "$APP_STORE_URL" \
             --amazon-tag "$AMAZON_ASSOCIATE_TAG" --print-shop-url "$PRINT_SHOP_URL" \
-            --previous "$RUNNER_TEMP/previous" --king-feeds --flood --tide-clock
+            --previous "$RUNNER_TEMP/previous" --king-feeds --flood --tide-clock --year-pages
           uv run --frozen python scripts/check_site.py site --amazon-tag "$AMAZON_ASSOCIATE_TAG" \
-            --print-shop-url "$PRINT_SHOP_URL" --king-feeds --flood --tide-clock
+            --print-shop-url "$PRINT_SHOP_URL" --king-feeds --flood --tide-clock --year-pages
 
       - name: pick the pages to announce to IndexNow
         # Runs BEFORE the deploy replaces the live site, because the live

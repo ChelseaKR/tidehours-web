@@ -4993,10 +4993,11 @@ the names in the predictor's order.
 
 **Reversible.** Yes: remove the three figures from `about.html.jinja`.
 
-## 0087: A year page for each station with a 2027 book or calendar (2026-12-19; OFF, WORDING AWAITING THE OWNER'S APPROVAL)
+## 0087: A year page for each station with a 2027 book or calendar; on in the publish workflow (owner, 2026-12-19)
 
-**Status: off.** Built behind `--year-pages`, which the build and `publish.yml` leave off. Turning it
-on is an owner step: pass `--year-pages` to the build and to `check_site.py` in `publish.yml`.
+**Status: on. On 2026-12-19 the owner approved the wording as built and confirmed that two tides a
+month fits the rule that the 7-day table stays in the app, so `publish.yml` passes `--year-pages` to
+the build and to `check_site.py`. The build's own default stays off.**
 
 **Why.** The page that converts best is `/tide-calendars/` (8 clicks in 106 impressions in the 28 days
 to 2026-11-29), and its queries are "2027 tide chart", "2027 tide tables" and "tide 2027". Station pages
@@ -5028,8 +5029,8 @@ the switch off, `check_site.py` fails a build that has a year page or a link to 
 station pages on January 1, 2028 (0030, 0035), and the year pages with them. Before then, the 2028
 products and a change of the constant should land together.
 
-**Wording.** Everything on the page that is not a book or calendar sentence is new and awaits the
-owner's approval: the title ("<place> tides 2027: highest and lowest each month", shorter forms when
+**Wording.** Everything on the page that is not a book or calendar sentence is new; the owner
+approved it as built on 2026-12-19: the title ("<place> tides 2027: highest and lowest each month", shorter forms when
 it does not fit in 60 characters), the description, the heading, the lead, the year's sentence, the
 spring tides paragraph and the station page's link ("<place> tides in 2027: the highest and lowest
 tide of each month").

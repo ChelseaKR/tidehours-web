@@ -33,6 +33,7 @@ HUB = "tide-calendars/index.html"
 # The committed list, as the owner asked for it on 2026-12-08: one regional
 # hardcover per state, live books only.
 NORCAL = ("B0HSKQZKBP", "2027 Tide Tables: Northern California Coast")
+CAROLINAS = ("B0HV2V8NMK", "2027 Tide Tables: North and South Carolina Coast")
 WA_OR = ("B0HRTYK4FR", "2027 Tide Tables: Washington and Oregon Coast")
 MAINE = ("B0HRP6Z64Q", "2027 Tide Tables: Maine Coast")
 MASSACHUSETTS = ("B0HRTG9CCK", "2027 Tide Tables: Massachusetts")
@@ -49,6 +50,8 @@ COMMITTED = {
     "NJ": NJ_DE_MD,
     "DE": NJ_DE_MD,
     "MD": NJ_DE_MD,
+    "NC": CAROLINAS,
+    "SC": CAROLINAS,
 }
 SENTENCE = "A printed 2027 tide table for this coast is sold on Amazon as {title}."
 REL = "sponsored nofollow noopener"

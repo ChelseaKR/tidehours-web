@@ -5038,3 +5038,36 @@ tide of each month").
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
+
+## 0089: State pages link the places people search for on them (owner, 2026-12-19)
+
+**Status: drafted for the owner's approval; not merged. The wording below is a draft.**
+
+**Why.** In Search Console's US rows for the 90 days 2026-09-20 to 2026-12-18, state pages are
+shown for town searches they rank poorly for, at positions of about 55 to 80: "tide schedule
+newburyport ma" (25 impressions on `/states/ma/`), "high tide portsmouth nh today", "clinton ct tide
+schedule", "low tide gulf shores alabama", "tides at woodland beach delaware". The town's own
+station page is the better answer. On 2026-12-19 the owner decided that state pages should link
+those towns' station pages more prominently. Every station is already linked in the region lists
+lower on the page; a state with dozens of stations buries the one a searcher wants.
+
+**What it shows.** Under the lead and the day's highs and lows, before the region jump list, a short
+list headed "Often-searched places": one link per place, A to Z, to that station's page. The list
+comes from `copy/state_towns.json`: 48 places in 14 states. A place is listed only when the station's
+own NOAA name carries it (the link text is a part of the display name, such as "Clinton Harbor" for
+Clinton Harbor, CT, or "Nut Island, Quincy Bay" for a Quincy search), the searches for it on the
+state page add up to at least 3 impressions, and one station clearly carries the name. Searches for
+towns no station is named for (Frisco, Avon, Kure Beach and Buxton in North Carolina; Ogunquit in
+Maine; Orange Beach in Alabama) get no link: the site does not decide which station stands for a
+town its name does not carry. Places with two or more stations of that name and no clear first
+(Beaufort, NC; Richmond, VA; Long Branch and Dividing Creek, NJ) are left out too.
+
+**When an entry stops applying.** Each entry is pinned to the station's display name. If that
+changes, or the station leaves the state, the entry is dropped and `tests/test_state_towns.py`
+fails; a state with no entry that applies shows no list and no heading. `check_site.py`
+(`check_state_towns`) holds the built pages to the file. Typing in the find box hides the list,
+as it hides the region jump list.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: remove an entry, or the file's states.

@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- While the tide calendars page names a book, its title and description
+  say it has printed tide tables, and one sentence before the states says
+  so, with Amazon's disclosure right after it (DECISIONS 0086).
 - With `--tide-clock`, which the publish workflow now passes, the build
   writes `/tide-clock/`:
   whether a tide clock follows the predicted high tides, by coast and by

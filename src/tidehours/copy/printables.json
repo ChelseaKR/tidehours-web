@@ -6,6 +6,8 @@
   },
   "title": "Printable {year} tide {plural}",
   "description": "Printable {year} tide {plural} from Tide Hours, one town each, listed by state, with links to each town's tide times and its Etsy listing.",
+  "titleBooks": "{year} tide tables, tide {plural}",
+  "descriptionBooks": "Printed {year} tide tables by coast, and printable tide {plural} for one town each, listed by state with links to each town's tide times.",
   "heading": "Printable {year} tide {plural}",
   "intro": "Tide Hours sells printable {year} {sold}, one town each, as digital downloads in the Tide Hours shop on Etsy.{detail}",
   "how": "They are listed here by state. Each town's name links to its tide times on this site, and each {one} links to its listing on Etsy.",

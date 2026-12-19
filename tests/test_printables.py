@@ -35,10 +35,12 @@ HUB = "tide-calendars/index.html"
 # Every English footer ends with the moon calendar page (DECISIONS 0069).
 MOON_FOOTER = ' · <a href="/moon-calendar/">Moon calendar 2027</a>'
 FOOTER = ' · <a href="/tide-calendars/">Tide calendars and posters</a>'
-TITLE = "Printable 2027 tide calendars and posters | Tide Hours"
+# With the committed state books, the title and description name the
+# printed tide tables too (docs/DECISIONS.md 0086).
+TITLE = "2027 tide tables, tide calendars and posters | Tide Hours"
 DESCRIPTION = (
-    "Printable 2027 tide calendars and posters from Tide Hours, one town each, listed by state, with links to each "
-    "town's tide times and its Etsy listing."
+    "Printed 2027 tide tables by coast, and printable tide calendars and posters for one town each, listed by state "
+    "with links to each town's tide times."
 )
 HEADING = "Printable 2027 tide calendars and posters"
 INTRO = (

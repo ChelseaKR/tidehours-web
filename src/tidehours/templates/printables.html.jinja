@@ -8,8 +8,9 @@
   and no click event. Under a state with a printed tide table on Amazon,
   one sentence with one link to it (0075), the book's own page with Tide
   Hours' Associates tag (0076): no other query parameter, no price, no
-  claim and no click event. Amazon's disclosure comes once, before the
-  first state section, while any state shows a book. After the two opening
+  claim and no click event. While any state shows a book, one sentence
+  says the page has printed tide tables, with Amazon's disclosure once
+  right after it, before the first state section (0086). After the two opening
   paragraphs, one sentence with one plain link to the made-to-order
   calendar (0077), while a station page carries that calendar's sentence.
 -#}
@@ -23,6 +24,7 @@
 <p class="custom-calendar-page" data-custom-calendar="{{ custom_calendar.listing }}">{{ custom_calendar.before }} <a href="{{ custom_calendar.url }}" rel="{{ custom_calendar.rel }}">{{ custom_calendar.title }}</a>{{ custom_calendar.after }}</p>
 {% endif %}
 {% if listing.books %}
+<p class="state-books-intro">{{ listing.books_intro }}</p>
 <p class="state-book-disclosure">{{ listing.disclosure }}</p>
 {% endif %}
 {% for state in listing.states %}

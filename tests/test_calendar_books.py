@@ -147,7 +147,7 @@ def problems(check_site: Any, root: Path, state_books: Path | None = None) -> li
     found += check_site.check_affiliate(root, pages(root), "", want_books, False, due)
     page_name = "the tide calendars and posters page" if due else None
     found += check_site._check_book_notice(root, want_books, False, page_name)
-    found += check_site.check_printables(root, pages(root), cat, want_calendars, want_posters)
+    found += check_site.check_printables(root, pages(root), cat, want_calendars, want_posters, None, due)
     return found
 
 

@@ -175,6 +175,7 @@ RINGS_P = re.compile(r'<p class="rings"[^>]*>.*?</p>', re.S)
 STATE_BOOK_P = re.compile(r'<p class="state-book"[^>]*>.*?</p>', re.S)
 STATE_BOOK_DISCLOSURE = f'<p class="state-book-disclosure">{booklets.DISCLOSURE}</p>'
 STATE_BOOK_DISCLOSURE_P = re.compile(r'<p class="state-book-disclosure"[^>]*>.*?</p>', re.S)
+STATE_BOOKS_INTRO_P = re.compile(r'<p class="state-books-intro"[^>]*>.*?</p>', re.S)
 STATE_SECTION = re.compile(r'<section aria-labelledby="p-([a-z]+)">(.*?)</section>', re.S)
 PRINTABLE_LI = re.compile(r'<li data-printable="([^"]*)">(.*?)</li>', re.S)
 LINK_TEXT = re.compile(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', re.S)
@@ -1002,7 +1003,12 @@ def check_affiliate(
         page = f.read_text(encoding="utf-8")
         text, found = _check_booklet(rel, page, want.get(rel))
         problems += found
-        if rel == printables.PATH + "index.html" or STATE_BOOK_P.search(text) or STATE_BOOK_DISCLOSURE_P.search(text):
+        if (
+            rel == printables.PATH + "index.html"
+            or STATE_BOOK_P.search(text)
+            or STATE_BOOK_DISCLOSURE_P.search(text)
+            or STATE_BOOKS_INTRO_P.search(text)
+        ):
             text, found = _check_state_books(rel, text, due_states if rel == printables.PATH + "index.html" else {})
             problems += found
         if not tag:
@@ -1062,16 +1068,20 @@ def _check_state_books(rel: str, text: str, want: dict[str, booklets.Booklet]) -
     problems: list[str] = []
     found = STATE_BOOK_P.findall(text)
     notes = STATE_BOOK_DISCLOSURE_P.findall(text)
-    without = STATE_BOOK_DISCLOSURE_P.sub("", STATE_BOOK_P.sub("", text))
+    intros = STATE_BOOKS_INTRO_P.findall(text)
+    without = STATE_BOOKS_INTRO_P.sub("", STATE_BOOK_DISCLOSURE_P.sub("", STATE_BOOK_P.sub("", text)))
     if rel != printables.PATH + "index.html":
         problems += [f"{rel}: a state book sentence off the tide calendars page"] if found else []
         problems += [f"{rel}: a state book disclosure off the tide calendars page"] if notes else []
+        problems += [f"{rel}: the state books' opening sentence off the tide calendars page"] if intros else []
         return without, problems
     first_section = text.find('<section aria-labelledby="p-')
     if not want:
         problems += [f"{rel}: a state book disclosure with no book due"] if notes else []
+        problems += [f"{rel}: the state books' opening sentence with no book due"] if intros else []
     elif notes != [STATE_BOOK_DISCLOSURE] or not 0 <= text.find(STATE_BOOK_DISCLOSURE) < first_section:
         problems.append(f"{rel}: Amazon's disclosure is not once, word for word, before the first state section")
+    problems += _check_state_books_intro(rel, text, intros, want)
     in_sections = 0
     for code, body in STATE_SECTION.findall(text):
         blocks = list(STATE_BOOK_P.finditer(body))
@@ -1091,6 +1101,20 @@ def _check_state_books(rel: str, text: str, want: dict[str, booklets.Booklet]) -
     if in_sections != len(found):
         problems.append(f"{rel}: a book sentence outside a state section")
     return without, problems
+
+
+def _check_state_books_intro(rel: str, text: str, intros: list[str], want: dict[str, booklets.Booklet]) -> list[str]:
+    """While a section is due a book, one sentence says the page has printed
+    tide tables, once, word for word, with Amazon's disclosure right after
+    it (docs/DECISIONS.md 0086)."""
+    if not want:
+        return []
+    intro = f'<p class="state-books-intro">{htmllib.escape(booklets.state_intro(list(want.values())) or "")}</p>'
+    if intros != [intro]:
+        return [f"{rel}: the state books' opening sentence is not once, word for word"]
+    if not re.match(r"\s*" + re.escape(STATE_BOOK_DISCLOSURE), text[text.find(intro) + len(intro) :]):
+        return [f"{rel}: Amazon's disclosure is not right after the state books' opening sentence"]
+    return []
 
 
 def _check_state_book(rel: str, code: str, section: str, block: re.Match[str], book: booklets.Booklet) -> list[str]:
@@ -1427,6 +1451,7 @@ def check_printables(
     calendar_links: dict[str, calendars.Calendar] | None = None,
     poster_links: dict[str, posters.Poster] | None = None,
     made: custom.Custom | None = None,
+    state_books: dict[str, booklets.Booklet] | None = None,
 ) -> list[str]:
     """While a station page of this build is due a calendar or poster
     sentence, tide-calendars/ exists and is exactly the page printables.py
@@ -1439,10 +1464,16 @@ def check_printables(
     no link to one (docs/DECISIONS.md 0037). `made` is the made-to-order
     calendar while a station page of this build is due its sentence (0077):
     the page then carries its own sentence for it, exactly once, right
-    after the two paragraphs, and otherwise none."""
+    after the two paragraphs, and otherwise none. While a state section is
+    due a book (`state_books`, section code -> book, from
+    state_book_sections; worked out from the build and the committed list
+    when not given), the title and description are the ones that say the
+    page has printed tide tables (docs/DECISIONS.md 0086)."""
     calendar_of, poster_of = _station_ids(calendar_links), _station_ids(poster_links)
     stations = {sid: s for sid in {*calendar_of, *poster_of} if (s := cat.station(sid)) is not None}
-    listing = printables.block(calendar_of, poster_of, stations)
+    if state_books is None:
+        state_books, _ = state_book_sections(root, cat, booklets.load_states(), calendar_links, poster_links)
+    listing = printables.block(calendar_of, poster_of, stations, {c.upper(): b for c, b in state_books.items()})
     rel = printables.PATH + "index.html"
     f = root / rel
     problems: list[str] = []
@@ -1499,6 +1530,7 @@ def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list
     problems: list[str] = []
     # The book sentences (0075) are check_affiliate's.
     main = STATE_BOOK_DISCLOSURE_P.sub("", STATE_BOOK_P.sub("", text[text.find("<main") : text.find("</main>")]))
+    main = STATE_BOOKS_INTRO_P.sub("", main)
     shown = [
         (station_id, [(htmllib.unescape(href), htmllib.unescape(name)) for href, name in LINK_TEXT.findall(inner)])
         for station_id, inner in PRINTABLE_LI.findall(main)
@@ -1529,6 +1561,9 @@ def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list
     title = [htmllib.unescape(t) for t in TITLE.findall(text)]
     if title != [f"{listing['title']} | Tide Hours"]:
         problems.append(f"{rel}: title {title}")
+    description = [htmllib.unescape(d) for d in DESCRIPTION.findall(text)]
+    if description != [listing["description"]]:
+        problems.append(f"{rel}: description {description}")
     words = [htmllib.unescape(x) for x in (*H1.findall(main), *MAIN_P.findall(main))]
     if words != [listing["heading"], listing["intro"], listing["how"]]:
         problems.append(f"{rel}: the heading and the two paragraphs are {words}")
@@ -2135,7 +2170,9 @@ def main(
         rings_links,
         custom_links,
     )
-    problems += check_printables(root, html, cat, calendar_links, poster_links, next(iter(custom_links.values()), None))
+    problems += check_printables(
+        root, html, cat, calendar_links, poster_links, next(iter(custom_links.values()), None), state_books
+    )
     problems += check_gifts(root, html, gift_page)
     problems += check_moon(root, html, shown)
     problems += check_sky(root, cat)

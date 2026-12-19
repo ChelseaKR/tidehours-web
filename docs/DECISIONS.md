@@ -4992,3 +4992,49 @@ the names in the predictor's order.
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: remove the three figures from `about.html.jinja`.
+
+## 0086: The tide calendars page says it has printed tide tables (owner, 2026-12-18)
+
+**Amends** 0075 and 0076. A read of the live site on 2026-12-18 found that
+`/tide-calendars/` sells books but its title, description and opening
+spoke only of Etsy printables, while 0075 records that its clicks came
+from "2027 tide tables" and "tide book 2027". Amazon's disclosure sat
+right after the made-to-order calendar's Etsy sentence, before any book
+was named, so it read as if it belonged to the Etsy link. The owner
+approved the change on 2026-12-18.
+
+**What.** While any state section shows a book (0075's rule):
+
+- Title "2027 tide tables, tide calendars and posters" (with the build's
+  kind of printables), in place of "Printable 2027 tide calendars and
+  posters". 57 characters with " | Tide Hours", under the 60 that
+  tests/test_printables.py holds.
+- Description "Printed 2027 tide tables by coast, and printable tide calendars
+  and posters for one town each, listed by state with links to each
+  town's tide times." (148 characters, under 155).
+- One sentence before the first state section: "Tide Hours also sells
+  printed 2027 tide tables as books on Amazon, each named under its state
+  below." (`stateIntro` in `copy/booklet_link.json`; books of two years
+  name no year), with Amazon's disclosure right after it. The disclosure
+  is still once on the page and still before the first state section; it
+  now follows the sentence about the books, not the Etsy sentence.
+
+The H1 is unchanged. Amazon is still not named in the title, description
+or JSON-LD (0075). With no book shown, the page is as before.
+
+**Overlap.** Pull request #86 (0053) also changes this page's title and
+description, to "2027 tide calendars and tide charts by town" and a
+counted description. Whichever merges second decides the title; the two
+cannot both stand.
+
+**Checked.** `check_site._check_state_books` holds the sentence to once,
+word for word, with the disclosure right after it, and to this page;
+`check_printables` now also holds the page's description, and builds the
+expected title and description with the build's books.
+`tests/test_calendar_books_intro.py`: the words, the order, an empty list,
+two years, and a negative control for each new rule.
+
+**Reversible.** Yes: drop `titleBooks`, `descriptionBooks` and
+`stateIntro`, the template line and the check.
+
+**For the app:** nothing changes.

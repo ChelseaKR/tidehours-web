@@ -184,6 +184,17 @@ def state_block(booklet: Booklet) -> dict[str, Any]:
     }
 
 
+def state_intro(books: Sequence[Booklet]) -> str | None:
+    """The tide calendars page's opening sentence about its books
+    (docs/DECISIONS.md 0086), or None with no book shown. Books of more
+    than one year name no year."""
+    if not books:
+        return None
+    text: dict[str, str] = json.loads(COPY.read_text(encoding="utf-8"))
+    years = {b.year for b in books}
+    return text["stateIntro"].replace("{year} ", f"{years.pop()} " if len(years) == 1 else "")
+
+
 def shown(booklet: Booklet, today: dt.date) -> bool:
     """Whether the link shows on a page whose first day is `today` (the
     station's own date): until the booklet's year is over."""

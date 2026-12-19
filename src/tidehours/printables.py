@@ -127,13 +127,25 @@ def block(
     years = {c.year for c in calendar_of.values()} | {p.year for p in poster_of.values()}
     year = years.pop() if len(years) == 1 else None
     listed = states(calendar_of, poster_of, stations)
-    return {
+    shown = books(listed, state_books or {})
+    out: dict[str, Any] = {
         "rel": REL,
         "states": listed,
-        "books": books(listed, state_books or {}),
+        "books": shown,
         "disclosure": booklets.DISCLOSURE,
+        "books_intro": None,
         **{key: _fill(text[key], words, year) for key in ("title", "description", "heading", "intro", "how")},
     }
+    if shown:
+        # The page says it has printed tide tables too: its title, its
+        # description, and one sentence before Amazon's disclosure
+        # (docs/DECISIONS.md 0086).
+        out["title"] = _fill(text["titleBooks"], words, year)
+        out["description"] = _fill(text["descriptionBooks"], words, year)
+        out["books_intro"] = booklets.state_intro(
+            [b for s in listed if (b := (state_books or {}).get(s.code.upper())) is not None]
+        )
+    return out
 
 
 def books(listed: list[StateList], state_books: Mapping[str, Booklet]) -> dict[str, dict[str, Any]]:

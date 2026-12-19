@@ -28,9 +28,15 @@
     {% set k = king_states[region] %}
     {#- Each English state line links on to that state's calendar (search fix 5,
         docs/DECISIONS.md 0067). The Spanish page is unchanged. #}
-    <li><a href="#kt-{{ region }}">{{ fill(c.next.state, state=c.stations.regions[region], range=fmt_range(k.first, k.last, lang, c), peaks=fmt_range(k.peak_first, k.peak_last, lang, c)) }}</a>{% if lang == "en" %} <a href="/{{ calendar_path(region) }}" data-kt-state-calendar>{{ fill(c.next.stateCalendar, state=c.stations.regions[region]) }}</a>{% endif %}</li>
+    <li><a href="#kt-{{ region }}">{{ fill(c.next.state, state=c.stations.regions[region], range=fmt_range(k.first, k.last, lang, c), peaks=fmt_range(k.peak_first, k.peak_last, lang, c)) }}</a>{% if lang == "en" %} <a href="/{{ calendar_path(region) }}" data-kt-state-calendar>{{ fill(c.next.stateCalendar, state=c.stations.regions[region]) }}</a>{% endif %}{% if region in hub_books %}{% set book = hub_books[region] %}<br><span class="king-book" data-king-book="{{ book.asin }}">{{ book.before }} <a href="{{ book.url }}" rel="{{ book.rel }}">{{ book.title }}</a>{{ book.after }}</span>{% endif %}</li>
   {% endfor %}
   </ul>
+  {#- Each state's printed tide table on Amazon (docs/DECISIONS.md 0084),
+      the tide calendars page's sentence (0075), and Amazon's disclosure
+      once, right after the state lines. -#}
+  {% if hub_books %}
+  <p class="king-book-disclosure">{{ (hub_books.values()|first).disclosure }}</p>
+  {% endif %}
 </section>
 {% endif %}
 

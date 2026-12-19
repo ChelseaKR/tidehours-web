@@ -60,6 +60,14 @@
 {% include "_print_shop.html.jinja" %}
 {% endwith %}
 {% endif %}
+{#- The state's printed tide table on Amazon (docs/DECISIONS.md 0084): the
+    tide calendars page's sentence (0075), one link with Tide Hours'
+    Associates tag (0076), and Amazon's disclosure once, right after it.
+    West Coast calendars only. -#}
+{% if king_book %}
+<p class="king-book" data-king-book="{{ king_book.asin }}">{{ king_book.before }} <a href="{{ king_book.url }}" rel="{{ king_book.rel }}">{{ king_book.title }}</a>{{ king_book.after }}</p>
+<p class="king-book-disclosure">{{ king_book.disclosure }}</p>
+{% endif %}
 
 {% for m in calendar %}
 {% set month_name = kc.monthsLong[m.month - 1] ~ " " ~ m.year %}

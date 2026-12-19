@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- The California, Oregon and Washington king-tide calendars, and each
+  state line on the king-tide page, name that state's printed tide table
+  on Amazon in the tide calendars page's sentence, with Amazon's
+  disclosure once on each page (DECISIONS 0084).
 - With `--tide-clock`, which the publish workflow now passes, the build
   writes `/tide-clock/`:
   whether a tide clock follows the predicted high tides, by coast and by

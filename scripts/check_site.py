@@ -80,6 +80,12 @@ disclosure once, before the first state section (0076); those sentences and
 the disclosure are the other exception to the Amazon
 rules, and the privacy page names that page among the pages that link to a
 book (0075).
+The West Coast king-tide calendars, and each state line on the English
+king-tide page while the affiliate block is off, name that state's book in
+the same way, once, with Amazon's disclosure once, right after it (on a
+calendar) or right after the state lines (on the king-tide page); nowhere
+else (0084). Every page that links to Amazon carries Amazon's disclosure
+exactly once.
 
     uv run python scripts/check_site.py SITE_DIR [--amazon-tag TAG] [--print-shop-url URL] [--booklets FILE]
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
@@ -175,6 +181,11 @@ RINGS_P = re.compile(r'<p class="rings"[^>]*>.*?</p>', re.S)
 STATE_BOOK_P = re.compile(r'<p class="state-book"[^>]*>.*?</p>', re.S)
 STATE_BOOK_DISCLOSURE = f'<p class="state-book-disclosure">{booklets.DISCLOSURE}</p>'
 STATE_BOOK_DISCLOSURE_P = re.compile(r'<p class="state-book-disclosure"[^>]*>.*?</p>', re.S)
+KING_BOOK = re.compile(r'<(p|span) class="king-book"[^>]*>.*?</\1>', re.S)
+KING_BOOK_DISCLOSURE = f'<p class="king-book-disclosure">{booklets.DISCLOSURE}</p>'
+KING_BOOK_DISCLOSURE_P = re.compile(r'<p class="king-book-disclosure"[^>]*>.*?</p>', re.S)
+KING_HUB = affiliate.PAGE + "index.html"
+STATE_LINE = re.compile(r'<li><a href="#kt-(WA|OR|CA)">.*?</li>', re.S)
 STATE_SECTION = re.compile(r'<section aria-labelledby="p-([a-z]+)">(.*?)</section>', re.S)
 PRINTABLE_LI = re.compile(r'<li data-printable="([^"]*)">(.*?)</li>', re.S)
 LINK_TEXT = re.compile(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', re.S)
@@ -966,6 +977,7 @@ def check_affiliate(
     booklet_links: dict[str, Books] | None = None,
     gift_books: bool = False,
     state_books: dict[str, booklets.Booklet] | None = None,
+    king_books: dict[str, dict[str, booklets.Booklet]] | None = None,
 ) -> list[str]:
     """With no tag, "amazon" appears nowhere. With one, only the English
     king-tide page links to Amazon: at most MAX_LINKS links, each a plain
@@ -986,10 +998,22 @@ def check_affiliate(
     tide-calendars/ is due a state's book sentence (`state_books`, section
     code -> book, from state_book_sections, docs/DECISIONS.md 0075), those
     sentences are checked on their own (_check_state_books) and taken out
-    of that page in the same way."""
+    of that page in the same way. So are the king-tide pages' book
+    sentences (`king_books`, page -> state -> book, from king_book_pages,
+    docs/DECISIONS.md 0084; _check_king_books; when not given, worked out
+    from the build and the committed list). And every page that links
+    to Amazon carries Amazon's disclosure exactly once."""
     want = booklet_links or {}
+    if king_books is None:
+        # Not named: worked out from the build and the committed list.
+        king_books, _ = king_book_pages(root, load(), booklets.load_states(), tag)
+    due_king = king_books
     due_states = state_books or {}
-    named = {p + "index.html" for p in booklets.MENTION_PAGES} if want or gift_books or due_states else set()
+    named = (
+        {p + "index.html" for p in booklets.MENTION_PAGES}
+        if want or gift_books or due_states or any(due_king.values())
+        else set()
+    )
     problems: list[str] = []
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
         f = root / name
@@ -1000,7 +1024,10 @@ def check_affiliate(
         if gift_books and rel == gifts.PATH + "index.html":
             continue
         page = f.read_text(encoding="utf-8")
+        problems += _disclosed_once(rel, page)
         text, found = _check_booklet(rel, page, want.get(rel))
+        problems += found
+        text, found = _check_king_books(rel, text, due_king.get(rel))
         problems += found
         if rel == printables.PATH + "index.html" or STATE_BOOK_P.search(text) or STATE_BOOK_DISCLOSURE_P.search(text):
             text, found = _check_state_books(rel, text, due_states if rel == printables.PATH + "index.html" else {})
@@ -1020,6 +1047,132 @@ def check_affiliate(
             continue
         problems += _check_affiliate_page(rel, text, links, tag)
     return problems
+
+
+def _disclosed_once(rel: str, page: str) -> list[str]:
+    """A page that links to Amazon carries Amazon's disclosure exactly once
+    (docs/DECISIONS.md 0084)."""
+    n = page.count(affiliate.DISCLOSURE)
+    return [f"{rel}: links to Amazon and has Amazon's disclosure {n} times"] if AMAZON_A.search(page) and n != 1 else []
+
+
+def king_book_pages(
+    root: Path, cat: Catalog, listed: dict[str, booklets.Booklet], tag: str
+) -> tuple[dict[str, dict[str, booklets.Booklet]], list[str]]:
+    """The king-tide pages of this build that are due a book sentence, as
+    page -> state code -> book (docs/DECISIONS.md 0084): each West Coast
+    state calendar whose state has a book whose year is not past the
+    build's date, and the English king-tide page for each of its state
+    lines whose state has one, unless the affiliate block (a tag) is on."""
+    if not listed:
+        return {}, []
+    built = build_date(root, cat)
+    if built is None:
+        return {}, ["no station page says when the build was made"]
+    due = {
+        code: listed[code] for code in booklets.KING_STATES if code in listed and booklets.shown(listed[code], built)
+    }
+    out: dict[str, dict[str, booklets.Booklet]] = {}
+    for code, book in due.items():
+        rel = kingtides.calendar_path(code) + "index.html"
+        if (root / rel).is_file():
+            out[rel] = {code: book}
+    hub = root / KING_HUB
+    if not tag and hub.is_file():
+        lines = {code: due[code] for code in STATE_LINE.findall(hub.read_text(encoding="utf-8")) if code in due}
+        if lines:
+            out[KING_HUB] = lines
+    return out, []
+
+
+def _check_king_book(rel: str, block: str, book: booklets.Booklet) -> list[str]:
+    """One king-tide book sentence: the tide calendars page's words, one
+    link, the book's address, booklets.REL and no click event (0084)."""
+    problems: list[str] = []
+    expect = booklets.state_block(book)
+    words = htmllib.unescape(TAG.sub("", block))
+    if words != f"{expect['before']} {book.title}{expect['after']}":
+        problems.append(f"{rel}: the king-tide book sentence reads {words!r}")
+    anchors = ANY_A.findall(block)
+    if len(anchors) != 1 or block.count("http") != 1:
+        problems.append(f"{rel}: the king-tide book sentence has {len(anchors)} links, exactly 1 expected")
+    for a in anchors:
+        href_attr = HREF_ATTR.search(a)
+        href = htmllib.unescape(href_attr.group(1)) if href_attr else ""
+        if href != book.url:
+            problems.append(f"{rel}: {href} is not the book's address, {book.url}")
+        rel_attr = REL_ATTR.search(a)
+        tokens = set(rel_attr.group(1).split()) if rel_attr else set()
+        if tokens != set(booklets.REL.split()):
+            problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+        if "data-ga" in a:
+            problems.append(f"{rel}: the king-tide book link carries a click event")
+    return problems
+
+
+def _check_king_hub_books(rel: str, text: str, total: int, want: dict[str, booklets.Booklet]) -> list[str]:
+    """The king-tide page's book sentences, one in each due state line, and
+    the disclosure right after the state lines (0084). `total` is the
+    page's count of sentences."""
+    problems: list[str] = []
+    lines = {m.group(1): m for m in STATE_LINE.finditer(text)}
+    inside = 0
+    for code, line in lines.items():
+        in_line = list(KING_BOOK.finditer(line.group(0)))
+        inside += len(in_line)
+        book = want.get(code)
+        if book is None:
+            problems += [f"{rel}: a book sentence on the {code} line, which is due none"] if in_line else []
+            continue
+        if len(in_line) != 1:
+            problems.append(f"{rel}: {len(in_line)} book sentences on the {code} line, exactly 1 expected")
+            continue
+        problems += _check_king_book(rel, in_line[0].group(0), book)
+    if inside != total:
+        problems.append(f"{rel}: a king-tide book sentence outside a state line")
+    last = max((m.end() for m in lines.values()), default=-1)
+    after = text[last:]
+    if not re.match(r"\s*</ul>\s*" + re.escape(KING_BOOK_DISCLOSURE), after):
+        problems.append(f"{rel}: the king-tide book disclosure is not right after the state lines")
+    return problems
+
+
+def _check_king_books(rel: str, text: str, want: dict[str, booklets.Booklet] | None) -> tuple[str, list[str]]:
+    """A king-tide page's book sentences (docs/DECISIONS.md 0084). Returns
+    the page without them and their disclosure, for the Amazon rules that
+    apply to everything else, and the problems: a sentence or disclosure on
+    a page, or under a state, that is due none; a due one missing or twice;
+    words, link, address or rel not the book's; on a calendar, a sentence
+    before the safety box or after the first month, or a disclosure not
+    right after it; on the king-tide page, a sentence outside its state's
+    line, or a disclosure not right after the state lines; and Amazon's
+    disclosure not exactly once, word for word."""
+    problems: list[str] = []
+    found = list(KING_BOOK.finditer(text))
+    notes = KING_BOOK_DISCLOSURE_P.findall(text)
+    without = KING_BOOK_DISCLOSURE_P.sub("", KING_BOOK.sub("", text))
+    if not want:
+        problems += [f"{rel}: a king-tide book sentence on a page that is due none"] if found else []
+        problems += [f"{rel}: a king-tide book disclosure on a page that is due none"] if notes else []
+        return without, problems
+    if notes != [KING_BOOK_DISCLOSURE] or text.count(booklets.DISCLOSURE) != 1:
+        problems.append(f"{rel}: Amazon's disclosure is not once, word for word, with the king-tide book")
+    if rel == KING_HUB:
+        return without, problems + _check_king_hub_books(rel, text, len(found), want)
+    ((code, book),) = want.items()
+    if len(found) != 1:
+        problems.append(f"{rel}: {len(found)} king-tide book sentences, exactly 1 expected")
+        return without, problems
+    block = found[0]
+    problems += _check_king_book(rel, block.group(0), book)
+    if block.group(1) != "p" or f'data-king-book="{book.asin}"' not in block.group(0):
+        problems.append(f"{rel}: the king-tide book sentence is not the {code} book's paragraph")
+    safety, first_month = text.find('id="kt-safety"'), text.find("data-kt-cal-month=")
+    if not 0 <= safety < block.start() or (first_month >= 0 and block.start() > first_month):
+        problems.append(f"{rel}: the king-tide book sentence is not between the safety box and the months")
+    if not re.match(r"\s*" + re.escape(KING_BOOK_DISCLOSURE), text[block.end() :]):
+        problems.append(f"{rel}: the king-tide book disclosure is not right after the sentence")
+    return without, problems
 
 
 def state_book_sections(
@@ -2117,7 +2270,11 @@ def main(
         root, cat, booklets.load_states(state_books_file, booklets_file), calendar_links, poster_links
     )
     problems += undated
-    problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page), state_books)
+    king_books, undated = king_book_pages(root, cat, booklets.load_states(state_books_file, booklets_file), amazon_tag)
+    problems += undated
+    problems += check_affiliate(
+        root, html, amazon_tag, booklet_links, gifts.has_books(gift_page), state_books, king_books
+    )
     calendar_page = printables.page_name(printables.kind(bool(calendar_links), bool(poster_links)))
     problems += _check_book_notice(
         root, booklet_links, gifts.has_books(gift_page), calendar_page if state_books else None

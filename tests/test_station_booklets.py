@@ -491,6 +491,8 @@ def test_the_empty_list_check_can_fail(off: Path, on: Path, empty: Path, tmp_pat
     target.write_text(after, encoding="utf-8")
     assert traces(bad) == [PAGE]
     assert problems(check_site, bad, empty) == [
+        # Amazon's disclosure once on every page that links to Amazon (0084).
+        f"{PAGE}: links to Amazon and has Amazon's disclosure 0 times",
         f"{PAGE}: a booklet link on a page that is due none",
         f"{PAGE}: mentions amazon with no tag set",
     ]

@@ -13,7 +13,12 @@ The made-to-order calendar (docs/DECISIONS.md 0077) puts a sentence on the
 page of every station with harmonic constants of its own, so it is off for
 the session in the same way: `custom.load()` with no path reads a file
 with an empty listing id. tests/test_station_custom_calendar.py names its
-own file, or the committed one, with `--custom-calendar`."""
+own file, or the committed one, with `--custom-calendar`.
+
+The West Coast king-tide pages name each state's book from
+copy/state_books.json (docs/DECISIONS.md 0084), in every build, so they
+are off for the session too: `booklets.KING_STATES` is empty.
+tests/test_king_books.py turns them on for its own builds."""
 
 from __future__ import annotations
 
@@ -22,7 +27,7 @@ from pathlib import Path
 
 import pytest
 
-from tidehours import custom, gifts
+from tidehours import booklets, custom, gifts
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -37,4 +42,5 @@ def no_gifts_unless_named(tmp_path_factory: pytest.TempPathFactory) -> Iterator[
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(gifts, "LIST", empty)
         mp.setattr(custom, "LIST", off)
+        mp.setattr(booklets, "KING_STATES", ())
         yield empty

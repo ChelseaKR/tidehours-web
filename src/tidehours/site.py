@@ -877,11 +877,18 @@ def king_links(
 
 
 def king_calendar_pages(
-    page: Callable[..., None], kt: dict[str, Any], states: list[State], king_common: dict[str, Any], now: dt.datetime
+    page: Callable[..., None],
+    kt: dict[str, Any],
+    states: list[State],
+    king_common: dict[str, Any],
+    now: dt.datetime,
+    books: dict[str, dict[str, Any]] | None = None,
 ) -> None:
     """Each state's winter calendar page (docs/DECISIONS.md 0024; Maine and
     Massachusetts, 0049). A page's title and description are written for the
-    date in its own state's zone, and its times are named in that zone."""
+    date in its own state's zone, and its times are named in that zone. A
+    West Coast state with a book shown names it (`books`, from
+    booklets.king_blocks, 0084)."""
     state_paths = {st.code: st.path for st in states}
     kc: dict[str, Any] = kt["copy"]["en"]
     seasons: list[kingtides.StationSeason] = kt["calendar_seasons"]
@@ -908,6 +915,7 @@ def king_calendar_pages(
             head=king_calendar_head(code, kingtides.calendar(seasons, code), kingtides.today_in(now, code), kc),
             next_line=king_next_line(code, kingtides.calendar(seasons, code), kc),
             state_zone=kingtides.STATE_ZONES[code],
+            king_book=(books or {}).get(code),
             **king_common,
         )
 
@@ -1379,6 +1387,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     calendar_books = printed is not None and bool(
         printables.books(printables.states(calendar_of, poster_of, by_id), state_book_of)
     )
+    # The West Coast king-tide pages name each state's book (0084).
+    king_books = booklets.king_blocks(state_book_of)
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
     rings_of = rings_shown(cat, stations, cfg, now)
@@ -1479,6 +1489,11 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
                 code: pair[0] for code, pair in kingtides.CALENDAR_STATES.items() if not kingtides.on_hub(code)
             },
             affiliate=gear if lang == "en" else None,
+            # A state line's book (0084): English only, and not while the
+            # affiliate block (0016) is this page's Amazon section.
+            hub_books={r: b for r, b in king_books.items() if kt_states.get(r)}
+            if lang == "en" and kt_up and gear is None
+            else {},
             schema_nodes=schema.king_tide_nodes(
                 base,
                 "king-tides/" if lang == "en" else "es/king-tides/",
@@ -1489,7 +1504,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             **kt,
             **{k: v for k, v in king_common.items() if k != "kc"},
         )
-    king_calendar_pages(page, kt, states, king_common, now)
+    king_calendar_pages(page, kt, states, king_common, now, king_books)
     days_of = both_days(cat, stations, now)
     first_days = {sid: d[0] for sid, d in days_of.items()}
     order = region_order()

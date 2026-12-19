@@ -25,6 +25,11 @@ each state that has one: `copy/state_books.json` maps a state code to a
 book, checked as above, and `load_states` refuses a book whose ASIN the
 station list gives another year or title. The sentence and its link are
 the station pages' in shape, with "this coast" for "this station".
+
+The West Coast king-tide calendars and the king-tide page's state lines
+(docs/DECISIONS.md 0084) name the same state's book with the same
+sentence and link (`king_blocks`), and Amazon's disclosure once on each
+page.
 """
 
 from __future__ import annotations
@@ -32,7 +37,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -56,6 +61,9 @@ DISCLOSURE = affiliate.DISCLOSURE
 # The pages that may name Amazon in words, without a link, while a booklet
 # link shows somewhere in the build.
 MENTION_PAGES = ("privacy/", "terms/")
+# The states whose king-tide calendar, and whose state line on the
+# king-tide page, name the state's book (docs/DECISIONS.md 0084).
+KING_STATES = ("WA", "OR", "CA")
 STATION_ID = re.compile(r"[0-9A-Z]{7}")
 STATE_CODE = re.compile(r"[A-Z]{2}")
 # The title on the cover, which every booklet shares: the year, "Tide
@@ -181,6 +189,18 @@ def state_block(booklet: Booklet) -> dict[str, Any]:
         "title": booklet.title,
         "before": text["stateBefore"].replace("{year}", str(booklet.year)),
         "after": text["after"],
+    }
+
+
+def king_blocks(state_books: Mapping[str, Booklet]) -> dict[str, dict[str, Any]]:
+    """State code -> what a king-tide page needs for that state's book
+    sentence (docs/DECISIONS.md 0084): the tide calendars page's sentence
+    (`state_block`), for the West Coast states with a book shown in this
+    build, and Amazon's disclosure."""
+    return {
+        code: {**state_block(state_books[code]), "disclosure": DISCLOSURE}
+        for code in KING_STATES
+        if code in state_books
     }
 
 

@@ -4992,3 +4992,71 @@ the names in the predictor's order.
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: remove the three figures from `about.html.jinja`.
+
+## 0084: The West Coast king-tide pages name each state's printed tide table (owner, 2026-12-18)
+
+**Amends** 0030 ("not on state, region, home or king-tide pages") and 0075
+("The king-tide pages are not changed"). A read of the live site on
+2026-12-18 found that no king-tide page links to a book, though the
+king-tide hub was the top landing page in the 11-24 funnel read and the
+January run (Jan 18–27) is the season's largest week. The owner approved
+this on 2026-12-18.
+
+**Where.**
+
+- The California, Oregon and Washington calendars
+  (`king-tides/california/` and so on): one paragraph after the safety box
+  and the Prints section, before the months, then Amazon's disclosure in
+  its own paragraph right after it.
+- The English king-tide page: on each state line of "When is the next king
+  tide?", after the link to that state's calendar, on a line of its own,
+  then Amazon's disclosure once, right after the state lines. Only while
+  those lines show (the season's runs), and not while the affiliate block
+  (0016) is on: that block is then the page's Amazon section, with its own
+  disclosure, and a page carries Amazon's disclosure once.
+- Not the Spanish page (the sentence has had no native-Spanish review, as
+  0029), and not the Maine or Massachusetts calendars (not asked for).
+
+**What.** No new words. The sentence is 0075's, word for word:
+"A printed 2027 tide table for this coast is sold on Amazon as 2027 Tide
+Tables: Washington and Oregon Coast." with the title as the link, from
+`copy/booklet_link.json` (`stateBefore`) and the same
+`copy/state_books.json`: California names Northern California Coast,
+Oregon and Washington name Washington and Oregon Coast. The link is 0076's:
+`https://www.amazon.com/dp/ASIN?tag=tidehours-20`, `rel="sponsored nofollow
+noopener"`, no click event, no price, no claim. Not in a title,
+description or JSON-LD, the sitemap, robots.txt or llms.txt. A book leaves
+with its year, as on the tide calendars page; an empty `state_books.json`
+takes them all off.
+
+**Privacy.** Not changed. The privacy page's book section names "some
+station pages, and the tide calendars and posters page" and does not say
+"only", so it stays true. Proposed words for the owner, if she wants the
+king-tide pages named: "Some station pages, the tide calendars and posters
+page, and the West Coast king tide pages, link to printed tide tables that
+Tide Hours publishes and sells on Amazon." The rest of the paragraph would
+be unchanged.
+
+**Checked.** `check_site.king_book_pages` works out which pages are due a
+sentence (the three calendars, and the hub's lines with no tag), and
+`_check_king_books` holds each sentence to its words, its one link, the
+book's tagged address, the rel and no click event; on a calendar, one
+sentence between the safety box and the months with the disclosure right
+after; on the hub, one in each due state line with the disclosure right
+after the lines; none anywhere else. A new rule for every page: a page
+that links to Amazon carries Amazon's disclosure exactly once.
+`tests/test_king_books.py`: the pages, the affiliate switch, an empty
+list, and a negative control for each rule. As with the gifts list and
+the made-to-order calendar, `tests/conftest.py` turns these sentences off
+for the other tests (`booklets.KING_STATES` empty), and that file turns
+them on; `make build-site` checks the full build with them on.
+
+**Measured next.** Nothing on the site counts these clicks (0075). KDP
+sales of the Northern California and Washington and Oregon books around
+the January run are the only read.
+
+**Reversible.** Yes: drop `booklets.king_blocks`, the two template blocks
+and the check. Or empty `state_books.json`, which also clears the tide
+calendars page.
+
+**For the app:** nothing changes.

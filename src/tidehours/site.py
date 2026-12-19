@@ -233,6 +233,31 @@ class StateDay:
     day: Day
 
 
+STATE_TOWNS_FILE = Path(__file__).parent / "copy" / "state_towns.json"
+
+
+def state_towns_entries(path: Path = STATE_TOWNS_FILE) -> dict[str, list[dict[str, str]]]:
+    """State code -> its entries in copy/state_towns.json (0089)."""
+    data: dict[str, list[dict[str, str]]] = json.loads(path.read_text(encoding="utf-8"))["states"]
+    return data
+
+
+def state_towns(state: State, entries: dict[str, list[dict[str, str]]]) -> list[tuple[Station, str]]:
+    """The searched-for places a state page links near its top (0089), in
+    the file's order: each entry whose station is one of the state's
+    stations in this build, with the display name the entry is pinned to
+    and the link text a part of that name. An entry that no longer applies
+    is left out; with none left, the page shows no list."""
+    ours = {s.id: s for r in state.regions for s in r.stations} | {s.id: s for s in state.unregioned}
+    out: list[tuple[Station, str]] = []
+    for e in entries.get(state.code, []):
+        s = ours.get(e["id"])
+        if s is None or s.display_name != e["station"] or e["name"] not in s.display_name:
+            continue
+        out.append((s, e["name"]))
+    return out
+
+
 def state_day_entries(path: Path = STATE_DAY_FILE) -> dict[str, dict[str, str]]:
     """State code -> its entry in copy/state_day.json (0066)."""
     data: dict[str, dict[str, str]] = json.loads(path.read_text(encoding="utf-8"))["states"]
@@ -1545,6 +1570,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     order = region_order()
     more_heading = more_places_heading(cfg.more_places_file)
     day_entries = state_day_entries()
+    town_entries = state_towns_entries()
     for st in states:
         in_order = coast_order(st, order)
         sd = state_day(st, day_entries, first_days)
@@ -1558,6 +1584,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             regions=in_order,
             coast=coast_neighbors(st, groups),
             akas=searched_names(st, searched),
+            towns=state_towns(st, town_entries),
             king=kt_states.get(st.code),
             king_calendar=kingtides.calendar_path_for(st.code),
             **king_common,

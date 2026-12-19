@@ -662,6 +662,47 @@ def _check_hub(r: site.Region, text: str, root: Path) -> list[str]:
 STATE_DAY = re.compile(r'<p class="state-day" data-station="([^"]+)" data-date="(\d{4}-\d{2}-\d{2})">(.*?)</p>', re.S)
 
 
+STATE_TOWNS = re.compile(r'<section class="towns" aria-labelledby="towns">(.*?)</section>', re.S)
+TOWN_LINK = re.compile(r'<li><a href="/stations/([^"/]+)/">([^<]*)</a></li>')
+
+
+def check_state_towns(root: Path, cat: Catalog) -> list[str]:
+    """A state page's searched-for places (docs/DECISIONS.md 0089): the
+    entries of copy/state_towns.json that still apply, in the file's order,
+    each linking a station page that was built, with text that is a part of
+    that station's own name. A state page with none shows no list."""
+    problems: list[str] = []
+    entries = site.state_towns_entries()
+    names = {s.id: s.display_name for s in cat.stations}
+    for st in site.group(cat.stations):
+        f = root / st.path / "index.html"
+        if not f.is_file():
+            continue
+        found = STATE_TOWNS.findall(f.read_text(encoding="utf-8"))
+        ours = {s.id for r in st.regions for s in r.stations} | {s.id for s in st.unregioned}
+        expected = [
+            (e["id"], e["name"])
+            for e in entries.get(st.code, [])
+            if e["id"] in ours and names.get(e["id"]) == e["station"] and e["name"] in e["station"]
+        ]
+        if not expected:
+            if found:
+                problems.append(f"{st.path}: a searched-places list with no entry that applies")
+            continue
+        if len(found) != 1:
+            problems.append(f"{st.path}: {len(found)} searched-places lists, expected 1")
+            continue
+        got = [(sid, htmllib.unescape(text)) for sid, text in TOWN_LINK.findall(found[0])]
+        if got != expected:
+            problems.append(f"{st.path}: searched places {got}, expected {expected}")
+        for sid, text in got:
+            if not (root / "stations" / sid / "index.html").is_file():
+                problems.append(f"{st.path}: searched place {text!r} links a station page that was not built")
+            elif text not in names.get(sid, ""):
+                problems.append(f"{st.path}: searched place {text!r} is not a part of its station's name")
+    return problems
+
+
 def check_state_days(root: Path, cat: Catalog) -> list[str]:
     """A state page with an entry in copy/state_day.json that still applies
     shows one dated line for that station, and no other state page shows
@@ -2179,6 +2220,7 @@ def main(
     problems += check_next(root, cat)
     problems += check_hubs(root, cat)
     problems += check_state_days(root, cat)
+    problems += check_state_towns(root, cat)
     problems += check_places(root, cat)
     problems += check_links(root, cat)
     problems += check_share_files(root)

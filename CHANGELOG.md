@@ -2,6 +2,14 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--year-pages` (off by default, and not passed by the publish
+  workflow), the build writes a year page at `/stations/<id>/2027/` for each
+  station whose page links to a 2027 book or tide calendar (61 pages): the
+  highest high and lowest low of each month of 2027, with the month's full
+  and new moons, then the station page's own book and calendar sentences.
+  The station page links to it once. `check_site.py --year-pages` finds
+  every month again with its own predictor calls and holds the year pages'
+  book and calendar sentences to the station pages' rules (DECISIONS 0087).
 - Station pages link the twelve Tide Hours books that went live on Amazon
   after the first seven: booklets for Point Reyes, Crescent City, Monterey,
   La Jolla, Westport and Eastport, and the Oregon, Northern California,

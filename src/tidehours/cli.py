@@ -9,6 +9,7 @@
               [--posters posters.json] [--gifts gifts.json]
               [--state-books state_books.json] [--king-feeds]
               [--tide-clock] [--tide-clock-data tideclock.json]
+              [--year-pages]
 
 `--now` pins the clock (tests and reproducible builds); without it the
 build uses the current time. `--amazon-tag` turns on the Amazon links on
@@ -30,7 +31,9 @@ default, there are none. `--tide-clock` turns on the tide clock page and
 the tide clock section on station pages (0082); without it, the default,
 there is neither. `--tide-clock-data` names a tide clock file to use in
 place of the committed one, src/tidehours/data/tideclock.json; it is for
-tests.
+tests. `--year-pages` turns on a year page for each station whose page links
+to a book or calendar for that year, and the station page's link to it
+(0087); without it, the default, there are none.
 Each station's "today" is its own local date at that instant. Nothing is fetched: the NOAA data is committed in
 src/tidehours/data/ (scripts/refresh_data.py refreshes it).
 """
@@ -95,6 +98,9 @@ def main(argv: list[str] | None = None) -> int:
         "--tide-clock-data", type=Path, help="a tide clock file to use in place of data/tideclock.json (tests)"
     )
     ap.add_argument(
+        "--year-pages", action="store_true", help="a year page for each station with a book or calendar (0087)"
+    )
+    ap.add_argument(
         "--previous",
         type=Path,
         help="directory holding the live sitemap.xml and lastmod.json: unchanged pages keep their lastmod",
@@ -155,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         flood_file=args.flood_data,
         tide_clock=args.tide_clock,
         tide_clock_file=args.tide_clock_data,
+        year_pages=args.year_pages,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

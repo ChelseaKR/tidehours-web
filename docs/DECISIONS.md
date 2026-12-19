@@ -4992,3 +4992,48 @@ the names in the predictor's order.
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: remove the three figures from `about.html.jinja`.
+
+## 0087: A year page for each station with a 2027 book or calendar (2026-12-19; OFF, WORDING AWAITING THE OWNER'S APPROVAL)
+
+**Status: off.** Built behind `--year-pages`, which the build and `publish.yml` leave off. Turning it
+on is an owner step: pass `--year-pages` to the build and to `check_site.py` in `publish.yml`.
+
+**Why.** The page that converts best is `/tide-calendars/` (8 clicks in 106 impressions in the 28 days
+to 2026-11-29), and its queries are "2027 tide chart", "2027 tide tables" and "tide 2027". Station pages
+answer "tides today" and sit at positions 17 to 60, behind NOAA and the big tide sites. A page per town
+for the coming year meets the "<town> tide chart 2027" and "<town> tides 2027" searches, and is the
+page from which a printed table or calendar for that town is the natural next step.
+
+**What it shows.** For each month of 2027: the highest high tide and the lowest low tide, with the
+date, the minute and the height, and the dates of the month's full and new moons in the station's own
+time zone. Above the table, the year's highest and lowest. Below it, a short paragraph on spring and
+neap tides, then the station page's own book sentences, Amazon's disclosure and calendar sentence,
+word for word (0030, 0035, 0076), and the closing notes every page carries. It never shows a day's or a
+week's table: every day of the year is what the book and the calendar are for, and the 7-day table is
+the app's (0001). Twenty-four tides a year do not replace either.
+
+**Which stations.** An indexable station whose page links to a book or a calendar for 2027: 61 in a
+full build. A twin's page is noindex (0033), so it gets none. Posters, tide rings and the made-to-order
+calendar do not make a year page; a year page carries no sentence for them.
+
+**How the months are found.** One call to the station's predictor over the station's local year,
+stands removed as on every page (0004), each event filed under its local date's month. A month with no
+high or no low says so in words. `yearcheck.py` (run by `check_site.py --year-pages`) finds each month
+again with its own predictor call per local month, so a month boundary handled differently would show;
+`tests/test_year_pages.py` finds three months again from the same days a station page computes. With
+the switch off, `check_site.py` fails a build that has a year page or a link to one.
+
+**The year** is fixed (`yearpage.YEAR`, 2027), as the moon page's and the tide clock's are (0069,
+0082): a new year is an edit to the constant, never the clock. The books and calendars leave the
+station pages on January 1, 2028 (0030, 0035), and the year pages with them. Before then, the 2028
+products and a change of the constant should land together.
+
+**Wording.** Everything on the page that is not a book or calendar sentence is new and awaits the
+owner's approval: the title ("<place> tides 2027: highest and lowest each month", shorter forms when
+it does not fit in 60 characters), the description, the heading, the lead, the year's sentence, the
+spring tides paragraph and the station page's link ("<place> tides in 2027: the highest and lowest
+tide of each month").
+
+**For the app:** none; display only, the method is unchanged.
+
+**Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.

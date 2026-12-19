@@ -46,6 +46,7 @@ from . import (
     schema,
     subordinate,
     tideclock,
+    yearpage,
 )
 from .catalog import DATA_DIR, STATE_NAMES, Catalog, Station, tidy_name
 from .days import Day, feet, local_midnight, local_today, long_date, short_date, station_day
@@ -403,6 +404,10 @@ class Config:
     # data/tideclock.json; a test passes its own.
     tide_clock: bool = False
     tide_clock_file: Path | None = None
+    # A year page for each station whose page links to a book or calendar
+    # for yearpage.YEAR, and the station page's link to it. False (the
+    # default) means off: no page and no link (docs/DECISIONS.md 0087).
+    year_pages: bool = False
 
 
 @dataclass
@@ -737,6 +742,7 @@ def env() -> Environment:
         zone_label=zone_label,
         zone_unknown=ZONE_UNKNOWN,
         jsonld_dumps=schema.dumps,
+        day_list=yearpage.day_list,
     )
     return e
 
@@ -1340,6 +1346,50 @@ def tide_clock_station(table: tideclock.Table | None, cat: Catalog, s: Station, 
     }
 
 
+def year_page(
+    cfg: Config, s: Station, books: tuple[booklets.Booklet, ...], calendar: calendars.Calendar | None
+) -> int | None:
+    """The year of the station's year page, or None for no page: with the
+    switch on, an indexable station whose page links to a book or calendar
+    for yearpage.YEAR (docs/DECISIONS.md 0087). The products leave the page
+    when their year is over, and the year page with them."""
+    if not cfg.year_pages or not indexable(s):
+        return None
+    years = {b.year for b in books} | ({calendar.year} if calendar else set())
+    return yearpage.YEAR if yearpage.YEAR in years else None
+
+
+def station_year_page(
+    page: Callable[..., None],
+    cat: Catalog,
+    s: Station,
+    place: str,
+    st: State,
+    region: Region | None,
+    year: int | None,
+    books: tuple[booklets.Booklet, ...],
+    calendar_of: dict[str, calendars.Calendar],
+) -> None:
+    """A station's year page (docs/DECISIONS.md 0087), with its station
+    page's book and calendar sentences; nothing when `year` is None."""
+    if year is None:
+        return
+    computed = yearpage.compute(s, cat.predictor(s.id), year)
+    page(
+        yearpage.path(s.id, year),
+        "station_year.html.jinja",
+        station=s,
+        place=place,
+        state=st,
+        region=region,
+        year=computed,
+        year_title=yearpage.title(place, year),
+        year_description=yearpage.description(place, computed),
+        booklets=booklets.blocks(books),
+        calendar=calendars.block(calendar_of.get(s.id)),
+    )
+
+
 def selected(cat: Catalog, cfg: Config) -> list[Station]:
     """The stations this build makes pages for."""
     return [s for s in cat.stations if cfg.states is None or (s.state or OTHER) in cfg.states]
@@ -1550,6 +1600,10 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             if cfg.flood
             else (None, None)
         )
+        year_of = year_page(cfg, s, booklet_of.get(s.id, ()), calendar_of.get(s.id))
+        station_year_page(
+            page, cat, s, place_name(s, searched), st, region, year_of, booklet_of.get(s.id, ()), calendar_of
+        )
         page(
             f"stations/{s.id}/",
             "station.html.jinja",
@@ -1575,6 +1629,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             king_calendar=king_calendar(season, links.get(s.id)),
             kc=kt["copy"]["en"],
             booklets=booklets.blocks(booklet_of.get(s.id, ())),
+            year_link=yearpage.path(s.id, year_of) if year_of is not None else None,
+            year_of=year_of,
             schema_nodes=schema.station_nodes(
                 s,
                 state_code=st.code,

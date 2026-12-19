@@ -2,6 +2,9 @@
 
 ## 0.1.0 (unreleased)
 
+- The tide clock page's title and heading lead with "Tide clock". After
+  the opening, one sentence links the tide calendars page, and the two
+  "station page" links go to the home page's find box (DECISIONS 0085).
 - With `--tide-clock`, which the publish workflow now passes, the build
   writes `/tide-clock/`:
   whether a tide clock follows the predicted high tides, by coast and by

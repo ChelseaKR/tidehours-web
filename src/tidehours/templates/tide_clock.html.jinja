@@ -1,15 +1,21 @@
 {% extends "base.html.jinja" %}
 {#-
-  Do tide clocks work where I live (docs/DECISIONS.md 0082): the answer by
+  Tide clock: do tide clocks work where I live (docs/DECISIONS.md 0082,
+  title, next step and station links 0085): the answer by
   coast, then every state's measured stations from data/tideclock.json.
   tests/test_tide_clock.py holds the lead's sentences to the table.
 -#}
-{% block title %}Do tide clocks work where I live? | Tide Hours{% endblock %}
+{% block title %}Tide clock: do tide clocks work where I live? | Tide Hours{% endblock %}
 {% block description %}Do tide clocks work on the West Coast, the Gulf of Mexico or the East Coast? A tide clock checked against {{ clock_year }}'s predicted high tides at {{ "{:,}".format(clock_count) }} NOAA stations, state by state.{% endblock %}
 {% block content %}
-<h1>Do tide clocks work where I live?</h1>
+<h1>Tide clock: do tide clocks work where I live?</h1>
 <p class="lead">On the Atlantic coast from Maine to Georgia, yes: a tide clock keeps close to the tide. On the Pacific coast, mostly not well: it is a rough guide in Oregon and often more than an hour off in Washington and California. On the Gulf of Mexico from Alabama to Texas it does not follow the tide at any station. Florida has both kinds of coast, and its stations run from the best to the worst.</p>
-<p>That is from running a tide clock against the high tides predicted for {{ clock_year }} at {{ "{:,}".format(clock_count) }} NOAA stations. The answer changes from bay to bay, so every <a href="/">station page</a> on this site gives its own.</p>
+<p>That is from running a tide clock against the high tides predicted for {{ clock_year }} at {{ "{:,}".format(clock_count) }} NOAA stations. The answer changes from bay to bay, so every <a href="/#find-anchor">station page</a> on this site gives its own.</p>
+{#- The next step (docs/DECISIONS.md 0085): the tide calendars page, while
+    the build has one. No Amazon link to a clock (0082 leaves that open). -#}
+{% if printables %}
+<p data-tc-next>To have the predicted times on paper, see the <a href="/{{ printables.path }}">tide calendars and printed tide tables</a>.</p>
+{% endif %}
 <section aria-labelledby="tc-states">
   <h2 id="tc-states">Tide clocks by state</h2>
   <p>For each station: of all the times in {{ clock_year }} a tide clock would point to high tide, the share that fall within an hour of a predicted high tide. The table gives the state's middle station, and its lowest and highest.</p>
@@ -37,7 +43,7 @@
 </section>
 <section aria-labelledby="tc-set">
   <h2 id="tc-set">How to set a tide clock</h2>
-  <p>Find your place's <a href="/">station page</a>. At one of the predicted high tides on it, turn the clock's hand to high tide. On coasts where a tide clock keeps close, check it against the predicted times now and then and set it again when it has drifted. Each station page also has a clock face that follows that day's predicted highs and lows.</p>
+  <p>Find your place's <a href="/#find-anchor">station page</a>. At one of the predicted high tides on it, turn the clock's hand to high tide. On coasts where a tide clock keeps close, check it against the predicted times now and then and set it again when it has drifted. Each station page also has a clock face that follows that day's predicted highs and lows.</p>
 </section>
 <section aria-labelledby="tc-method" id="method">
   <h2 id="tc-method">How this was measured</h2>

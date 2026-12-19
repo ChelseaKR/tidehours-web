@@ -235,8 +235,17 @@ def test_station_pages_say_their_own_answer(on: Path) -> None:
 
 def test_the_tide_clock_page(on: Path) -> None:
     hub = _page(on, "tide-clock")
-    assert "<title>Do tide clocks work where I live? | Tide Hours</title>" in hub
-    assert hub.count("<h1>") == 1 and "<h1>Do tide clocks work where I live?</h1>" in hub
+    assert "<title>Tide clock: do tide clocks work where I live? | Tide Hours</title>" in hub
+    assert hub.count("<h1>") == 1 and "<h1>Tide clock: do tide clocks work where I live?</h1>" in hub
+    # The next step and the station page links (0085): the find box, and
+    # the tide calendars page right after the opening.
+    assert hub.count('<a href="/#find-anchor">station page</a>') == 2 and 'href="/"' not in hub.split("<main", 1)[1]
+    nxt = (
+        '<p data-tc-next>To have the predicted times on paper, see the <a href="/tide-calendars/">'
+        "tide calendars and printed tide tables</a>.</p>"
+    )
+    assert hub.count(nxt) == 1 and hub.index("</p>", hub.index('class="lead"')) < hub.index(nxt)
+    assert hub.index(nxt) < hub.index('id="tc-states"')
     rows = re.findall(r'<tr data-state="(\w+)" data-clock="([\d ]+)" data-verdict="(\w+)">', hub)
     assert rows == [("CA", "64 55 96 65", "poor"), ("TX", "24 16 40 69", "no")]
     assert "Not for navigation" in hub and "not for navigation" in hub
@@ -245,6 +254,19 @@ def test_the_tide_clock_page(on: Path) -> None:
     link = '<a href="/tide-clock/">Do tide clocks work here?</a>'
     assert link in _page(on, "") and link in _page(on, f"stations/{SF}") and link in _page(on, "king-tides")
     assert link not in _page(on, "es/king-tides")
+
+
+def test_no_next_step_without_a_tide_calendars_page(tmp_path: Path) -> None:
+    empty = tmp_path / "empty.json"
+    empty.write_text('{"calendars": {}}', encoding="utf-8")
+    no_posters = tmp_path / "posters.json"
+    no_posters.write_text('{"posters": {}}', encoding="utf-8")
+    out = tmp_path / "site"
+    args = ["--out", str(out), "--now", NOW, "--states", "CA,TX", "--tide-clock"]
+    assert cli.main([*args, "--calendars", str(empty), "--posters", str(no_posters)]) == 0
+    assert not (out / "tide-calendars").exists()
+    hub = _page(out, "tide-clock")
+    assert "data-tc-next" not in hub and "tide-calendars" not in hub
 
 
 def test_off_by_default_there_is_none_of_it(off: Path) -> None:

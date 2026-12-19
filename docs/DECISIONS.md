@@ -4992,3 +4992,37 @@ the names in the predictor's order.
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: remove the three figures from `about.html.jinja`.
+
+## 0085: The tide clock page leads with "Tide clock" and has a next step (owner, 2026-12-18)
+
+**Amends** 0082. A read of the live site on 2026-12-18 found `/tide-clock/`
+had no link onward but the footer, its two "station page" links went to the
+top of the home page, and the searched phrase "tide clock" was in neither
+its title nor its H1. The owner approved three changes on 2026-12-18.
+
+**What.**
+
+- Title "Tide clock: do tide clocks work where I live? | Tide Hours" and
+  H1 "Tide clock: do tide clocks work where I live?", in place of "Do tide
+  clocks work where I live?". The question stays, for the searches 0082
+  aimed at.
+- After the opening two paragraphs, one sentence: "To have the predicted
+  times on paper, see the tide calendars and printed tide tables." with
+  the last words linking `/tide-calendars/`. It shows only while the build
+  has that page (the footer's rule, 0037), so it never links to a page
+  that is not there.
+- The two "station page" links go to `/#find-anchor`, the home page's find
+  box (0040), not the top of the home page.
+
+**Not changed.** No Amazon link to a tide clock: 0082 left that to the
+owner, and it is still open. The meta description, the table and the
+method are as before.
+
+**Checked.** `tests/test_tide_clock.py`: the title, the H1, the sentence,
+its place, the two links, and no sentence in a build without the tide
+calendars page.
+
+**Reversible.** Yes: the template's title, H1, two hrefs and the one
+paragraph.
+
+**For the app:** nothing changes.

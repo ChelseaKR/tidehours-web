@@ -86,6 +86,7 @@ book (0075).
                                        [--state-books FILE] [--king-feeds]
                                        [--flood] [--live-water] [--flood-data FILE]
                                        [--tide-clock] [--tide-clock-data FILE]
+                                       [--year-pages]
 
 Flood levels and the live gauge reading (0079) are held to the rules in
 src/tidehours/floodcheck.py: with their switches off, no trace of either
@@ -96,6 +97,12 @@ and the shares worked out again from data/tideclock.json, its clock face
 is hidden as built, tide-clock/ has one row for each state with a measured
 station, and every English page's footer links to it once; with the switch
 off, no trace of it is anywhere in the build.
+The year pages (0087) are held to the rules in src/tidehours/yearcheck.py:
+one for each station page due a book or calendar for the year, each
+month's highest high and lowest low found again month by month, and the
+station page's one link to it. A year page is due the same book and
+calendar sentences as its station page, under the same rules, after its
+table of months; with the switch off, there is none and no link to one.
 """
 
 from __future__ import annotations
@@ -128,6 +135,8 @@ from tidehours import (
     rings,
     site,
     tideclockcheck,
+    yearcheck,
+    yearpage,
 )
 from tidehours.catalog import Catalog, Station, load
 from tidehours.days import sky_text
@@ -893,6 +902,31 @@ def _check_next_line(rel: str, code: str, text: str, stamps: list[str], want: di
 Books = tuple[booklets.Booklet, ...]
 
 
+def _last_table(text: str) -> int:
+    """Where a page's last table of tides starts: a station page's last day,
+    or a year page's table of months (0087); -1 for neither."""
+    return max(text.rfind('<section class="day"'), text.rfind('<section class="year"'))
+
+
+def with_year_pages(root: Path, want: dict[str, Any]) -> dict[str, Any]:
+    """`want` (station page -> what it is due), with each year page of the
+    build due what its station page is (0087)."""
+    out = dict(want)
+    for f in (root / "stations").glob("*/*/index.html"):
+        rel = f.relative_to(root).as_posix()
+        m = yearcheck.YEAR_DIR.fullmatch(rel)
+        if m is not None and f"stations/{m.group(1)}/index.html" in want:
+            out[rel] = want[f"stations/{m.group(1)}/index.html"]
+    return out
+
+
+def year_due(booklet_links: dict[str, Books], calendar_links: dict[str, calendars.Calendar]) -> set[str]:
+    """The station ids whose page is due a book or calendar for
+    yearpage.YEAR (0087)."""
+    ids = {rel.split("/")[1] for rel, books in booklet_links.items() if any(b.year == yearpage.YEAR for b in books)}
+    return ids | {rel.split("/")[1] for rel, c in calendar_links.items() if c.year == yearpage.YEAR}
+
+
 def booklet_pages(root: Path, listed: dict[str, Books]) -> tuple[dict[str, Books], list[str]]:
     """The station pages of this build that must link to a book, as page
     path -> its books, in order: each listed station that has a page, with
@@ -938,7 +972,7 @@ def _check_booklet(rel: str, text: str, want: Books | None) -> tuple[str, list[s
     after_last = text[blocks[-1].end() :].lstrip()
     if len(notes) != 1 or notes[0].group(0) != BOOKLET_DISCLOSURE or not after_last.startswith(BOOKLET_DISCLOSURE):
         problems.append(f"{rel}: Amazon's disclosure is not once, word for word, right after the booklet links")
-    last_day = text.rfind('<section class="day"')
+    last_day = _last_table(text)
     for found, book in zip(blocks, want, strict=True):
         anchors = ANY_A.findall(found.group(0))
         if len(anchors) != 1 or found.group(0).count("http") != 1:
@@ -1202,7 +1236,7 @@ def _check_calendar(rel: str, text: str, want: calendars.Calendar | None) -> tup
             problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
         if "data-ga" in a:
             problems.append(f"{rel}: the calendar link carries a click event")
-    last_day = text.rfind('<section class="day"')
+    last_day = _last_table(text)
     if not 0 <= last_day < text.find("</section>", last_day) < found.start() < text.find('id="what"'):
         problems.append(f"{rel}: the calendar link is not between the tide tables and the closing notes")
     if any(m.start() > found.start() for m in BOOKLET_P.finditer(text)):
@@ -2083,6 +2117,7 @@ def main(
     flood_file: Path | None = None,
     tide_clock_on: bool = False,
     tide_clock_file: Path | None = None,
+    year_pages_on: bool = False,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -2117,7 +2152,9 @@ def main(
         root, cat, booklets.load_states(state_books_file, booklets_file), calendar_links, poster_links
     )
     problems += undated
-    problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page), state_books)
+    problems += check_affiliate(
+        root, html, amazon_tag, with_year_pages(root, booklet_links), gifts.has_books(gift_page), state_books
+    )
     calendar_page = printables.page_name(printables.kind(bool(calendar_links), bool(poster_links)))
     problems += _check_book_notice(
         root, booklet_links, gifts.has_books(gift_page), calendar_page if state_books else None
@@ -2128,7 +2165,7 @@ def main(
         root,
         html,
         print_shop_url,
-        calendar_links,
+        with_year_pages(root, calendar_links),
         poster_links,
         gifts.has_etsy(gift_page),
         moon_etsy,
@@ -2149,6 +2186,8 @@ def main(
     problems += floodcheck.check(root, cat.stations, flood_on=flood_on, live_on=live_on, flood_file=flood_file)
     # The tide clock page and station sections, or none with the switch off (0082).
     problems += tideclockcheck.check(root, cat, tide_clock_on, tide_clock_file)
+    # The year pages, or none with the switch off (0087).
+    problems += yearcheck.check(root, cat, year_pages_on, year_due(booklet_links, calendar_links))
     for p in problems[:50]:
         print(p, file=sys.stderr)
     locs = LOC.findall((root / "sitemap.xml").read_text(encoding="utf-8"))
@@ -2183,6 +2222,7 @@ if __name__ == "__main__":
     ap.add_argument(
         "--tide-clock-data", type=Path, help="the tide clock file the site was built with, if not the committed one"
     )
+    ap.add_argument("--year-pages", action="store_true", help="the site was built with --year-pages")
     args = ap.parse_args()
     sys.exit(
         main(
@@ -2201,5 +2241,6 @@ if __name__ == "__main__":
             args.flood_data,
             args.tide_clock,
             args.tide_clock_data,
+            args.year_pages,
         )
     )

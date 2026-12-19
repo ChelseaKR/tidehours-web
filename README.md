@@ -55,6 +55,9 @@ station pages, both off unless given; DECISIONS 0079),
 section and clock face, off unless given; `--tide-clock-data FILE` names
 measurements in place of `src/tidehours/data/tideclock.json`, for tests;
 DECISIONS 0082),
+`--year-pages` (a year page at `/stations/<id>/2027/` for each station
+whose page links to a 2027 book or calendar, and the station page's link
+to it, off unless given; DECISIONS 0087),
 `--amazon-tag` (empty: no Amazon links; DECISIONS 0016), `--print-shop-url`
 (empty: no link to the print shop; DECISIONS 0029), `--booklets FILE` (a
 list of printed booklets in place of `src/tidehours/copy/booklets.json`,

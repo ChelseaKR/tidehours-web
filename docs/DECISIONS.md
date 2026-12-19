@@ -5038,3 +5038,83 @@ tide of each month").
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
+
+## 0088: Titles and descriptions that carry the searched words, and a link to Lake Notice on the 21 stations that share a water with it (owner, 2026-12-19; WORDING IS DRAFT, AWAITING HER APPROVAL)
+
+**Why.** Search Console, United States, 2026-11-21 to 12-18: 71 clicks from
+8,947 impressions at average position 27.6. The rows that name a page and a
+query (3,960 impressions; Google withholds the rest) show the words the
+station, state and region pages are found for:
+
+| Page group | Pages with impressions | Impressions | Clicks | Position | "tides" | "tide chart" | "high tide" | "tide schedule" | "tide times" |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Station pages | 308 | 1,350 | 1 | 61.9 | 390 | 363 | 200 | 85 | 12 |
+| State pages | 19 | 1,297 | 2 | 56.3 | 351 | 280 | 248 | 173 | 24 |
+| Region pages | 51 | 541 | 0 | 52.1 | 147 | 127 | 88 | 70 | 11 |
+
+"Tide chart" is searched most after "tides", and "tide schedule" far more
+than "tide times", the words the state and region titles used. On 2026-12-19
+the owner chose to rewrite titles and descriptions for the pages with the
+most impressions and fewest clicks, and to link her sites to each other
+where the place matches.
+
+**What changed.**
+
+- **Station titles** (1,475 of 3,256 pages). A name too long for "NAME
+  tides today: high and low tide chart" now takes "NAME tides today: tide
+  chart" (names of 24 to 36 characters) where it took "NAME tides today:
+  high and low" or "NAME tides today". The page has the chart. The first
+  tier, the two shortest and every description are as they were (0020,
+  0032).
+- **State titles** (29 pages). "STATE tides today: tide charts for N
+  stations", was "tide times at N stations". The page lists every station
+  and each links to its chart; the description (0066) is unchanged.
+- **Region titles** (319 of 370 pages). "PLACE tides today: tide schedule",
+  was "tide times": a region page lists every station's highs and lows for
+  the day (0039). A page with no day lists names only (`hub_day`), so it
+  keeps "tide times", as does a name too long for "tide schedule".
+- **Region descriptions** (350 of 370 pages). "PLACE tide schedule for Dec 19: high
+  and low tide times at N NOAA stations. Each place links to its tide chart
+  and the next day's tides.", then without "and the next day's tides", then
+  the first sentence alone, the longest that fits in 155 characters. Dated,
+  like the station and state descriptions, so it is true whenever it is
+  read. A region with one station, or with no day, keeps the wording of
+  2026-11-15.
+- **Lake Notice links** (21 station pages). lakenotice.com has a page for
+  each water in California's toxic-algae records and New York's bloom
+  history. `copy/sister_links.json` lists the tide stations on twelve of
+  those waters, by hand: Monterey Bay, Mission Bay, Carquinez Strait, Napa
+  River, Sonoma Creek, False River, Three Mile Slough, Old River, Middle
+  River, Grant Line Canal, Eel River and the Lower Hudson River. An entry
+  counts only while the station's display name is the one it is pinned to
+  and the water's name is in the station's name or its NOAA region
+  (`sister.for_station`), so Sausalito does not link to Richardson Bay, nor
+  an Oakland station to "San Francisco Bay (Alameda County)". The page
+  carries one sentence, "Also from the maker of Tide Hours: WATER toxic
+  algae advisories on Lake Notice." (New York: "algae bloom history"), with
+  one plain link, after every book, calendar and print sentence and every
+  other section, before "What these numbers are". All twelve pages answered
+  200 on 2026-12-19. `sister.problems`, run by `check_site`, fails the build
+  if a listed page lacks its sentence, the sentence differs, or any other
+  page links to lakenotice.com.
+
+**Not changed, and why.** The king-tide pages: 351 of their 457 impressions
+are in the top ten and their titles were set on 2026-11-29 and 12-17 (0045,
+0067); they give the dates, which answers "when is the next king tide" on
+the results page. The home page, the tide gifts page and the tide calendars
+page: pull requests 84 and 86 hold their titles. The moon calendar page
+(position 69) and the tide clock page (another branch holds 0085). No link
+to trouttruck.com: its waters are stocked lakes, ponds and streams, and the
+Great Lakes, where NOAA predicts no tides, so no tide station shares a
+place with one.
+
+**What a title cannot do.** 82 percent of the station pages' impressions
+and 77 percent of the state pages' are at position 51 or lower, where no
+title is read. These words are for ranking as much as for clicks; the year
+pages (0087) and links from other sites are what move position.
+
+**For the app:** none.
+
+**Reversible.** Yes: remove the second entry of `TITLE_TIERS`, restore the
+two `*_TITLE_TIERS` lines and the region template's description, and empty
+`links` in `copy/sister_links.json`.

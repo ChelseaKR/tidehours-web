@@ -133,6 +133,7 @@ from tidehours import (
     printables,
     printshop,
     rings,
+    sister,
     site,
     tideclockcheck,
     yearcheck,
@@ -2188,6 +2189,8 @@ def main(
     problems += tideclockcheck.check(root, cat, tide_clock_on, tide_clock_file)
     # The year pages, or none with the switch off (0087).
     problems += yearcheck.check(root, cat, year_pages_on, year_due(booklet_links, calendar_links))
+    # The few station pages that link the same water on Lake Notice (0088).
+    problems += sister.problems(root, cat)
     for p in problems[:50]:
         print(p, file=sys.stderr)
     locs = LOC.findall((root / "sitemap.xml").read_text(encoding="utf-8"))

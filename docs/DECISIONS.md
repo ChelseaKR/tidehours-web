@@ -5038,3 +5038,55 @@ tide of each month").
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
+
+## 0090: A 2027 page per state for its year pages; built behind a switch, off (2026-12-19)
+
+**Status: off. Built with `--state-year-pages` (which needs `--year-pages`); the build's default and
+`publish.yml` leave it off. The wording is new and awaits the owner's approval before the switch goes
+into `publish.yml`.**
+
+**Why.** `/tide-calendars/` converts best, from searches like "2027 tide tables" and "2027 tide chart"
+(0087). The year pages (0087) answer "<town> tides 2027". Nothing answers "<state> tides 2027" or
+"<state> tide chart 2027", and the year pages have no page that lists them: each is linked only from its
+own station page. A page per state gathers them, so a person who searches the state lands one click from
+the town's year page, where the book and calendar sentences are.
+
+**What it shows.** At `/states/<code>/2027/`: a table with a row per town of the state that has a year
+page, in the state page's coast order. Each row gives the town (linked to its year page), its region,
+the year's highest high and lowest low with date, minute and height (the numbers the year page states
+as the year's), and what the year page links to: "Book", "2 books", "Calendar", "Book and calendar" or
+"2 books and a calendar". A town with no high or no low says so in words. Heights are MLLW at each
+town's own station, and the lead says so; the page does not rank towns against each other, because
+each height is measured from a different datum. Then the closing notes every page carries.
+
+**No product link of its own.** The page carries no Amazon or Etsy link: the year page carries the
+station page's sentences word for word (0030, 0035, 0076), and two copies of every sentence would need
+the disclosure rules worked out again for a page that lists many books. `check_site`'s Amazon and Etsy
+rules already fail a page that is due none and has one; `tests/test_state_year_pages.py` sabotages it.
+
+**Which states.** A state with at least two indexable stations that have a year page
+(`stateyear.MIN_TOWNS`). In a full build on 2026-12-19: Alaska, California, Delaware, Florida, Georgia,
+Maine, Massachusetts, New Jersey, North Carolina, Oregon, South Carolina and Washington (12). New
+Hampshire and Maryland have one each, which is that town's year page already.
+
+**Links.** Each year page of such a state gains one line after its book and calendar sentences:
+"<State> tides in 2027: the highest and lowest tide at each town with a printed tide table or
+calendar." The state page, the home page and the menus do not link to it (state.html.jinja is in an
+open pull request); it is in the sitemap.
+
+**Checked.** `stateyearcheck.py` (run by `check_site.py --state-year-pages`) works out the due states
+again from the stations due a 2027 book or calendar, and holds each page's rows to exactly those
+stations, each row's high and low to its year page's stated highest and lowest, each year page's one
+link, and no noindex with its own canonical. With the switch off, it fails a build that has a state
+year page or a link to one. A full build with both switches: 3,833 pages, 0 problems.
+
+**Wording (DRAFT, awaiting approval):** the title ("<State> tides 2027: highest and lowest by town",
+shorter forms past 60 characters), the description ("<State> tides in 2027: the highest and lowest
+predicted tide at N towns, from <first> to <last>."), the heading, the lead, the table caption, the
+paragraph under the table, and the year page's line.
+
+**The year** follows `yearpage.YEAR`, and the pages leave with the year pages.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: leave the switch off.

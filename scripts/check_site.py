@@ -86,7 +86,7 @@ book (0075).
                                        [--state-books FILE] [--king-feeds]
                                        [--flood] [--live-water] [--flood-data FILE]
                                        [--tide-clock] [--tide-clock-data FILE]
-                                       [--year-pages]
+                                       [--year-pages] [--state-year-pages]
 
 Flood levels and the live gauge reading (0079) are held to the rules in
 src/tidehours/floodcheck.py: with their switches off, no trace of either
@@ -103,6 +103,11 @@ month's highest high and lowest low found again month by month, and the
 station page's one link to it. A year page is due the same book and
 calendar sentences as its station page, under the same rules, after its
 table of months; with the switch off, there is none and no link to one.
+The state year pages (0090) are held to the rules in
+src/tidehours/stateyearcheck.py: one for each state with two or more year
+pages, a row for each of them whose highest and lowest are its year page's,
+no Amazon or Etsy link of their own, and each year page's one link to its
+state's page; with the switch off, there is none and no link to one.
 """
 
 from __future__ import annotations
@@ -134,6 +139,7 @@ from tidehours import (
     printshop,
     rings,
     site,
+    stateyearcheck,
     tideclockcheck,
     yearcheck,
     yearpage,
@@ -2118,6 +2124,7 @@ def main(
     tide_clock_on: bool = False,
     tide_clock_file: Path | None = None,
     year_pages_on: bool = False,
+    state_year_pages_on: bool = False,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -2188,6 +2195,10 @@ def main(
     problems += tideclockcheck.check(root, cat, tide_clock_on, tide_clock_file)
     # The year pages, or none with the switch off (0087).
     problems += yearcheck.check(root, cat, year_pages_on, year_due(booklet_links, calendar_links))
+    # The state year pages, or none with the switch off (0090).
+    problems += stateyearcheck.check(
+        root, cat, year_pages_on and state_year_pages_on, year_due(booklet_links, calendar_links)
+    )
     for p in problems[:50]:
         print(p, file=sys.stderr)
     locs = LOC.findall((root / "sitemap.xml").read_text(encoding="utf-8"))
@@ -2223,6 +2234,7 @@ if __name__ == "__main__":
         "--tide-clock-data", type=Path, help="the tide clock file the site was built with, if not the committed one"
     )
     ap.add_argument("--year-pages", action="store_true", help="the site was built with --year-pages")
+    ap.add_argument("--state-year-pages", action="store_true", help="the site was built with --state-year-pages")
     args = ap.parse_args()
     sys.exit(
         main(
@@ -2242,5 +2254,6 @@ if __name__ == "__main__":
             args.tide_clock,
             args.tide_clock_data,
             args.year_pages,
+            args.state_year_pages,
         )
     )

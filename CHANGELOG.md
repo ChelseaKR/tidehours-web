@@ -2,6 +2,14 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--state-year-pages` (which needs `--year-pages`; off by default and
+  not in the publish workflow), the build writes `/states/<code>/2027/` for
+  each state with two or more year pages (12 states): the year's highest
+  and lowest predicted tide at each of those towns, each row linking to the
+  town's year page and saying what it links to (book, calendar or both).
+  No Amazon or Etsy link of its own. Each of those year pages links to its
+  state's page once. `check_site.py --state-year-pages` checks every row
+  against its year page (DECISIONS 0090).
 - With `--year-pages`, which the publish workflow now passes, the build writes a year page at `/stations/<id>/2027/` for each
   station whose page links to a 2027 book or tide calendar (61 pages): the
   highest high and lowest low of each month of 2027, with the month's full

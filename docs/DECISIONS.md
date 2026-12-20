@@ -5038,3 +5038,37 @@ tide of each month").
 **For the app:** none; display only, the method is unchanged.
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
+
+## 0091: State and region pages name the coast books of the stations they list, behind --hub-books (2026-12-19; WORDING AND PLACEMENT AWAITING HER APPROVAL)
+
+**Why.** State and region pages are the site's "<state> tides" and "<region> tide chart" pages,
+and they had no link to anything to buy: no book, no calendar. A reader who lands on
+`/states/ca/` or `/states/me/casco-bay/` and wants the whole year has nowhere to go but back to
+search. The books are the products that cover a coast rather than a town, so the state and
+region pages are where they fit.
+
+**What they show.** Below the page's list of stations, one sentence per coast book, then Amazon's
+disclosure once, right after the last one. A coast book is one `copy/booklets.json` lists under two
+or more stations (`booklets.coast_asins`): today the nine regional hardcovers and paperbacks. A page
+names each coast book that one of the stations it lists shows on its own page in this build, once,
+in the order the page lists the stations, so California names Northern California before Southern
+California and a book leaves a page the day it leaves its stations' pages (its year over, 0030). A
+town's own booklet stays on that town's station page. In a full build: 12 state pages and 40 region
+pages.
+
+**Wording.** No new sentence: the tide calendars page's (0075), "A printed 2027 tide table for this
+coast is sold on Amazon as <title>.", with the book's own page and Tide Hours' Associates tag and
+nothing else (0076), rel="sponsored nofollow noopener", no click event, no price and no claim. The
+privacy page's book sentence adds "some state and region pages" to the pages it names, in the same
+frame (`privacyPages`). The placement and the privacy words wait for the owner's approval.
+
+**Checks.** `check_site.py --hub-books` finds the due books of each state and region page again from
+the station ids in its lists of stations and each station page's own book sentences, and fails a
+missing, extra or reordered sentence, other words, another address or rel, a click event, a sentence
+above the list, or a disclosure that is not once, right after the last sentence. Without the switch
+it fails any such sentence. `tests/test_hub_books.py` holds negative controls for each rule.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: the switch is off by default and not in `publish.yml`. Turning it on is one flag
+on both lines of the publish step.

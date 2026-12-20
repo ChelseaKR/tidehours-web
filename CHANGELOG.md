@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--hub-books` (off by default, not yet in the publish workflow), state
+  and region pages name the coast books of the stations they list: one
+  sentence per regional Tide Hours book on Amazon, the tide calendars page's
+  words, and Amazon's disclosure once. 12 state pages and 40 region pages in
+  a full build. `check_site.py --hub-books` holds them to the book rules
+  (DECISIONS 0091).
 - With `--year-pages`, which the publish workflow now passes, the build writes a year page at `/stations/<id>/2027/` for each
   station whose page links to a 2027 book or tide calendar (61 pages): the
   highest high and lowest low of each month of 2027, with the month's full

@@ -656,19 +656,25 @@ def shop_notice(
 
 
 def book_notice(
-    booklet_links: dict[str, str] | None, gift_books: bool, calendar_page: str | None = None
+    booklet_links: dict[str, str] | None,
+    gift_books: bool,
+    calendar_page: str | None = None,
+    hub_pages: bool = False,
 ) -> dict[str, str] | None:
     """The privacy page's words about the links to Amazon books: the
     booklet sentence (0030) unchanged when only station pages link to one;
     otherwise one that names this page. `calendar_page` names the tide
     calendars page while it links to a book (docs/DECISIONS.md 0075); with
     it, one sentence names every kind of page that links to a book, and
-    without it, the words are as before."""
+    without it, the words are as before. `hub_pages` adds the state and
+    region pages while one names a coast book (docs/DECISIONS.md 0091),
+    in the same sentence."""
     text = _copy()
-    if calendar_page is not None:
+    if calendar_page is not None or hub_pages:
         places = [
             *(["some station pages"] if booklet_links else []),
-            calendar_page,
+            *(["some state and region pages"] if hub_pages else []),
+            *([calendar_page] if calendar_page is not None else []),
             *(["the tide gifts page"] if gift_books else []),
         ]
         joined = places[0] if len(places) == 1 else ", ".join(places[:-1]) + ", and " + places[-1] + ","

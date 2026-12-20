@@ -9,7 +9,7 @@
               [--posters posters.json] [--gifts gifts.json]
               [--state-books state_books.json] [--king-feeds]
               [--tide-clock] [--tide-clock-data tideclock.json]
-              [--year-pages]
+              [--year-pages] [--hub-books]
 
 `--now` pins the clock (tests and reproducible builds); without it the
 build uses the current time. `--amazon-tag` turns on the Amazon links on
@@ -33,7 +33,9 @@ there is neither. `--tide-clock-data` names a tide clock file to use in
 place of the committed one, src/tidehours/data/tideclock.json; it is for
 tests. `--year-pages` turns on a year page for each station whose page links
 to a book or calendar for that year, and the station page's link to it
-(0087); without it, the default, there are none.
+(0087); without it, the default, there are none. `--hub-books` turns on the
+sentences on state and region pages that name the coast books of the
+stations they list (0091); without it, the default, there are none.
 Each station's "today" is its own local date at that instant. Nothing is fetched: the NOAA data is committed in
 src/tidehours/data/ (scripts/refresh_data.py refreshes it).
 """
@@ -100,6 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--year-pages", action="store_true", help="a year page for each station with a book or calendar (0087)"
     )
+    ap.add_argument("--hub-books", action="store_true", help="state and region pages name their coast books (0091)")
     ap.add_argument(
         "--previous",
         type=Path,
@@ -162,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
         tide_clock=args.tide_clock,
         tide_clock_file=args.tide_clock_data,
         year_pages=args.year_pages,
+        hub_books=args.hub_books,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

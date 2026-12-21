@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- Nineteen stations show times in the zone the law sets for the place
+  (49 CFR Part 71), not the one NOAA's offset gave them, which was an hour
+  off: nine on Florida's Gulf coast either side of the Eastern-Central
+  line (Okaloosa Island and Panama City now Central, Dog Island and St.
+  George Island now Eastern), Sabine Pass, Texas (Central), and nine in
+  Alaska either side of the Hawaii-Aleutian line (DECISIONS 0092).
 - With `--year-pages`, which the publish workflow now passes, the build writes a year page at `/stations/<id>/2027/` for each
   station whose page links to a 2027 book or tide calendar (61 pages): the
   highest high and lowest low of each month of 2027, with the month's full

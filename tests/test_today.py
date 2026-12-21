@@ -422,9 +422,9 @@ def passed(today: str, built: str = "Wednesday, November 4, 2026") -> str:
 
 def test_region_page_names_its_zones_and_says_nothing_without_script(regions: Path) -> None:
     keys = (regions / "states/fl/florida-keys/index.html").read_text(encoding="utf-8")
-    pensacola = (regions / "states/fl/pensacola-bay/index.html").read_text(encoding="utf-8")
+    gulf = (regions / "states/fl/gulf-coast-cont/index.html").read_text(encoding="utf-8")
     assert REGION_DAY.findall(keys) == [("America/New_York", "2026-11-04")]
-    assert REGION_DAY.findall(pensacola) == [("America/Chicago America/New_York", "2026-11-04")]
+    assert REGION_DAY.findall(gulf) == [("America/Chicago America/New_York", "2026-11-04")]
     assert keys.count('id="stale"') == 1 and '<p class="stale" id="stale" role="status" data-tz' in keys
 
 
@@ -445,9 +445,10 @@ def test_region_day_guam_most_of_the_day(regions: Path) -> None:
 
 
 def test_region_day_in_two_zones_waits_for_the_later_midnight(regions: Path) -> None:
-    # Pensacola Bay is in Eastern and Central Time: at 12:30 AM EST on Nov 5
-    # it is still 11:30 PM on Nov 4 in Central Time, so nothing is said.
-    bay = "states/fl/pensacola-bay"
+    # NOAA's "Gulf Coast-cont." is in Eastern and Central Time: at 12:30 AM
+    # EST on Nov 5 it is still 11:30 PM on Nov 4 in Central Time, so nothing
+    # is said.
+    bay = "states/fl/gulf-coast-cont"
     assert run_region(regions, bay, "2026-11-05T05:30:00Z") is None
     assert run_region(regions, bay, "2026-11-05T06:00:00Z") == passed("Thursday, November 5, 2026")
 

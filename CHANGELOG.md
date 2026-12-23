@@ -10,6 +10,42 @@
   No Amazon or Etsy link of its own. Each of those year pages links to its
   state's page once. `check_site.py --state-year-pages` checks every row
   against its year page (DECISIONS 0090).
+- With `--hub-books` (off by default, not yet in the publish workflow), state
+  and region pages name the coast books of the stations they list: one
+  sentence per regional Tide Hours book on Amazon, the tide calendars page's
+  words, and Amazon's disclosure once. 12 state pages and 40 region pages in
+  a full build. `check_site.py --hub-books` holds them to the book rules
+  (DECISIONS 0091).
+- State pages list "Often-searched places" near the top: links to the
+  station pages of places people search for on that state page, by the
+  part of the station's own NOAA name that carries the place, A to Z (48
+  places in 14 states, from `copy/state_towns.json`). A state with none
+  shows no list. `check_site.py` checks each list against the file
+  (DECISIONS 0089).
+- `/tide-calendars/` says what a calendar is: the title "2027 tide
+  calendars and tide charts by town" and the description "Every predicted high
+  and low tide of 2027 at one town, a month to a page: printable tide
+  calendars for 40 towns in 14 states, and 8 year-of-tides posters.",
+  counted from the build, plus the approved sentence on what a calendar
+  holds under the intro. The heading is unchanged. The home page gains one line,
+  "Printable 2027 tide calendars for 40 towns are listed by state.",
+  linking to `/tide-calendars/`. With the custom print on the page, the
+  `/tide-gifts/` title is "Custom tide chart prints and tide gifts"; its
+  heading is unchanged. `check_site` holds all three (DECISIONS 0053,
+  amending 0037, 0040 and 0041).
+- Titles and descriptions carry the words the pages are searched with: a
+  long station name keeps "tide chart" (1,475 pages), a state page says
+  "tide charts for N stations", and a region page that lists its stations'
+  times says "tide schedule" in its title and a dated description. 21
+  station pages on waters that lakenotice.com also has a page for carry one
+  plain link to it, after everything else on the page; `check_site` fails
+  on a missing, changed or stray one (DECISIONS 0088).
+- Nineteen stations show times in the zone the law sets for the place
+  (49 CFR Part 71), not the one NOAA's offset gave them, which was an hour
+  off: nine on Florida's Gulf coast either side of the Eastern-Central
+  line (Okaloosa Island and Panama City now Central, Dog Island and St.
+  George Island now Eastern), Sabine Pass, Texas (Central), and nine in
+  Alaska either side of the Hawaii-Aleutian line (DECISIONS 0092).
 - With `--year-pages`, which the publish workflow now passes, the build writes a year page at `/stations/<id>/2027/` for each
   station whose page links to a 2027 book or tide calendar (61 pages): the
   highest high and lowest low of each month of 2027, with the month's full

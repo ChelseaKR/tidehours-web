@@ -44,6 +44,7 @@ from . import (
     printshop,
     rings,
     schema,
+    sister,
     stateyear,
     subordinate,
     tideclock,
@@ -116,10 +117,12 @@ def slug(text: str) -> str:
 # A station page's <title> (and og:title): the longest of these that fits in
 # TITLE_MAX characters, else the shortest (docs/DECISIONS.md 0020). The words
 # follow what people search for: the place, then "tides", "today", "high and
-# low" and "tide chart" (0032).
+# low" and "tide chart" (0032). A name too long for the first keeps "tide
+# chart", the words searched most after "tides", before "high and low" (0088).
 TITLE_MAX = 60
 TITLE_TIERS = (
     "{} tides today: high and low tide chart",
+    "{} tides today: tide chart",
     "{} tides today: high and low",
     "{} tides today",
     "{} tides",
@@ -164,8 +167,12 @@ def place_name(station: Station, names: dict[str, dict[str, str]]) -> str:
     return station.display_name
 
 
-STATE_TITLE_TIERS = ("{} tides today: tide times at {} stations", "{} tides today: {} stations", "{} tides")
-REGION_TITLE_TIERS = ("{} tides today: tide times", "{} tides today", "{} tides")
+# A state page links each station's tide chart; a region page lists every
+# station's highs and lows for the day, which is the "tide schedule" people
+# search a region for (docs/DECISIONS.md 0088).
+STATE_TITLE_TIERS = ("{} tides today: tide charts for {} stations", "{} tides today: {} stations", "{} tides")
+REGION_TITLE_TIERS = ("{} tides today: tide schedule", "{} tides today: tide times", "{} tides today", "{} tides")
+REGION_TITLE_TIERS_UNDATED = REGION_TITLE_TIERS[1:]
 
 
 def state_title(state: State) -> str:
@@ -183,8 +190,29 @@ def region_place(region: Region, state: State) -> str:
     return f"{region.name}, {state.name}"
 
 
-def region_title(region: Region, state: State) -> str:
-    return fit(REGION_TITLE_TIERS, region_place(region, state))
+def region_title(region: Region, state: State, hub_date: dt.date | None) -> str:
+    """ "tide schedule" only on a page that lists its stations' times: one
+    with no day (hub_day) shows names only and keeps "tide times" (0088)."""
+    return fit(REGION_TITLE_TIERS if hub_date else REGION_TITLE_TIERS_UNDATED, region_place(region, state))
+
+
+def region_description(region: Region, state: State, hub_date: dt.date | None) -> str:
+    """A region page's meta description (0088). With a day, what the page
+    lists, dated so the text is true whenever it is read: the highs and lows
+    at each of its stations. Without one, with a single station, or when
+    even the shortest form is too long, the description the page had before."""
+    place, count = region_place(region, state), len(region.stations)
+    stations = f"each of {count} NOAA tide stations" if count != 1 else "1 NOAA tide station"
+    before = f"Today's high and low tide times and a tide chart for {stations} in {place}."
+    if hub_date is None or count == 1:
+        return before
+    lead = f"{place} tide schedule for {short_date(hub_date)}: high and low tide times at {count} NOAA stations."
+    tiers = (
+        f"{lead} Each place links to its tide chart and the next day's tides.",
+        f"{lead} Each place links to its tide chart.",
+        lead,
+    )
+    return next((t for t in tiers if len(t) <= DESCRIPTION_MAX), before)
 
 
 # A station page's meta description: the day's highs and lows, today's and
@@ -232,6 +260,31 @@ class StateDay:
     station: Station
     name: str
     day: Day
+
+
+STATE_TOWNS_FILE = Path(__file__).parent / "copy" / "state_towns.json"
+
+
+def state_towns_entries(path: Path = STATE_TOWNS_FILE) -> dict[str, list[dict[str, str]]]:
+    """State code -> its entries in copy/state_towns.json (0089)."""
+    data: dict[str, list[dict[str, str]]] = json.loads(path.read_text(encoding="utf-8"))["states"]
+    return data
+
+
+def state_towns(state: State, entries: dict[str, list[dict[str, str]]]) -> list[tuple[Station, str]]:
+    """The searched-for places a state page links near its top (0089), in
+    the file's order: each entry whose station is one of the state's
+    stations in this build, with the display name the entry is pinned to
+    and the link text a part of that name. An entry that no longer applies
+    is left out; with none left, the page shows no list."""
+    ours = {s.id: s for r in state.regions for s in r.stations} | {s.id: s for s in state.unregioned}
+    out: list[tuple[Station, str]] = []
+    for e in entries.get(state.code, []):
+        s = ours.get(e["id"])
+        if s is None or s.display_name != e["station"] or e["name"] not in s.display_name:
+            continue
+        out.append((s, e["name"]))
+    return out
 
 
 def state_day_entries(path: Path = STATE_DAY_FILE) -> dict[str, dict[str, str]]:
@@ -413,6 +466,11 @@ class Config:
     # each year page's link to it. Needs year_pages. False (the default)
     # means off: no page and no link (docs/DECISIONS.md 0090).
     state_year_pages: bool = False
+    # State and region pages name the coast books of the stations they
+    # list, with Amazon's disclosure. False (the default) means off: no
+    # sentence on either, and the privacy page as before
+    # (docs/DECISIONS.md 0091).
+    hub_books: bool = False
 
 
 @dataclass
@@ -733,6 +791,7 @@ def env() -> Environment:
         station_title=station_title,
         state_title=state_title,
         region_title=region_title,
+        region_description=region_description,
         region_place=region_place,
         station_description=station_description,
         fill=ktformat.fill,
@@ -1182,6 +1241,26 @@ def booklets_shown(
     return {sid: books for sid, books in out.items() if books}
 
 
+def hub_book_blocks(
+    states: list[State], booklet_of: dict[str, tuple[booklets.Booklet, ...]], cfg: Config
+) -> dict[str, list[dict[str, Any]]]:
+    """State or region page path -> its coast book sentences
+    (docs/DECISIONS.md 0091): the coast books its listed stations show on
+    their own pages in this build (`booklet_of`), in the page's order of
+    stations. Pages with none are left out."""
+    coast = booklets.coast_asins(booklets.load(cfg.booklets_file))
+    order = region_order()
+    out: dict[str, list[dict[str, Any]]] = {}
+    for st in states:
+        ids = [s.id for r in coast_order(st, order) for s in r.stations] + [s.id for s in st.unregioned]
+        pages = [(st.path, ids)] + [(r.path, [s.id for s in r.stations]) for r in st.regions]
+        for path, page_ids in pages:
+            books = booklets.hub_books(page_ids, booklet_of, coast)
+            if books:
+                out[path] = booklets.hub_blocks(books)
+    return out
+
+
 def calendars_shown(
     cat: Catalog, stations: list[Station], cfg: Config, now: dt.datetime
 ) -> dict[str, calendars.Calendar]:
@@ -1467,6 +1546,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     kt_span, kt_states = king_spans(kt_up, kt_today)
     links = king_links(stations, kt["seasons"], kt_today, cat)
     booklet_of = booklets_shown(cat, stations, cfg, now)
+    # State and region pages' coast books (0091), behind cfg.hub_books.
+    hub_of = hub_book_blocks(states, booklet_of, cfg) if cfg.hub_books else {}
     calendar_of = calendars_shown(cat, stations, cfg, now)
     poster_of = posters_shown(cat, stations, cfg, now)
     printed = printables.kind(bool(calendar_of), bool(poster_of))
@@ -1477,6 +1558,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
     rings_of = rings_shown(cat, stations, cfg, now)
+    sister_links = sister.load()
     custom_of = custom_shown(stations, cfg, now, calendar_of)
     moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
     gauges, flood_retrieved = flood.load(cfg.flood_file) if cfg.flood else ({}, "")
@@ -1495,6 +1577,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             booklets.notice(bool(booklet_of)),
             gifts.has_books(gift_page),
             printables.page_name(printed) if calendar_books else None,
+            any(hub_of.values()),
         ),
         "shop_links": gifts.shop_notice(
             printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None, bool(rings_of), bool(custom_of)
@@ -1550,7 +1633,14 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "kc": kt["copy"]["en"],
     }
     groups = coast_groups(states)
-    page("", "index.html.jinja", groups=groups, partial=cfg.states is not None, **king_common)
+    page(
+        "",
+        "index.html.jinja",
+        groups=groups,
+        partial=cfg.states is not None,
+        home_printables=printables.home(calendar_of),
+        **king_common,
+    )
     page(
         "about/",
         "about.html.jinja",
@@ -1590,6 +1680,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     order = region_order()
     more_heading = more_places_heading(cfg.more_places_file)
     day_entries = state_day_entries()
+    town_entries = state_towns_entries()
     for st in states:
         in_order = coast_order(st, order)
         sd = state_day(st, day_entries, first_days)
@@ -1603,8 +1694,11 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             regions=in_order,
             coast=coast_neighbors(st, groups),
             akas=searched_names(st, searched),
+            towns=state_towns(st, town_entries),
             king=kt_states.get(st.code),
             king_calendar=kingtides.calendar_path_for(st.code),
+            hub_books=hub_of.get(st.path, []),
+            hub_disclosure=booklets.DISCLOSURE,
             **king_common,
         )
         for r in st.regions:
@@ -1619,6 +1713,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
                 hub_zone=hub_zone(r),
                 first_days=first_days,
                 region_king=region_king(r, links, kt_up),
+                hub_books=hub_of.get(r.path, []),
+                hub_disclosure=booklets.DISCLOSURE,
                 **king_common,
             )
     pages += moved_pages(e.get_template("moved.html.jinja"), common, states)
@@ -1702,6 +1798,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             custom_calendar=custom.block(custom_of.get(s.id)),
             poster=posters.block(poster_of.get(s.id)),
             rings=rings.block(rings_of.get(s.id)),
+            sister=sister.block(sister_links, sister.for_station(sister_links, s)),
             flood=flood_levels,
             live=live,
             **tide_clock_station(clock_table, cat, s, days[0].date),

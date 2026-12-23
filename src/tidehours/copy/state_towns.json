@@ -1,0 +1,81 @@
+{
+  "about": "Searched-for places a state page links near its top (docs/DECISIONS.md 0089). Each entry is a station whose own NOAA name carries the place people searched for on the state page: 'query' is the US Search Console query with the most impressions for it on that state page, 90 days 2026-09-20 to 2026-12-18 (at least 3 impressions in all). 'name' is the link's text and is a part of the station's display name, never a name the station does not carry. Each entry is pinned to the display name; when that changes, the entry stops applying and tests/test_state_towns.py fails.",
+  "states": {
+    "AL": [
+      {"id": "8735180", "station": "Dauphin Island, AL", "name": "Dauphin Island", "query": "dauphin island tide chart"},
+      {"id": "8731439", "station": "Gulf Shores, ICWW, AL", "name": "Gulf Shores", "query": "low tide gulf shores alabama"},
+      {"id": "8737182", "station": "Lower Hall Landing, Tensaw River, AL", "name": "Tensaw River", "query": "tensaw river tide chart"}
+    ],
+    "CT": [
+      {"id": "8465233", "station": "Branford, Branford River, CT", "name": "Branford", "query": "tide branford ct"},
+      {"id": "8463701", "station": "Clinton Harbor, CT", "name": "Clinton Harbor", "query": "clinton ct tide schedule"},
+      {"id": "8464041", "station": "Madison, CT", "name": "Madison", "query": "tide madison ct"},
+      {"id": "8461925", "station": "Niantic, Niantic River, CT", "name": "Niantic", "query": "niantic ct tides"},
+      {"id": "8468448", "station": "South Norwalk, CT", "name": "South Norwalk", "query": "high tide norwalk ct today"},
+      {"id": "8460751", "station": "West Mystic, Mystic River, CT", "name": "West Mystic", "query": "mystic ct tides"},
+      {"id": "8463409", "station": "Westbrook, Duck Island Roads, CT", "name": "Westbrook", "query": "high tide westbrook ct"}
+    ],
+    "DE": [
+      {"id": "8557380", "station": "Lewes (Breakwater Harbor), DE", "name": "Lewes", "query": "lewes de high tide"},
+      {"id": "8553501", "station": "Woodland Beach, Del.", "name": "Woodland Beach", "query": "tides at woodland beach delaware"}
+    ],
+    "GA": [
+      {"id": "8675779", "station": "Darien, Darien River, GA", "name": "Darien", "query": "tides darien ga"}
+    ],
+    "HI": [
+      {"id": "1612301", "station": "Hanauma Bay, HI", "name": "Hanauma Bay", "query": "hanauma bay tide schedule"},
+      {"id": "1617846", "station": "Kailua Kona, HI", "name": "Kailua Kona", "query": "kona tides today"}
+    ],
+    "LA": [
+      {"id": "8762928", "station": "Cocodrie, Terrebonne Bay, LA", "name": "Cocodrie", "query": "cocodrie tide chart"}
+    ],
+    "MA": [
+      {"id": "8441771", "station": "Essex, MA", "name": "Essex", "query": "essex ma tide chart"},
+      {"id": "8444775", "station": "Hingham, MA", "name": "Hingham", "query": "hingham high tide"},
+      {"id": "8447531", "station": "Mattapoisett, Mattapoisett Harbor, MA", "name": "Mattapoisett", "query": "high tide mattapoisett ma"},
+      {"id": "8440466", "station": "Newburyport, MA", "name": "Newburyport", "query": "tide schedule newburyport ma"},
+      {"id": "8444525", "station": "Nut Island, Quincy Bay, MA", "name": "Nut Island, Quincy Bay", "query": "high tide quincy"},
+      {"id": "8447241", "station": "Sesuit Harbor, East Dennis, MA", "name": "Sesuit Harbor", "query": "sesuit harbor tides"}
+    ],
+    "MD": [
+      {"id": "8571091", "station": "Crisfield, Little Annemessex River, MD", "name": "Crisfield", "query": "crisfield md high tide"},
+      {"id": "8572108", "station": "Oxford, MD", "name": "Oxford", "query": "high tide oxford md"},
+      {"id": "8577330", "station": "Solomons Island, MD", "name": "Solomons Island", "query": "high tide solomons md"}
+    ],
+    "ME": [
+      {"id": "8417527", "station": "Brunswick, Androscoggin River, ME", "name": "Brunswick", "query": "tide schedule brunswick maine"},
+      {"id": "8418015", "station": "Falmouth Foreside, ME", "name": "Falmouth Foreside", "query": "tide chart falmouth maine"},
+      {"id": "8412581", "station": "Milbridge, Narraguagus River, Maine", "name": "Milbridge", "query": "high tide milbridge maine"},
+      {"id": "8417221", "station": "Phippsburg, ME", "name": "Phippsburg", "query": "low tide phippsburg maine"},
+      {"id": "8419317", "station": "Wells, Webhannet River, ME", "name": "Wells", "query": "high tide wells maine today"}
+    ],
+    "NC": [
+      {"id": "8651370", "station": "Duck Pier, NC", "name": "Duck Pier", "query": "low tide in duck nc"},
+      {"id": "8652226", "station": "Jennettes Pier, Nags Head (ocean), NC", "name": "Nags Head", "query": "low tide nags head"},
+      {"id": "8654769", "station": "Ocracoke, Pamlico Sound, NC", "name": "Ocracoke", "query": "high tide ocracoke"},
+      {"id": "8658120", "station": "Wilmington, NC", "name": "Wilmington", "query": "tide schedule wilmington nc"}
+    ],
+    "NH": [
+      {"id": "8420411", "station": "Dover, Cocheco River, NH", "name": "Dover", "query": "dover nh tide chart"},
+      {"id": "8421897", "station": "Dover Point, NH", "name": "Dover Point", "query": "dover point tide chart"},
+      {"id": "8429489", "station": "Hampton Harbor, NH", "name": "Hampton Harbor", "query": "tide schedule north hampton nh"},
+      {"id": "8423745", "station": "Portsmouth, NH", "name": "Portsmouth", "query": "high tide portsmouth nh today"},
+      {"id": "8422687", "station": "Squamscott River RR. Bridge, NH", "name": "Squamscott River", "query": "squamscott river tide chart"}
+    ],
+    "NJ": [
+      {"id": "8531545", "station": "Keyport, NJ", "name": "Keyport", "query": "high tide keyport"},
+      {"id": "8532786", "station": "Mantoloking, NJ", "name": "Mantoloking", "query": "mantoloking tide chart"},
+      {"id": "8531833", "station": "Red Bank, Navesink River, NJ", "name": "Red Bank", "query": "tide chart red bank nj"},
+      {"id": "8535163", "station": "Strathmere, Strathmere Bay, NJ", "name": "Strathmere", "query": "high tide strathmere nj"}
+    ],
+    "OR": [
+      {"id": "9439011", "station": "Hammond, Oregon", "name": "Hammond", "query": "hammond or tides"},
+      {"id": "9431647", "station": "Port Orford, OR", "name": "Port Orford", "query": "low tide port orford"}
+    ],
+    "VA": [
+      {"id": "8634214", "station": "Alexandria, Va.", "name": "Alexandria", "query": "alexandria va tide chart"},
+      {"id": "8634858", "station": "Aquia Creek, Va.", "name": "Aquia Creek", "query": "aquia creek tides"},
+      {"id": "8637624", "station": "Gloucester Point, VA", "name": "Gloucester Point", "query": "tides gloucester va"}
+    ]
+  }
+}

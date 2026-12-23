@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- State pages list "Often-searched places" near the top: links to the
+  station pages of places people search for on that state page, by the
+  part of the station's own NOAA name that carries the place, A to Z (48
+  places in 14 states, from `copy/state_towns.json`). A state with none
+  shows no list. `check_site.py` checks each list against the file
+  (DECISIONS 0089).
 - `/tide-calendars/` says what a calendar is: the title "2027 tide
   calendars and tide charts by town" and the description "Every predicted high
   and low tide of 2027 at one town, a month to a page: printable tide

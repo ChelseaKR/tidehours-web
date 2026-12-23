@@ -44,6 +44,7 @@ from . import (
     printshop,
     rings,
     schema,
+    sister,
     subordinate,
     tideclock,
     yearpage,
@@ -115,10 +116,12 @@ def slug(text: str) -> str:
 # A station page's <title> (and og:title): the longest of these that fits in
 # TITLE_MAX characters, else the shortest (docs/DECISIONS.md 0020). The words
 # follow what people search for: the place, then "tides", "today", "high and
-# low" and "tide chart" (0032).
+# low" and "tide chart" (0032). A name too long for the first keeps "tide
+# chart", the words searched most after "tides", before "high and low" (0088).
 TITLE_MAX = 60
 TITLE_TIERS = (
     "{} tides today: high and low tide chart",
+    "{} tides today: tide chart",
     "{} tides today: high and low",
     "{} tides today",
     "{} tides",
@@ -163,8 +166,12 @@ def place_name(station: Station, names: dict[str, dict[str, str]]) -> str:
     return station.display_name
 
 
-STATE_TITLE_TIERS = ("{} tides today: tide times at {} stations", "{} tides today: {} stations", "{} tides")
-REGION_TITLE_TIERS = ("{} tides today: tide times", "{} tides today", "{} tides")
+# A state page links each station's tide chart; a region page lists every
+# station's highs and lows for the day, which is the "tide schedule" people
+# search a region for (docs/DECISIONS.md 0088).
+STATE_TITLE_TIERS = ("{} tides today: tide charts for {} stations", "{} tides today: {} stations", "{} tides")
+REGION_TITLE_TIERS = ("{} tides today: tide schedule", "{} tides today: tide times", "{} tides today", "{} tides")
+REGION_TITLE_TIERS_UNDATED = REGION_TITLE_TIERS[1:]
 
 
 def state_title(state: State) -> str:
@@ -182,8 +189,29 @@ def region_place(region: Region, state: State) -> str:
     return f"{region.name}, {state.name}"
 
 
-def region_title(region: Region, state: State) -> str:
-    return fit(REGION_TITLE_TIERS, region_place(region, state))
+def region_title(region: Region, state: State, hub_date: dt.date | None) -> str:
+    """ "tide schedule" only on a page that lists its stations' times: one
+    with no day (hub_day) shows names only and keeps "tide times" (0088)."""
+    return fit(REGION_TITLE_TIERS if hub_date else REGION_TITLE_TIERS_UNDATED, region_place(region, state))
+
+
+def region_description(region: Region, state: State, hub_date: dt.date | None) -> str:
+    """A region page's meta description (0088). With a day, what the page
+    lists, dated so the text is true whenever it is read: the highs and lows
+    at each of its stations. Without one, with a single station, or when
+    even the shortest form is too long, the description the page had before."""
+    place, count = region_place(region, state), len(region.stations)
+    stations = f"each of {count} NOAA tide stations" if count != 1 else "1 NOAA tide station"
+    before = f"Today's high and low tide times and a tide chart for {stations} in {place}."
+    if hub_date is None or count == 1:
+        return before
+    lead = f"{place} tide schedule for {short_date(hub_date)}: high and low tide times at {count} NOAA stations."
+    tiers = (
+        f"{lead} Each place links to its tide chart and the next day's tides.",
+        f"{lead} Each place links to its tide chart.",
+        lead,
+    )
+    return next((t for t in tiers if len(t) <= DESCRIPTION_MAX), before)
 
 
 # A station page's meta description: the day's highs and lows, today's and
@@ -753,6 +781,7 @@ def env() -> Environment:
         station_title=station_title,
         state_title=state_title,
         region_title=region_title,
+        region_description=region_description,
         region_place=region_place,
         station_description=station_description,
         fill=ktformat.fill,
@@ -1457,6 +1486,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
     rings_of = rings_shown(cat, stations, cfg, now)
+    sister_links = sister.load()
     custom_of = custom_shown(stations, cfg, now, calendar_of)
     moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
     gauges, flood_retrieved = flood.load(cfg.flood_file) if cfg.flood else ({}, "")
@@ -1530,7 +1560,14 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "kc": kt["copy"]["en"],
     }
     groups = coast_groups(states)
-    page("", "index.html.jinja", groups=groups, partial=cfg.states is not None, **king_common)
+    page(
+        "",
+        "index.html.jinja",
+        groups=groups,
+        partial=cfg.states is not None,
+        home_printables=printables.home(calendar_of),
+        **king_common,
+    )
     page(
         "about/",
         "about.html.jinja",
@@ -1672,6 +1709,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             custom_calendar=custom.block(custom_of.get(s.id)),
             poster=posters.block(poster_of.get(s.id)),
             rings=rings.block(rings_of.get(s.id)),
+            sister=sister.block(sister_links, sister.for_station(sister_links, s)),
             flood=flood_levels,
             live=live,
             **tide_clock_station(clock_table, cat, s, days[0].date),

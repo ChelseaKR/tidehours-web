@@ -1471,13 +1471,17 @@ def check_printables(
     and no click event. Etsy is linked nowhere else on it and is not in its
     JSON-LD. Every English page links to it once, in the footer, and the
     Spanish page does not. With no sentence due, there is no such page and
-    no link to one (docs/DECISIONS.md 0037). `made` is the made-to-order
-    calendar while a station page of this build is due its sentence (0077):
-    the page then carries its own sentence for it, exactly once, right
-    after the two paragraphs, and otherwise none."""
+    no link to one (docs/DECISIONS.md 0037). With a calendar due, its title
+    and description are the ones printables.block counts from this build,
+    at most 60 and 155 characters, and the home page carries exactly the
+    line printables.home gives, a second link to the page (0053). `made` is
+    the made-to-order calendar while a station page of this build is due its
+    sentence (0077): the page then carries its own sentence for it, exactly
+    once, right after the opening paragraphs, and otherwise none."""
     calendar_of, poster_of = _station_ids(calendar_links), _station_ids(poster_links)
     stations = {sid: s for sid in {*calendar_of, *poster_of} if (s := cat.station(sid)) is not None}
     listing = printables.block(calendar_of, poster_of, stations)
+    home_line = printables.home(calendar_of)
     rel = printables.PATH + "index.html"
     f = root / rel
     problems: list[str] = []
@@ -1487,26 +1491,44 @@ def check_printables(
     elif not f.is_file():
         problems.append(f"{rel}: no page, though station pages link to a calendar or poster")
     else:
-        text, found = _check_page_custom(rel, f.read_text(encoding="utf-8"), made)
+        text, found = _check_page_custom(rel, f.read_text(encoding="utf-8"), made, 3 if listing["about"] else 2)
         problems += found + _check_printables_page(rel, text, listing)
     href = f'href="/{printables.PATH}"'
     for page in html:
         text = page.read_text(encoding="utf-8")
+        where = page.relative_to(root).as_posix()
         want = 1 if listing is not None and '<html lang="en">' in text else 0
+        if where == "index.html" and home_line is not None:
+            want += 1
         if text.count(href) != want:
-            where = page.relative_to(root).as_posix()
             problems.append(f"{where}: {text.count(href)} links to {printables.PATH}, exactly {want} expected")
+    home = root / "index.html"
+    if home.is_file():
+        problems += _check_home_printables(home.read_text(encoding="utf-8"), home_line)
     return problems
 
 
-def _check_page_custom(rel: str, text: str, made: custom.Custom | None) -> tuple[str, list[str]]:
+def _check_home_printables(text: str, line: dict[str, str] | None) -> list[str]:
+    """The home page's line to tide-calendars/ is printables.home's, word
+    for word and with its one link, or absent when that is None (0053)."""
+    shown = [(el.text, el.links) for el in htmlq.marked(htmlq.read(text), "data-home-printables", "p")]
+    want = []
+    if line is not None:
+        want = [(line["label"] + line["after"], [("/" + line["path"], line["label"])])]
+    if shown != want:
+        return [f"index.html: the line to {printables.PATH} is {shown}, expected {want}"]
+    return []
+
+
+def _check_page_custom(rel: str, text: str, made: custom.Custom | None, opening: int = 2) -> tuple[str, list[str]]:
     """The tide calendars page's made-to-order calendar sentence
     (docs/DECISIONS.md 0077). Returns the page without it, for the page's
     other rules, and the problems: a sentence when none is due; or, when
     one is due, none or more than one, a link other than the one plain link
     to the listing with rel="noopener" and no click event, words other than
-    the approved sentence, or a place other than between the page's second
-    paragraph and its first state section."""
+    the approved sentence, or a place other than between the last of the
+    page's `opening` paragraphs (three with 0053's sentence on what a
+    calendar holds) and its first state section."""
     blocks = list(CUSTOM_PAGE_P.finditer(text))
     block = custom.page_block(made)
     if made is None or block is None:
@@ -1525,7 +1547,7 @@ def _check_page_custom(rel: str, text: str, made: custom.Custom | None) -> tuple
     if words != expect:
         problems.append(f"{rel}: the made-to-order calendar sentence reads {words!r}, expected {expect!r}")
     first_state = text.find("<section aria-labelledby=")
-    if text[: found.start()].count("<p") < 2 or (first_state != -1 and found.start() > first_state):
+    if text[: found.start()].count("<p") < opening or (first_state != -1 and found.start() > first_state):
         problems.append(f"{rel}: the made-to-order calendar sentence is not between the opening and the states")
     return text[: found.start()] + text[found.end() :], problems
 
@@ -1564,9 +1586,17 @@ def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list
     title = [htmllib.unescape(t) for t in TITLE.findall(text)]
     if title != [f"{listing['title']} | Tide Hours"]:
         problems.append(f"{rel}: title {title}")
+    elif len(title[0]) > 60:
+        problems.append(f"{rel}: title is {len(title[0])} characters, at most 60")
+    description = htmlq.meta(htmlq.read(text), "description")
+    if description != listing["description"]:
+        problems.append(f"{rel}: description {description!r}, expected {listing['description']!r}")
+    elif description is not None and len(description) > 155:
+        problems.append(f"{rel}: description is {len(description)} characters, at most 155")
     words = [htmllib.unescape(x) for x in (*H1.findall(main), *MAIN_P.findall(main))]
-    if words != [listing["heading"], listing["intro"], listing["how"]]:
-        problems.append(f"{rel}: the heading and the two paragraphs are {words}")
+    expect = [listing["heading"], listing["intro"], *([listing["about"]] if listing["about"] else []), listing["how"]]
+    if words != expect:
+        problems.append(f"{rel}: the heading and the paragraphs are {words}")
     return problems
 
 

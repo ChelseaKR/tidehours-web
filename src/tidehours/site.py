@@ -1535,7 +1535,14 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "kc": kt["copy"]["en"],
     }
     groups = coast_groups(states)
-    page("", "index.html.jinja", groups=groups, partial=cfg.states is not None, **king_common)
+    page(
+        "",
+        "index.html.jinja",
+        groups=groups,
+        partial=cfg.states is not None,
+        home_printables=printables.home(calendar_of),
+        **king_common,
+    )
     page(
         "about/",
         "about.html.jinja",

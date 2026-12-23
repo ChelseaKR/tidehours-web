@@ -2,6 +2,17 @@
 
 ## 0.1.0 (unreleased)
 
+- `/tide-calendars/` says what a calendar is: the title "2027 tide
+  calendars and tide charts by town" and the description "Every predicted high
+  and low tide of 2027 at one town, a month to a page: printable tide
+  calendars for 40 towns in 14 states, and 8 year-of-tides posters.",
+  counted from the build, plus the approved sentence on what a calendar
+  holds under the intro. The heading is unchanged. The home page gains one line,
+  "Printable 2027 tide calendars for 40 towns are listed by state.",
+  linking to `/tide-calendars/`. With the custom print on the page, the
+  `/tide-gifts/` title is "Custom tide chart prints and tide gifts"; its
+  heading is unchanged. `check_site` holds all three (DECISIONS 0053,
+  amending 0037, 0040 and 0041).
 - Titles and descriptions carry the words the pages are searched with: a
   long station name keeps "tide chart" (1,475 pages), a state page says
   "tide charts for N stations", and a region page that lists its stations'

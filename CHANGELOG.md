@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+- Titles and descriptions carry the words the pages are searched with: a
+  long station name keeps "tide chart" (1,475 pages), a state page says
+  "tide charts for N stations", and a region page that lists its stations'
+  times says "tide schedule" in its title and a dated description. 21
+  station pages on waters that lakenotice.com also has a page for carry one
+  plain link to it, after everything else on the page; `check_site` fails
+  on a missing, changed or stray one (DECISIONS 0088).
 - Nineteen stations show times in the zone the law sets for the place
   (49 CFR Part 71), not the one NOAA's offset gave them, which was an hour
   off: nine on Florida's Gulf coast either side of the Eastern-Central

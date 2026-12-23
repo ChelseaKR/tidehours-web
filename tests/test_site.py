@@ -347,7 +347,12 @@ def test_western_aleutians_keep_daylight_saving_time() -> None:
     # NOAA's UTC-10 offset put these AK-filed stations in Pacific/Honolulu,
     # which has no daylight saving time; Adak's clock is UTC-9 in summer.
     cat = load()
-    aleutian = [s for s in cat.stations if s.filed_by and s.state == "AK" and s.tz == "America/Adak"]
+    # TZ_CORRECTIONS sets two more by the 169.5 W line (DECISIONS 0092).
+    aleutian = [
+        s
+        for s in cat.stations
+        if s.filed_by and s.state == "AK" and s.tz == "America/Adak" and s.id not in catalog_mod.TZ_CORRECTIONS
+    ]
     assert len(aleutian) == 10 and not any(s.tz == "Pacific/Honolulu" for s in cat.stations if s.state == "AK")
     kiska = cat.station("TWC2307")  # Kiska Harbor, Kiska Island
     assert kiska is not None and kiska.tz == "America/Adak"

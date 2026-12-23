@@ -5039,7 +5039,7 @@ tide of each month").
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
 
-## 0088: Titles and descriptions that carry the searched words, and a link to Lake Notice on the 21 stations that share a water with it (owner, 2026-12-19; WORDING IS DRAFT, AWAITING HER APPROVAL)
+## 0088: Titles and descriptions that carry the searched words, and a link to Lake Notice on the 21 stations that share a water with it (owner, 2026-12-19)
 
 **Why.** Search Console, United States, 2026-11-21 to 12-18: 71 clicks from
 8,947 impressions at average position 27.6. The rows that name a page and a
@@ -5118,3 +5118,41 @@ pages (0087) and links from other sites are what move position.
 **Reversible.** Yes: remove the second entry of `TITLE_TIERS`, restore the
 two `*_TITLE_TIERS` lines and the region template's description, and empty
 `links` in `copy/sister_links.json`.
+
+## 0092: Nineteen stations' time zones corrected to the law's zone lines (agent, 2026-12-20)
+
+**What was wrong.** A station's zone comes from NOAA's offset (`timezonecorr`) in the app's bundle.
+For 19 stations that offset puts the station on the wrong side of a zone line, so every time on the
+page (tides, sun, moon, the next-tide script) was an hour off for the place, under the wrong zone's
+name. Okaloosa Island, for example, showed Eastern time; Fort Walton Beach keeps Central time.
+
+**The fix.** `catalog.TZ_CORRECTIONS` gives each of them the zone 49 CFR Part 71 sets:
+
+- Eastern, east of Florida's line (71.5(f): the Apalachicola River, the Jackson River, the
+  Intracoastal Waterway and the west line of Gulf County): Indian Rocks Beach (Coastal) 8726601,
+  Dog Island 8728408, St. George Island Northeast End 8728486 and Sikes Cut 8728669, White Beach
+  8728694.
+- Central, west of it: Deer Point Lake 8729082, Sulphur Point 8729142, Okaloosa Island 8729547,
+  Navarre 8729717; and Sabine Pass, Texas, 8770570 (NOAA's own record says CST with a -5 offset).
+- Alaska time (71.11), east of 169 degrees 30 minutes west: Blue Fiord 9454818, Chowiet Island
+  9458519, Nikolski 9462450, Rootok Island 9462723.
+- Hawaii-Aleutian time (71.12), Aleutian Islands west of that line: Yunaska Island 9462144 and
+  9462161, Chuginadak Island 9462239, Herbert Island TWC2223, Amukta Island TWC2229.
+
+The Pribilofs, St. Matthew and St. Lawrence Island lie west of the line but are not Aleutian
+Islands, so they keep Alaska time, as the catalog already had them. Five Florida stations on the
+line itself (Huckleberry Landing, Lake Wimico, White City ICWW, Overstreet, the Apalachicola River
+railroad bridge) are left as NOAA has them. `tests/test_station_zones.py` checks the 19 and the
+rules by coordinates for the Gulf states, Florida away from the line, and Alaska.
+
+Pensacola Bay's hub page was the tests' example of a region in two zones only because Navarre
+was wrongly Eastern; it is now all Central, so `test_hubs.py` and `test_today.py` use NOAA's
+"Gulf Coast-cont." (Okaloosa Island, Central, to Cedar Key, Eastern) instead.
+
+**NOAA's checks did not catch it.** NOAA's predictions in local time use the same offset, so a
+comparison in local time agrees with the wrong zone. The golden tests compare in GMT.
+
+**For the app:** the same corrections belong in `pipeline/states.py` `TZ_CORRECTIONS`; until then
+the app's bundle carries the same wrong zones for these 19 stations.
+
+**Reversible.** Yes: remove the entries.

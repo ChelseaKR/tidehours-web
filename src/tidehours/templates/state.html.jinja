@@ -18,6 +18,14 @@
 {% macro group(kind, css) %}{% set these = day.events|selectattr("kind", "equalto", kind)|list %}<span class="grp">{% if these %}<span class="{{ css }}">{{ kind }}</span> {% for e in these %}{{ e.time }}{{ ", " if not loop.last }}{% endfor %}{% else %}no {{ kind|lower }} tide{% endif %}</span>{% endmacro %}
 <p class="state-day" data-station="{{ sd.station.id }}" data-date="{{ day.date.isoformat() }}">High and low tides at <a href="/stations/{{ sd.station.id }}/">{{ sd.station.name }}</a>, {{ day.date|long_date }} <span class="meta">({{ state_day_zone if state_day_zone else "local time" }})</span>: <span class="hub-times">{% if day.events %}{{ group("High", "hi") }} {{ group("Low", "lo") }}{% else %}no high or low tide predicted{% endif %}</span></p>
 {% endif %}
+{#- Places people search for on this page, linked to their own station
+    pages: each a part of its station's NOAA name (docs/DECISIONS.md 0089). -#}
+{% if towns %}
+<section class="towns" aria-labelledby="towns">
+  <h2 id="towns">Often-searched places</h2>
+  <ul class="towns">{% for s, name in towns %}<li><a href="/stations/{{ s.id }}/">{{ name }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
 {#- Regions in coast order (docs/DECISIONS.md 0039): copy/region_order.json
     where the state is listed, else north to south. -#}
 {% if finding and regions|length > 3 %}
@@ -108,6 +116,8 @@ var tidehoursFind = (function () {
     });
     var jump = main.querySelector(".regions-jump");
     if (jump) jump.hidden = q !== "";
+    var towns = main.querySelector("section.towns");
+    if (towns) towns.hidden = q !== "";
     out.textContent = tidehoursFind.status(q === "" ? "" : input.value.trim(), shown);
   });
   // Enter, or a phone keyboard's Search key, moves to the first place that

@@ -347,7 +347,12 @@ def test_western_aleutians_keep_daylight_saving_time() -> None:
     # NOAA's UTC-10 offset put these AK-filed stations in Pacific/Honolulu,
     # which has no daylight saving time; Adak's clock is UTC-9 in summer.
     cat = load()
-    aleutian = [s for s in cat.stations if s.filed_by and s.state == "AK" and s.tz == "America/Adak"]
+    # TZ_CORRECTIONS sets two more by the 169.5 W line (DECISIONS 0092).
+    aleutian = [
+        s
+        for s in cat.stations
+        if s.filed_by and s.state == "AK" and s.tz == "America/Adak" and s.id not in catalog_mod.TZ_CORRECTIONS
+    ]
     assert len(aleutian) == 10 and not any(s.tz == "Pacific/Honolulu" for s in cat.stations if s.state == "AK")
     kiska = cat.station("TWC2307")  # Kiska Harbor, Kiska Island
     assert kiska is not None and kiska.tz == "America/Adak"
@@ -992,7 +997,7 @@ def _meta_description(html: str) -> str:
 
 def test_station_title_shape_and_lead_answer(built: Path) -> None:
     sf = (built / "stations/9414290/index.html").read_text(encoding="utf-8")
-    assert "<title>San Francisco (Golden Gate), CA tides today: high and low</title>" in sf
+    assert "<title>San Francisco (Golden Gate), CA tides today: tide chart</title>" in sf
     # The answer comes before the first table, tide chart and nearby list.
     answer = sf.index('<div class="answer">')
     assert answer < sf.index('<table class="events">') < sf.index('id="near"')
@@ -1103,7 +1108,7 @@ def test_no_neighbor_within_the_radius_renders_no_list(built: Path) -> None:
 
 def test_state_and_region_pages_lead_with_the_list(built: Path) -> None:
     ca = (built / "states/ca/index.html").read_text(encoding="utf-8")
-    assert re.search(r"<title>California tides today: tide times at \d+ stations</title>", ca)
+    assert re.search(r"<title>California tides today: tide charts for \d+ stations</title>", ca)
     assert "<h1>California tides today</h1>" in ca
     first_list = ca.index('<ul class="stations">')
     if 'id="king"' in ca:
@@ -1112,7 +1117,7 @@ def test_state_and_region_pages_lead_with_the_list(built: Path) -> None:
     assert ca.count("<p", ca.index("<h1>"), first_list) == 2
     assert ca.count('<p class="state-day"', ca.index("<h1>"), first_list) == 1
     region = (built / "states/ca/san-francisco-bay/index.html").read_text(encoding="utf-8")
-    assert "<title>San Francisco Bay, California tides today: tide times</title>" in region
+    assert "<title>San Francisco Bay, California tides today: tide schedule</title>" in region
     assert "<h1>San Francisco Bay tides today</h1>" in region
     lst = region.index('<ul class="stations">')
     # The lead, and the empty status box the script fills once the day has
@@ -1166,11 +1171,11 @@ def test_searched_names_added_2026_11_13() -> None:
     cat = load()
     names = site.place_names()
     expected = {
-        "8727343": "Crystal River (Kings Bay, FL) tides today: high and low",
-        "8636831": "Piankatank River (Dixie, VA) tides today: high and low",
-        "8670892": "Tybee Island (Tybee Light, GA) tides today: high and low",
+        "8727343": "Crystal River (Kings Bay, FL) tides today: tide chart",
+        "8636831": "Piankatank River (Dixie, VA) tides today: tide chart",
+        "8670892": "Tybee Island (Tybee Light, GA) tides today: tide chart",
         "8666652": "Folly Beach (Folly River Bridge, Folly Island, SC) tides",
-        "8570283": "OCMD, Ocean City Inlet, MD tides today: high and low",
+        "8570283": "OCMD, Ocean City Inlet, MD tides today: tide chart",
         "8570282": "OCMD, Ocean City (Isle of Wight Bay), MD tides today",
     }
     for sid, title in expected.items():
@@ -1189,7 +1194,10 @@ def test_region_pages_do_not_repeat_the_state() -> None:
     regions = {r.path: (r, st) for st in states.values() for r in st.regions}
     al, al_st = regions["states/al/alabama/"]
     assert site.region_place(al, al_st) == "Alabama"
-    assert site.region_title(al, al_st) == "Alabama tides today: tide times"
+    day = dt.date(2026, 11, 1)
+    assert site.region_title(al, al_st, day) == "Alabama tides today: tide schedule"
+    # A page with no day lists names only, so it does not say "schedule" (0088).
+    assert site.region_title(al, al_st, None) == "Alabama tides today: tide times"
     keys = next((r, st) for r, st in regions.values() if r.name == "Florida Keys")
     assert site.region_place(*keys) == "Florida Keys"
     hawaiian = next((r, st) for r, st in regions.values() if r.name == "Hawaiian Islands")
@@ -1200,7 +1208,7 @@ def test_region_pages_do_not_repeat_the_state() -> None:
         place = site.region_place(r, st)
         named = re.findall(rf"\b{re.escape(st.name)}\b", place, re.I)
         assert len(named) <= 1, place  # "Alabama, Alabama" never
-        assert len(site.region_title(r, st)) <= site.TITLE_MAX, place
+        assert len(site.region_title(r, st, day)) <= site.TITLE_MAX, place
     for st in states.values():
         assert len(site.state_title(st)) <= site.TITLE_MAX, st.code
 
@@ -1211,11 +1219,12 @@ def _region_description(count: int, place: str) -> str:
 
 
 def test_region_description_wording(built: Path) -> None:
-    # The owner's wording of 2026-11-15, for several stations and for one.
+    # A region page that lists its stations' times says so, dated (0088);
+    # one station, or no day, keeps the owner's wording of 2026-11-15.
     sf = _meta_description((built / "states/ca/san-francisco-bay/index.html").read_text(encoding="utf-8"))
     assert re.fullmatch(
-        r"Today's high and low tide times and a tide chart for each of \d+ NOAA tide stations "
-        r"in San Francisco Bay, California\.",
+        r"San Francisco Bay, California tide schedule for Nov 1: high and low tide times at \d+ NOAA stations\. "
+        r"Each place links to its tide chart\.",
         sf,
     ), sf
     one = _meta_description((built / "states/other/broad-river/index.html").read_text(encoding="utf-8"))
@@ -1225,7 +1234,9 @@ def test_region_description_wording(built: Path) -> None:
         if 'content="noindex' in html:
             continue  # a moved or split region's stub
         d = _meta_description(html)
-        assert d.startswith("Today's high and low tide times and a tide chart for "), f
+        assert " tide schedule for Nov 1: high and low tide times at " in d or d.startswith(
+            "Today's high and low tide times and a tide chart for "
+        ), f
         assert len(d) <= site.DESCRIPTION_MAX, (f, len(d))
 
 
@@ -1236,6 +1247,10 @@ def test_every_region_description_fits() -> None:
         for r in st.regions:
             d = _region_description(len(r.stations), site.region_place(r, st))
             assert len(d) <= site.DESCRIPTION_MAX, (r.path, len(d))
+            assert site.region_description(r, st, None) == d
+            dated = site.region_description(r, st, dt.date(2026, 9, 30))  # "Sep 30": the longest short date
+            assert len(dated) <= site.DESCRIPTION_MAX, (r.path, len(dated))
+            assert (dated == d) == (len(r.stations) == 1), r.path
 
 
 def test_every_station_description_can_fit() -> None:

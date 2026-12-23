@@ -2922,6 +2922,7 @@ clicks. Recheck the three pages' click-through rate in Search Console a
 week or two after the Nov 23 run.
 
 **For the app:** nothing changes.
+
 ## 0043: Hubs link along the coast: states to states, regions to regions (owner, 2026-11-15)
 
 Measured on a full build pinned to 2026-11-15 11:20 UTC, from the built
@@ -2997,6 +2998,7 @@ region pages already change daily (0039), so the first build announces the
 32 state pages once more than usual (0011, 0028).
 
 **Reversible.** Yes: drop the two lists, their styles and their check.
+
 ## 0046: Region descriptions name the tide chart; llms.txt lists the calendars and gifts pages (owner, 2026-11-15)
 
 Two wording changes the owner approved on 2026-11-15.
@@ -3251,6 +3253,74 @@ copy keys and the tests.
 
 **For the app:** nothing changes.
 
+## 0053: The calendars page says what a calendar is; one home line to it; the gifts title leads with the custom print (owner, 2026-11-19)
+
+(0049, 0050 and 0052 are reserved for other branches.) Search Console,
+read 2026-11-19: `tide-calendars/` entered Google on Nov 18 and was shown
+7 times on Nov 19 at an average position of 5.0, once for "tides 2027
+schedule".
+It is the one page where a search click lands one click from every Etsy
+listing. Its title and description said where the calendars are listed,
+not what a calendar holds. The owner approved the three changes below on
+2026-11-19, word for word as drafted in
+`growth/th-search-opportunities-2026-11-19/FOR-APPROVAL.md` (items 1, 3
+and 5), to ship on Dec 18, the day after the December king-tide fixes.
+
+**1. `tide-calendars/`.** With a calendar listed, the title is "2027 tide
+calendars and tide charts by town | Tide Hours" (the owner's choice on
+2026-11-29, in place of "2027 tide calendars by town, printable": the
+page's searches say "tide chart" and "tide tables" as often as "tide
+calendar"; ", printable" on the end would pass the 60-character limit)
+and the description is "Every
+predicted high and low tide of 2027 at one town, a month to a page:
+printable tide calendars for 40 towns in 14 states, and 8 year-of-tides
+posters." The counts are not written down: `printables.block` counts the
+towns with a calendar in this build, the states they are in, and the
+posters, so a new listing changes them with no edit. The poster clause
+drops when there are none, and one item reads in the singular ("1 town
+in 1 state"). Posters alone, a build whose items are not all of one year,
+or calendars none of whose towns has a state keep 0037's title and
+description. Under the intro, one sentence says what a calendar holds,
+the gifts page's calendars sentence (0041) as approved on 2026-11-19:
+"Every
+predicted high and low tide of the year at one town, a month to a page,
+with the lowest tides of each month marked. Printable PDFs in US Letter
+and A4." 0061 has since lengthened the gifts page's sentence; on
+2026-12-09 the owner chose to keep this one exactly as approved, so the
+test pins the sentence itself (once, after the intro), not equality with
+the gifts page. The heading is unchanged. `check_site` holds the title and
+description to `printables.block`'s, at most 60 and 155 characters, and
+the paragraphs to the heading, the intro, the sentence and the "how"
+line. Amends 0037.
+
+**2. The home page.** One line after the king tides section and before
+"What these numbers are": "Printable 2027 tide calendars for 40 towns
+are listed by state.", with "Printable 2027 tide calendars" linking to
+`/tide-calendars/`. The number is the towns with a calendar in this
+build (`printables.home`); with no calendar there is no line. It links
+this site's own page, not Etsy, so 0029 and 0035 are untouched. The home
+page now links to `/tide-calendars/` twice, this line and the footer;
+`check_site` expects exactly that, and the line word for word. Amends
+0040 by one line.
+
+**3. `tide-gifts/`.** With the custom tide chart print on the page (the
+print shop's link on, or a made-to-order print listed), the title is
+"Custom tide chart prints and tide gifts | Tide Hours". The heading stays
+"Tide chart gifts and tide art prints" (or "Tide chart gifts"), and a
+page without the custom print keeps its heading as its title. The
+description is unchanged here (0052 shortens it on Jan 5). Amends 0041.
+
+**Wording.** No water-sport or harvest word, no urgency or deadline, no
+timing claim, no price and no "no tracking"; tests read the built pages
+back with `htmlq` and pin each string.
+
+**Reversible.** Yes: drop `searchTitle`, `searchDescription`,
+`searchPosters`, `about`, the `home*` keys and `counted` from
+`copy/printables.json`, `searchTitleCustom` from `copy/gifts_page.json`,
+`printables.home` and the template lines, and the checks and tests.
+
+**For the app:** nothing changes.
+
 ## 0054: An Accessibility Conformance Report, and the gaps it found (2026-11-19)
 
 (0052 and 0053 are reserved for other branches.) The owner asked for a
@@ -3386,6 +3456,7 @@ fixes (growth/tidehours-search-fixes-2026-12) are a separate branch.
 
 **Reversible.** Yes: empty `NEXT_LINE_STATES`, or drop the element, the
 script, `stretches`, the copy key and the tests.
+
 ## 0057: A click on a link to the Tide Hours shop on Etsy is counted (owner, 2026-11-21)
 
 (0055 and 0056 are reserved for other branches.) This entry supersedes one
@@ -3700,6 +3771,7 @@ listings now include. Titles in `copy/calendars.json` keep the short
 section copy, and the added words.
 
 **For the app:** nothing changes.
+
 ## 0062: The printed posters on the king-tide pages and the tide gifts page (owner, 2026-11-22)
 
 **Status: approved by the owner on 2026-11-22 (all six decisions as recommended).** Drafted for the owner
@@ -5039,7 +5111,120 @@ tide of each month").
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
 
-## 0091: State and region pages name the coast books of the stations they list, behind --hub-books (2026-12-19; WORDING AND PLACEMENT AWAITING HER APPROVAL)
+## 0088: Titles and descriptions that carry the searched words, and a link to Lake Notice on the 21 stations that share a water with it (owner, 2026-12-19)
+
+**Why.** Search Console, United States, 2026-11-21 to 12-18: 71 clicks from
+8,947 impressions at average position 27.6. The rows that name a page and a
+query (3,960 impressions; Google withholds the rest) show the words the
+station, state and region pages are found for:
+
+| Page group | Pages with impressions | Impressions | Clicks | Position | "tides" | "tide chart" | "high tide" | "tide schedule" | "tide times" |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Station pages | 308 | 1,350 | 1 | 61.9 | 390 | 363 | 200 | 85 | 12 |
+| State pages | 19 | 1,297 | 2 | 56.3 | 351 | 280 | 248 | 173 | 24 |
+| Region pages | 51 | 541 | 0 | 52.1 | 147 | 127 | 88 | 70 | 11 |
+
+"Tide chart" is searched most after "tides", and "tide schedule" far more
+than "tide times", the words the state and region titles used. On 2026-12-19
+the owner chose to rewrite titles and descriptions for the pages with the
+most impressions and fewest clicks, and to link her sites to each other
+where the place matches.
+
+**What changed.**
+
+- **Station titles** (1,475 of 3,256 pages). A name too long for "NAME
+  tides today: high and low tide chart" now takes "NAME tides today: tide
+  chart" (names of 24 to 36 characters) where it took "NAME tides today:
+  high and low" or "NAME tides today". The page has the chart. The first
+  tier, the two shortest and every description are as they were (0020,
+  0032).
+- **State titles** (29 pages). "STATE tides today: tide charts for N
+  stations", was "tide times at N stations". The page lists every station
+  and each links to its chart; the description (0066) is unchanged.
+- **Region titles** (319 of 370 pages). "PLACE tides today: tide schedule",
+  was "tide times": a region page lists every station's highs and lows for
+  the day (0039). A page with no day lists names only (`hub_day`), so it
+  keeps "tide times", as does a name too long for "tide schedule".
+- **Region descriptions** (350 of 370 pages). "PLACE tide schedule for Dec 19: high
+  and low tide times at N NOAA stations. Each place links to its tide chart
+  and the next day's tides.", then without "and the next day's tides", then
+  the first sentence alone, the longest that fits in 155 characters. Dated,
+  like the station and state descriptions, so it is true whenever it is
+  read. A region with one station, or with no day, keeps the wording of
+  2026-11-15.
+- **Lake Notice links** (21 station pages). lakenotice.com has a page for
+  each water in California's toxic-algae records and New York's bloom
+  history. `copy/sister_links.json` lists the tide stations on twelve of
+  those waters, by hand: Monterey Bay, Mission Bay, Carquinez Strait, Napa
+  River, Sonoma Creek, False River, Three Mile Slough, Old River, Middle
+  River, Grant Line Canal, Eel River and the Lower Hudson River. An entry
+  counts only while the station's display name is the one it is pinned to
+  and the water's name is in the station's name or its NOAA region
+  (`sister.for_station`), so Sausalito does not link to Richardson Bay, nor
+  an Oakland station to "San Francisco Bay (Alameda County)". The page
+  carries one sentence, "Also from the maker of Tide Hours: WATER toxic
+  algae advisories on Lake Notice." (New York: "algae bloom history"), with
+  one plain link, after every book, calendar and print sentence and every
+  other section, before "What these numbers are". All twelve pages answered
+  200 on 2026-12-19. `sister.problems`, run by `check_site`, fails the build
+  if a listed page lacks its sentence, the sentence differs, or any other
+  page links to lakenotice.com.
+
+**Not changed, and why.** The king-tide pages: 351 of their 457 impressions
+are in the top ten and their titles were set on 2026-11-29 and 12-17 (0045,
+0067); they give the dates, which answers "when is the next king tide" on
+the results page. The home page, the tide gifts page and the tide calendars
+page: pull requests 84 and 86 hold their titles. The moon calendar page
+(position 69) and the tide clock page (another branch holds 0085). No link
+to trouttruck.com: its waters are stocked lakes, ponds and streams, and the
+Great Lakes, where NOAA predicts no tides, so no tide station shares a
+place with one.
+
+**What a title cannot do.** 82 percent of the station pages' impressions
+and 77 percent of the state pages' are at position 51 or lower, where no
+title is read. These words are for ranking as much as for clicks; the year
+pages (0087) and links from other sites are what move position.
+
+**For the app:** none.
+
+**Reversible.** Yes: remove the second entry of `TITLE_TIERS`, restore the
+two `*_TITLE_TIERS` lines and the region template's description, and empty
+`links` in `copy/sister_links.json`.
+
+## 0089: State pages link the places people search for on them (owner, 2026-12-19)
+
+**Status: the owner approved the list and its wording on 2026-12-19.**
+
+**Why.** In Search Console's US rows for the 90 days 2026-09-20 to 2026-12-18, state pages are
+shown for town searches they rank poorly for, at positions of about 55 to 80: "tide schedule
+newburyport ma" (25 impressions on `/states/ma/`), "high tide portsmouth nh today", "clinton ct tide
+schedule", "low tide gulf shores alabama", "tides at woodland beach delaware". The town's own
+station page is the better answer. On 2026-12-19 the owner decided that state pages should link
+those towns' station pages more prominently. Every station is already linked in the region lists
+lower on the page; a state with dozens of stations buries the one a searcher wants.
+
+**What it shows.** Under the lead and the day's highs and lows, before the region jump list, a short
+list headed "Often-searched places": one link per place, A to Z, to that station's page. The list
+comes from `copy/state_towns.json`: 48 places in 14 states. A place is listed only when the station's
+own NOAA name carries it (the link text is a part of the display name, such as "Clinton Harbor" for
+Clinton Harbor, CT, or "Nut Island, Quincy Bay" for a Quincy search), the searches for it on the
+state page add up to at least 3 impressions, and one station clearly carries the name. Searches for
+towns no station is named for (Frisco, Avon, Kure Beach and Buxton in North Carolina; Ogunquit in
+Maine; Orange Beach in Alabama) get no link: the site does not decide which station stands for a
+town its name does not carry. Places with two or more stations of that name and no clear first
+(Beaufort, NC; Richmond, VA; Long Branch and Dividing Creek, NJ) are left out too.
+
+**When an entry stops applying.** Each entry is pinned to the station's display name. If that
+changes, or the station leaves the state, the entry is dropped and `tests/test_state_towns.py`
+fails; a state with no entry that applies shows no list and no heading. `check_site.py`
+(`check_state_towns`) holds the built pages to the file. Typing in the find box hides the list,
+as it hides the region jump list.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: remove an entry, or the file's states.
+
+## 0091: State and region pages name the coast books of the stations they list, behind --hub-books (owner, 2026-12-19; off)
 
 **Why.** State and region pages are the site's "<state> tides" and "<region> tide chart" pages,
 and they had no link to anything to buy: no book, no calendar. A reader who lands on
@@ -5060,7 +5245,7 @@ pages.
 coast is sold on Amazon as <title>.", with the book's own page and Tide Hours' Associates tag and
 nothing else (0076), rel="sponsored nofollow noopener", no click event, no price and no claim. The
 privacy page's book sentence adds "some state and region pages" to the pages it names, in the same
-frame (`privacyPages`). The placement and the privacy words wait for the owner's approval.
+frame (`privacyPages`). The owner approved the placement and the privacy words on 2026-12-19.
 
 **Checks.** `check_site.py --hub-books` finds the due books of each state and region page again from
 the station ids in its lists of stations and each station page's own book sentences, and fails a
@@ -5072,3 +5257,41 @@ it fails any such sentence. `tests/test_hub_books.py` holds negative controls fo
 
 **Reversible.** Yes: the switch is off by default and not in `publish.yml`. Turning it on is one flag
 on both lines of the publish step.
+
+## 0092: Nineteen stations' time zones corrected to the law's zone lines (agent, 2026-12-20)
+
+**What was wrong.** A station's zone comes from NOAA's offset (`timezonecorr`) in the app's bundle.
+For 19 stations that offset puts the station on the wrong side of a zone line, so every time on the
+page (tides, sun, moon, the next-tide script) was an hour off for the place, under the wrong zone's
+name. Okaloosa Island, for example, showed Eastern time; Fort Walton Beach keeps Central time.
+
+**The fix.** `catalog.TZ_CORRECTIONS` gives each of them the zone 49 CFR Part 71 sets:
+
+- Eastern, east of Florida's line (71.5(f): the Apalachicola River, the Jackson River, the
+  Intracoastal Waterway and the west line of Gulf County): Indian Rocks Beach (Coastal) 8726601,
+  Dog Island 8728408, St. George Island Northeast End 8728486 and Sikes Cut 8728669, White Beach
+  8728694.
+- Central, west of it: Deer Point Lake 8729082, Sulphur Point 8729142, Okaloosa Island 8729547,
+  Navarre 8729717; and Sabine Pass, Texas, 8770570 (NOAA's own record says CST with a -5 offset).
+- Alaska time (71.11), east of 169 degrees 30 minutes west: Blue Fiord 9454818, Chowiet Island
+  9458519, Nikolski 9462450, Rootok Island 9462723.
+- Hawaii-Aleutian time (71.12), Aleutian Islands west of that line: Yunaska Island 9462144 and
+  9462161, Chuginadak Island 9462239, Herbert Island TWC2223, Amukta Island TWC2229.
+
+The Pribilofs, St. Matthew and St. Lawrence Island lie west of the line but are not Aleutian
+Islands, so they keep Alaska time, as the catalog already had them. Five Florida stations on the
+line itself (Huckleberry Landing, Lake Wimico, White City ICWW, Overstreet, the Apalachicola River
+railroad bridge) are left as NOAA has them. `tests/test_station_zones.py` checks the 19 and the
+rules by coordinates for the Gulf states, Florida away from the line, and Alaska.
+
+Pensacola Bay's hub page was the tests' example of a region in two zones only because Navarre
+was wrongly Eastern; it is now all Central, so `test_hubs.py` and `test_today.py` use NOAA's
+"Gulf Coast-cont." (Okaloosa Island, Central, to Cedar Key, Eastern) instead.
+
+**NOAA's checks did not catch it.** NOAA's predictions in local time use the same offset, so a
+comparison in local time agrees with the wrong zone. The golden tests compare in GMT.
+
+**For the app:** the same corrections belong in `pipeline/states.py` `TZ_CORRECTIONS`; until then
+the app's bundle carries the same wrong zones for these 19 stations.
+
+**Reversible.** Yes: remove the entries.

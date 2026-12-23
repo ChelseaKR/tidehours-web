@@ -158,8 +158,9 @@ def test_region_page_shows_each_places_times(built: Path) -> None:
     top = mb[mb.index("<h1>") : mb.index('<ul class="stations">')]
     assert top.count('<p class="stale" id="stale" role="status" data-tz="America/Los_Angeles" hidden></p>') == 1
     assert top.count("<p") == 2
-    # A region across two zones says so instead of naming one.
-    pb = read(built, "states/fl/pensacola-bay")
+    # A region across two zones says so instead of naming one: NOAA's "Gulf
+    # Coast-cont." runs from Okaloosa Island (Central) to Cedar Key (Eastern).
+    pb = read(built, "states/fl/gulf-coast-cont")
     assert "(local time at each place; heights on each place's page)</span></h2>" in pb
 
 

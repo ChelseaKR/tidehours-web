@@ -6,7 +6,14 @@
   page and, with the station page's own plain link (0035), to each of its
   Etsy listings: no slug, no query string, no price, no claim, no image
   and no click event. The title and description a search shows, and the
-  sentence on what a calendar holds, are 0053's.
+  sentence on what a calendar holds, are 0053's. Under a state with a
+  printed tide table on Amazon, one sentence with one link to it (0075),
+  the book's own page with Tide Hours' Associates tag (0076): no other
+  query parameter, no price, no claim and no click event. Amazon's
+  disclosure comes once, before the first state section, while any state
+  shows a book. After the opening paragraphs, one sentence with one plain
+  link to the made-to-order calendar (0077), while a station page carries
+  that calendar's sentence.
 -#}
 {% block title %}{{ listing.title }} | Tide Hours{% endblock %}
 {% block description %}{{ listing.description }}{% endblock %}
@@ -17,6 +24,12 @@
 <p data-printables-about>{{ listing.about }}</p>
 {% endif %}
 <p>{{ listing.how }}</p>
+{% if custom_calendar %}
+<p class="custom-calendar-page" data-custom-calendar="{{ custom_calendar.listing }}">{{ custom_calendar.before }} <a href="{{ custom_calendar.url }}" rel="{{ custom_calendar.rel }}">{{ custom_calendar.title }}</a>{{ custom_calendar.after }}</p>
+{% endif %}
+{% if listing.books %}
+<p class="state-book-disclosure">{{ listing.disclosure }}</p>
+{% endif %}
 {% for state in listing.states %}
 <section aria-labelledby="p-{{ state.code }}">
   <h2 id="p-{{ state.code }}">{{ state.name }}</h2>
@@ -25,6 +38,10 @@
     <li data-printable="{{ town.station_id }}"><a href="/stations/{{ town.station_id }}/">{{ town.name }}</a>: {% for item in town.items %}<a href="{{ item.url }}" rel="{{ listing.rel }}">{{ item.title }}</a>{{ ", " if not loop.last }}{% endfor %}</li>
   {% endfor %}
   </ul>
+  {% set book = listing.books.get(state.code) %}
+  {% if book %}
+  <p class="state-book" data-state-book="{{ book.asin }}">{{ book.before }} <a href="{{ book.url }}" rel="{{ book.rel }}">{{ book.title }}</a>{{ book.after }}</p>
+  {% endif %}
 </section>
 {% endfor %}
 {% endblock %}

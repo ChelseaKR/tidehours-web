@@ -46,6 +46,10 @@
 {% endfor %}
 </div>
 <p class="lead">Predicted for NOAA station {{ station.id }}{% if region %}, {{ region.name }}{% endif %}. {% set zone = zone_label(station.tz) %}{% if zone == zone_unknown %}Times are local to the station{% else %}Times are {{ zone }}, local to the station{% endif %}; heights are feet above mean lower low water (MLLW). The tide chart and table for each day are below.</p>
+{% if live %}
+{% include "_live.html.jinja" %}
+
+{% endif %}
 {% if station.filed_by == "reference" %}
 <p>NOAA's station list gives this station no state. It is listed under {{ state.name }}, the state of the reference station NOAA predicts it from.</p>
 {% elif station.filed_by in ("territory", "name") %}
@@ -110,6 +114,10 @@
 </section>
 {% endfor %}
 
+{% if flood %}
+{% include "_flood.html.jinja" %}
+
+{% endif %}
 {% if nearby %}
 <section aria-labelledby="near">
   <h2 id="near">Nearby</h2>
@@ -140,11 +148,18 @@
   {% if app_store_url %}<a href="{{ app_store_url }}">Get Tide Hours on the App Store</a>.{% else %}<strong>Coming soon to the App Store.</strong>{% endif %}
   NOAA also publishes its own <a href="https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id={{ station.id }}">predictions for station {{ station.id }}</a>.</p>
 </section>
+{% if year_link %}
+<p class="year-link"><a href="/{{ year_link }}">{{ place }} tides in {{ year_of }}: the highest and lowest tide of each month</a>.</p>
+{% endif %}
 {% for booklet in booklets %}
 {% include "_booklet.html.jinja" %}
+{% if loop.last %}<p class="booklet-disclosure">{{ booklet.disclosure }}</p>{% endif %}
 {% endfor %}
 {% if calendar %}
 {% include "_calendar.html.jinja" %}
+{% endif %}
+{% if custom_calendar %}
+{% include "_custom_calendar.html.jinja" %}
 {% endif %}
 {% if poster %}
 {% include "_poster.html.jinja" %}
@@ -159,6 +174,10 @@
   <p>{{ tide_type.kind.meaning }}</p>
   <p class="meta">Computed from this station's NOAA harmonic constants: the form factor (K1 + O1) / (M2 + S2) is {{ "%.2f"|format(tide_type.form_factor) }}. Under 0.25 is semidiurnal, 0.25 to 1.5 mixed and mainly semidiurnal, 1.5 to 3 mixed and mainly diurnal, and over 3 diurnal, as in NOAA's Tide and Current Glossary. It describes the usual pattern; the highs and lows above are the ones for each day.</p>
 </section>
+{% endif %}
+{% if tide_clock %}
+{% include "_tide_clock.html.jinja" %}
+
 {% endif %}
 
 {% if king_season and not (king_link and king_link.own) %}
@@ -185,6 +204,9 @@
   {% endfor %}
   </ul>
 </section>
+{% endif %}
+{% if sister %}
+{% include "_sister.html.jinja" %}
 {% endif %}
 
 <section class="about-numbers" aria-labelledby="what">
@@ -342,4 +364,12 @@ var tidehoursNext = (function () {
   } catch (e) { /* the build's sentence stays */ }
 })();
 </script>
+{% if tide_clock %}
+{% include "_tide_clock_script.html.jinja" %}
+
+{% endif %}
+{% if live %}
+{% include "_live_script.html.jinja" %}
+
+{% endif %}
 {% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html.jinja" %}
+{#-
+  Do tide clocks work where I live (docs/DECISIONS.md 0082): the answer by
+  coast, then every state's measured stations from data/tideclock.json.
+  tests/test_tide_clock.py holds the lead's sentences to the table.
+-#}
+{% block title %}Do tide clocks work where I live? | Tide Hours{% endblock %}
+{% block description %}Do tide clocks work on the West Coast, the Gulf of Mexico or the East Coast? A tide clock checked against {{ clock_year }}'s predicted high tides at {{ "{:,}".format(clock_count) }} NOAA stations, state by state.{% endblock %}
+{% block content %}
+<h1>Do tide clocks work where I live?</h1>
+<p class="lead">On the Atlantic coast from Maine to Georgia, yes: a tide clock keeps close to the tide. On the Pacific coast, mostly not well: it is a rough guide in Oregon and often more than an hour off in Washington and California. On the Gulf of Mexico from Alabama to Texas it does not follow the tide at any station. Florida has both kinds of coast, and its stations run from the best to the worst.</p>
+<p>That is from running a tide clock against the high tides predicted for {{ clock_year }} at {{ "{:,}".format(clock_count) }} NOAA stations. The answer changes from bay to bay, so every <a href="/">station page</a> on this site gives its own.</p>
+<section aria-labelledby="tc-states">
+  <h2 id="tc-states">Tide clocks by state</h2>
+  <p>For each station: of all the times in {{ clock_year }} a tide clock would point to high tide, the share that fall within an hour of a predicted high tide. The table gives the state's middle station, and its lowest and highest.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tc-states">
+  <table class="events clock-states">
+    <thead><tr><th scope="col">State</th><th scope="col">Within an hour, middle station</th><th scope="col">Lowest to highest</th><th scope="col">Stations</th><th scope="col">At the middle station</th></tr></thead>
+    <tbody>
+    {% for r in clock_rows %}
+      <tr data-state="{{ r.code }}" data-clock="{{ r.typical }} {{ r.low }} {{ r.high }} {{ r.stations }}" data-verdict="{{ r.verdict.key }}"><th scope="row"><a href="/{{ r.path }}">{{ r.name }}</a></th><td>{{ r.typical }}%</td><td>{% if r.low == r.high %}{{ r.low }}%{% else %}{{ r.low }}% to {{ r.high }}%{% endif %}</td><td>{{ r.stations }}</td><td>{{ r.verdict.word }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p>What the last column means, by the share within an hour:</p>
+  <ul>
+    {% for v in verdicts %}
+    <li><strong>{{ v.word }}:</strong> {% if loop.first %}{{ v.floor }}% or more{% elif loop.last %}under {{ loop.previtem.floor }}%{% else %}{{ v.floor }}% to {{ loop.previtem.floor - 1 }}%{% endif %}.</li>
+    {% endfor %}
+  </ul>
+</section>
+<section aria-labelledby="tc-what">
+  <h2 id="tc-what">How a tide clock works</h2>
+  <p>A tide clock has one hand. It goes around once every 12 hours 25 minutes, half the time the moon takes to come back overhead, and points to high tide at the top and low tide at the bottom. It does not know where it is or what the tide is doing. It only assumes that high tides come 12 hours 25 minutes apart, every time.</p>
+  <p>Where the tide is semidiurnal, two highs and two lows a day of about the same height, that is close to true, and the clock stays near the tide for weeks. Where the two daily tides are unequal, the time from one high to the next swings by hours through the month. Where there is usually one high tide a day, as on much of the Gulf of Mexico, the hand points to a high tide that is not there about half the time. Each station page gives the station's type of tide.</p>
+</section>
+<section aria-labelledby="tc-set">
+  <h2 id="tc-set">How to set a tide clock</h2>
+  <p>Find your place's <a href="/">station page</a>. At one of the predicted high tides on it, turn the clock's hand to high tide. On coasts where a tide clock keeps close, check it against the predicted times now and then and set it again when it has drifted. Each station page also has a clock face that follows that day's predicted highs and lows.</p>
+</section>
+<section aria-labelledby="tc-method" id="method">
+  <h2 id="tc-method">How this was measured</h2>
+  <p>For each station with NOAA harmonic constants, this site computed every predicted high tide of {{ clock_year }}. A tide clock was run through the year beside them, turning once every 12 hours 25 minutes 14 seconds. At the start of each month the clock was set again, to the setting that fit that month's high tides best, which is better than anyone setting a real clock can do. Each time the clock pointed to high tide, the distance to the nearest predicted high tide was measured.</p>
+  <p>A clock pointing at random would be within an hour of a high tide about 16% of the time where there are two highs a day. The measure covers high tides only, and predicted tides only: wind, storms and river flow move the real water, and no clock knows about them. The words in the table are this site's own, not NOAA's. These are predictions, not observations, and not for navigation.</p>
+</section>
+{% endblock %}

@@ -19,9 +19,10 @@ configured, once on the About page and once on the English king-tide page,
 with that exact address; with none, "etsy" appears nowhere (0029). A
 station whose printed tide tables are listed (src/tidehours/copy/booklets.json)
 and whose year is not over links to each book once, on its own page, in the
-list's order, with exactly https://www.amazon.com/dp/ASIN; those sentences
-are the one exception to the Amazon rules above, and with no book listed
-they are unchanged (0030).
+list's order, with exactly https://www.amazon.com/dp/ASIN?tag=tidehours-20
+(0076), and Amazon's disclosure once, right after the last of them; those
+sentences are the one exception to the Amazon rules above, and with no book
+listed they are unchanged (0030).
 In the same way, a station whose printable calendar is listed
 (src/tidehours/copy/calendars.json) and whose year is not over links to it
 once, on its own page, with exactly https://www.etsy.com/listing/ID, after
@@ -70,9 +71,38 @@ moon.py computes for its year, and links, in its labeled last section only,
 to exactly the moon posters and calendars of copy/gifts.json that show in
 the build, each once with the tide gifts page's plain link; every English
 page's footer links to it once (0069).
+Under each of its state sections that copy/state_books.json names a book
+for, its year not over on the build's date, tide-calendars/ carries one
+sentence with one link to that book, exactly
+https://www.amazon.com/dp/ASIN?tag=tidehours-20 with rel="sponsored nofollow
+noopener" and no click event, after the section's list, and Amazon's
+disclosure once, before the first state section (0076); those sentences and
+the disclosure are the other exception to the Amazon
+rules, and the privacy page names that page among the pages that link to a
+book (0075).
 
     uv run python scripts/check_site.py SITE_DIR [--amazon-tag TAG] [--print-shop-url URL] [--booklets FILE]
                                        [--calendars FILE] [--posters FILE] [--gifts FILE]
+                                       [--state-books FILE] [--king-feeds]
+                                       [--flood] [--live-water] [--flood-data FILE]
+                                       [--tide-clock] [--tide-clock-data FILE]
+                                       [--year-pages]
+
+Flood levels and the live gauge reading (0079) are held to the rules in
+src/tidehours/floodcheck.py: with their switches off, no trace of either
+is anywhere in the build.
+The tide clock (0082) is held to the rules in
+src/tidehours/tideclockcheck.py: a station page's section gives the verdict
+and the shares worked out again from data/tideclock.json, its clock face
+is hidden as built, tide-clock/ has one row for each state with a measured
+station, and every English page's footer links to it once; with the switch
+off, no trace of it is anywhere in the build.
+The year pages (0087) are held to the rules in src/tidehours/yearcheck.py:
+one for each station page due a book or calendar for the year, each
+month's highest high and lowest low found again month by month, and the
+station page's one link to it. A year page is due the same book and
+calendar sentences as its station page, under the same rules, after its
+table of months; with the switch off, there is none and no link to one.
 """
 
 from __future__ import annotations
@@ -91,8 +121,11 @@ from tidehours import (
     affiliate,
     booklets,
     calendars,
+    custom,
+    floodcheck,
     gifts,
     htmlq,
+    kingfeeds_check,
     kingtides,
     ktformat,
     moon,
@@ -100,7 +133,11 @@ from tidehours import (
     printables,
     printshop,
     rings,
+    sister,
     site,
+    tideclockcheck,
+    yearcheck,
+    yearpage,
 )
 from tidehours.catalog import Catalog, Station, load
 from tidehours.days import sky_text
@@ -138,9 +175,17 @@ JSON_LD = re.compile(r'<script type="application/ld\+json">.*?</script>', re.S)
 SKY = re.compile(r'<p class="sky" data-sky="([^"]*)">(.*?)</p>', re.S)
 TAG = re.compile(r"<[^>]+>")
 BOOKLET_P = re.compile(r'<p class="booklet"[^>]*>.*?</p>', re.S)
+BOOKLET_DISCLOSURE = f'<p class="booklet-disclosure">{booklets.DISCLOSURE}</p>'
+BOOKLET_DISCLOSURE_P = re.compile(r'<p class="booklet-disclosure"[^>]*>.*?</p>', re.S)
 CALENDAR_P = re.compile(r'<p class="calendar"[^>]*>.*?</p>', re.S)
 POSTER_P = re.compile(r'<p class="poster"[^>]*>.*?</p>', re.S)
+CUSTOM_P = re.compile(r'<p class="custom-calendar"[^>]*>.*?</p>', re.S)
+CUSTOM_PAGE_P = re.compile(r'<p class="custom-calendar-page"[^>]*>.*?</p>', re.S)
 RINGS_P = re.compile(r'<p class="rings"[^>]*>.*?</p>', re.S)
+STATE_BOOK_P = re.compile(r'<p class="state-book"[^>]*>.*?</p>', re.S)
+STATE_BOOK_DISCLOSURE = f'<p class="state-book-disclosure">{booklets.DISCLOSURE}</p>'
+STATE_BOOK_DISCLOSURE_P = re.compile(r'<p class="state-book-disclosure"[^>]*>.*?</p>', re.S)
+STATE_SECTION = re.compile(r'<section aria-labelledby="p-([a-z]+)">(.*?)</section>', re.S)
 PRINTABLE_LI = re.compile(r'<li data-printable="([^"]*)">(.*?)</li>', re.S)
 LINK_TEXT = re.compile(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', re.S)
 H1 = re.compile(r"<h1>(.*?)</h1>", re.S)
@@ -858,6 +903,31 @@ def _check_next_line(rel: str, code: str, text: str, stamps: list[str], want: di
 Books = tuple[booklets.Booklet, ...]
 
 
+def _last_table(text: str) -> int:
+    """Where a page's last table of tides starts: a station page's last day,
+    or a year page's table of months (0087); -1 for neither."""
+    return max(text.rfind('<section class="day"'), text.rfind('<section class="year"'))
+
+
+def with_year_pages(root: Path, want: dict[str, Any]) -> dict[str, Any]:
+    """`want` (station page -> what it is due), with each year page of the
+    build due what its station page is (0087)."""
+    out = dict(want)
+    for f in (root / "stations").glob("*/*/index.html"):
+        rel = f.relative_to(root).as_posix()
+        m = yearcheck.YEAR_DIR.fullmatch(rel)
+        if m is not None and f"stations/{m.group(1)}/index.html" in want:
+            out[rel] = want[f"stations/{m.group(1)}/index.html"]
+    return out
+
+
+def year_due(booklet_links: dict[str, Books], calendar_links: dict[str, calendars.Calendar]) -> set[str]:
+    """The station ids whose page is due a book or calendar for
+    yearpage.YEAR (0087)."""
+    ids = {rel.split("/")[1] for rel, books in booklet_links.items() if any(b.year == yearpage.YEAR for b in books)}
+    return ids | {rel.split("/")[1] for rel, c in calendar_links.items() if c.year == yearpage.YEAR}
+
+
 def booklet_pages(root: Path, listed: dict[str, Books]) -> tuple[dict[str, Books], list[str]]:
     """The station pages of this build that must link to a book, as page
     path -> its books, in order: each listed station that has a page, with
@@ -885,15 +955,25 @@ def _check_booklet(rel: str, text: str, want: Books | None) -> tuple[str, list[s
     sentence on a page that is due none; or, on a page that is due some, a
     number of sentences other than its number of books, more than one link
     in a sentence, an address that is not exactly its book's (which covers
-    books out of order), a rel other than noopener, a click event, or a
-    place before the tide tables or after the page's closing notes."""
+    books out of order), a rel other than booklets.REL, a click event, a
+    place before the tide tables or after the page's closing notes, or
+    Amazon's disclosure not exactly once, word for word, right after the
+    last sentence (docs/DECISIONS.md 0076). The disclosure is taken out of
+    the page with the sentences."""
     blocks = list(BOOKLET_P.finditer(text))
+    notes = list(BOOKLET_DISCLOSURE_P.finditer(text))
     if not want:
-        return text, ([f"{rel}: a booklet link on a page that is due none"] if blocks else [])
+        problems = [f"{rel}: a booklet link on a page that is due none"] if blocks else []
+        problems += [f"{rel}: a booklet disclosure on a page that is due none"] if notes else []
+        return text, problems
+    without = BOOKLET_DISCLOSURE_P.sub("", BOOKLET_P.sub("", text))
     if len(blocks) != len(want):
-        return BOOKLET_P.sub("", text), [f"{rel}: {len(blocks)} booklet links, exactly {len(want)} expected"]
-    problems: list[str] = []
-    last_day = text.rfind('<section class="day"')
+        return without, [f"{rel}: {len(blocks)} booklet links, exactly {len(want)} expected"]
+    problems = []
+    after_last = text[blocks[-1].end() :].lstrip()
+    if len(notes) != 1 or notes[0].group(0) != BOOKLET_DISCLOSURE or not after_last.startswith(BOOKLET_DISCLOSURE):
+        problems.append(f"{rel}: Amazon's disclosure is not once, word for word, right after the booklet links")
+    last_day = _last_table(text)
     for found, book in zip(blocks, want, strict=True):
         anchors = ANY_A.findall(found.group(0))
         if len(anchors) != 1 or found.group(0).count("http") != 1:
@@ -911,7 +991,7 @@ def _check_booklet(rel: str, text: str, want: Books | None) -> tuple[str, list[s
                 problems.append(f"{rel}: the booklet link carries a click event")
         if not 0 <= last_day < text.find("</section>", last_day) < found.start() < text.find('id="what"'):
             problems.append(f"{rel}: the booklet link is not between the tide tables and the closing notes")
-    return BOOKLET_P.sub("", text), problems
+    return without, problems
 
 
 def check_affiliate(
@@ -920,6 +1000,7 @@ def check_affiliate(
     tag: str,
     booklet_links: dict[str, Books] | None = None,
     gift_books: bool = False,
+    state_books: dict[str, booklets.Booklet] | None = None,
 ) -> list[str]:
     """With no tag, "amazon" appears nowhere. With one, only the English
     king-tide page links to Amazon: at most MAX_LINKS links, each a plain
@@ -936,9 +1017,14 @@ def check_affiliate(
     and terms pages may name Amazon in words, never with a link.
 
     The same holds while the tide gifts page lists a book (`gift_books`,
-    docs/DECISIONS.md 0041): that page is left to check_gifts."""
+    docs/DECISIONS.md 0041): that page is left to check_gifts. And while
+    tide-calendars/ is due a state's book sentence (`state_books`, section
+    code -> book, from state_book_sections, docs/DECISIONS.md 0075), those
+    sentences are checked on their own (_check_state_books) and taken out
+    of that page in the same way."""
     want = booklet_links or {}
-    named = {p + "index.html" for p in booklets.MENTION_PAGES} if want or gift_books else set()
+    due_states = state_books or {}
+    named = {p + "index.html" for p in booklets.MENTION_PAGES} if want or gift_books or due_states else set()
     problems: list[str] = []
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
         f = root / name
@@ -951,6 +1037,9 @@ def check_affiliate(
         page = f.read_text(encoding="utf-8")
         text, found = _check_booklet(rel, page, want.get(rel))
         problems += found
+        if rel == printables.PATH + "index.html" or STATE_BOOK_P.search(text) or STATE_BOOK_DISCLOSURE_P.search(text):
+            text, found = _check_state_books(rel, text, due_states if rel == printables.PATH + "index.html" else {})
+            problems += found
         if not tag:
             low = text.lower()
             in_words_only = rel in named and not AMAZON_A.search(text) and "amazon.com" not in low
@@ -965,6 +1054,105 @@ def check_affiliate(
                 problems.append(f"{rel}: amazon link outside {affiliate.PAGE}")
             continue
         problems += _check_affiliate_page(rel, text, links, tag)
+    return problems
+
+
+def state_book_sections(
+    root: Path,
+    cat: Catalog,
+    listed: dict[str, booklets.Booklet],
+    calendar_links: dict[str, calendars.Calendar] | None = None,
+    poster_links: dict[str, posters.Poster] | None = None,
+) -> tuple[dict[str, booklets.Booklet], list[str]]:
+    """The state sections of tide-calendars/ that are due a book sentence,
+    as section code ("wa") -> book: each state of `listed` that has a
+    section on the page, with a book whose year is not past the build's
+    date (docs/DECISIONS.md 0075)."""
+    if not listed:
+        return {}, []
+    built = build_date(root, cat)
+    if built is None:
+        return {}, ["no station page says when the build was made"]
+    calendar_of, poster_of = _station_ids(calendar_links), _station_ids(poster_links)
+    stations = {sid: s for sid in {*calendar_of, *poster_of} if (s := cat.station(sid)) is not None}
+    if printables.kind(bool(calendar_of), bool(poster_of)) is None:
+        return {}, []
+    due = {code: b for code, b in listed.items() if booklets.shown(b, built)}
+    sections = printables.states(calendar_of, poster_of, stations)
+    return {s.code: due[s.code.upper()] for s in sections if s.code.upper() in due}, []
+
+
+def _check_state_books(rel: str, text: str, want: dict[str, booklets.Booklet]) -> tuple[str, list[str]]:
+    """tide-calendars/'s book sentences. Returns the page without them, for
+    the Amazon rules that apply to everything else, and the problems: a
+    sentence on any other page or outside a state section; a section with
+    none that is due one, or one or more that is due none, or two; a
+    sentence whose words are not exactly the frame with its book's year and
+    title, with more than one link, an address that is not exactly its
+    book's, a rel other than booklets.REL or a click event; or one that
+    comes before the section's list (docs/DECISIONS.md 0075). And Amazon's
+    disclosure: exactly once, word for word, before the first state
+    section, while any section is due a book, and nowhere else (0076). The
+    disclosure is taken out with the sentences."""
+    problems: list[str] = []
+    found = STATE_BOOK_P.findall(text)
+    notes = STATE_BOOK_DISCLOSURE_P.findall(text)
+    without = STATE_BOOK_DISCLOSURE_P.sub("", STATE_BOOK_P.sub("", text))
+    if rel != printables.PATH + "index.html":
+        problems += [f"{rel}: a state book sentence off the tide calendars page"] if found else []
+        problems += [f"{rel}: a state book disclosure off the tide calendars page"] if notes else []
+        return without, problems
+    first_section = text.find('<section aria-labelledby="p-')
+    if not want:
+        problems += [f"{rel}: a state book disclosure with no book due"] if notes else []
+    elif notes != [STATE_BOOK_DISCLOSURE] or not 0 <= text.find(STATE_BOOK_DISCLOSURE) < first_section:
+        problems.append(f"{rel}: Amazon's disclosure is not once, word for word, before the first state section")
+    in_sections = 0
+    for code, body in STATE_SECTION.findall(text):
+        blocks = list(STATE_BOOK_P.finditer(body))
+        in_sections += len(blocks)
+        book = want.get(code)
+        if book is None:
+            if blocks:
+                problems.append(f"{rel}: a book sentence under {code}, which is due none")
+            continue
+        if len(blocks) != 1:
+            problems.append(f"{rel}: {len(blocks)} book sentences under {code}, exactly 1 expected")
+            continue
+        problems += _check_state_book(rel, code, body, blocks[0], book)
+    missing = sorted(set(want) - {code for code, _ in STATE_SECTION.findall(text)})
+    if missing:
+        problems.append(f"{rel}: no section for {missing}, which are due a book sentence")
+    if in_sections != len(found):
+        problems.append(f"{rel}: a book sentence outside a state section")
+    return without, problems
+
+
+def _check_state_book(rel: str, code: str, section: str, block: re.Match[str], book: booklets.Booklet) -> list[str]:
+    """One state's book sentence on tide-calendars/ (docs/DECISIONS.md
+    0075): its words, its one link, address, rel, no click event, and its
+    place after the section's list."""
+    problems: list[str] = []
+    expect = booklets.state_block(book)
+    words = htmllib.unescape(TAG.sub("", block.group(0)))
+    if words != f"{expect['before']} {book.title}{expect['after']}":
+        problems.append(f"{rel}: the book sentence under {code} reads {words!r}")
+    anchors = ANY_A.findall(block.group(0))
+    if len(anchors) != 1 or block.group(0).count("http") != 1:
+        problems.append(f"{rel}: the book sentence under {code} has {len(anchors)} links, exactly 1 expected")
+    for a in anchors:
+        href_attr = HREF_ATTR.search(a)
+        href = htmllib.unescape(href_attr.group(1)) if href_attr else ""
+        if href != book.url:
+            problems.append(f"{rel}: {href} is not the book's address, {book.url}")
+        rel_attr = REL_ATTR.search(a)
+        tokens = set(rel_attr.group(1).split()) if rel_attr else set()
+        if tokens != set(booklets.REL.split()):
+            problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+        if "data-ga" in a:
+            problems.append(f"{rel}: the book link under {code} carries a click event")
+    if not 0 <= section.find("</ul>") < block.start():
+        problems.append(f"{rel}: the book sentence under {code} comes before the section's list")
     return problems
 
 
@@ -1049,7 +1237,7 @@ def _check_calendar(rel: str, text: str, want: calendars.Calendar | None) -> tup
             problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
         if "data-ga" in a:
             problems.append(f"{rel}: the calendar link carries a click event")
-    last_day = text.rfind('<section class="day"')
+    last_day = _last_table(text)
     if not 0 <= last_day < text.find("</section>", last_day) < found.start() < text.find('id="what"'):
         problems.append(f"{rel}: the calendar link is not between the tide tables and the closing notes")
     if any(m.start() > found.start() for m in BOOKLET_P.finditer(text)):
@@ -1112,6 +1300,89 @@ def _check_poster(rel: str, text: str, want: posters.Poster | None) -> tuple[str
     earlier = [*BOOKLET_P.finditer(text), *CALENDAR_P.finditer(text)]
     if any(m.start() > found.start() for m in earlier):
         problems.append(f"{rel}: the poster link comes before the booklet or calendar link")
+    return text[: found.start()] + text[found.end() :], problems
+
+
+def custom_pages(
+    root: Path, cat: Catalog, made: custom.Custom | None, calendar_links: dict[str, calendars.Calendar]
+) -> tuple[dict[str, custom.Custom], list[str]]:
+    """The station pages of this build that must link to the made-to-order
+    calendar, as page path -> calendar: each station with harmonic constants
+    of its own that has a page and is due no town calendar sentence, unless
+    the page's own date is past the calendar's year (docs/DECISIONS.md
+    0077). Empty when the link is off."""
+    want: dict[str, custom.Custom] = {}
+    problems: list[str] = []
+    if made is None:
+        return want, problems
+    for s in cat.stations:
+        rel = f"stations/{s.id}/index.html"
+        if s.is_subordinate or not (root / rel).is_file():
+            continue
+        dates = STATION_DATE.findall((root / rel).read_text(encoding="utf-8"))
+        if len(dates) != 1:
+            problems.append(f"{rel}: no date to tell whether the made-to-order calendar's year is over")
+        elif custom.shown(
+            made, subordinate=False, has_calendar=rel in calendar_links, today=dt.date.fromisoformat(dates[0])
+        ):
+            want[rel] = made
+    return want, problems
+
+
+def _custom_place(rel: str, text: str, found: re.Match[str]) -> list[str]:
+    """Where the made-to-order calendar sentence sits on its page
+    (_check_custom)."""
+    problems: list[str] = []
+    last_day = text.rfind('<section class="day"')
+    if not 0 <= last_day < text.find("</section>", last_day) < found.start() < text.find('id="what"'):
+        problems.append(f"{rel}: the made-to-order calendar link is not between the tide tables and the closing notes")
+    if any(m.start() > found.start() for m in BOOKLET_P.finditer(text)):
+        problems.append(f"{rel}: the made-to-order calendar link comes before the booklet link")
+    if any(m.start() < found.start() for m in (*POSTER_P.finditer(text), *RINGS_P.finditer(text))):
+        problems.append(f"{rel}: the made-to-order calendar link comes after the poster or tide rings link")
+    if CALENDAR_P.search(text):
+        problems.append(f"{rel}: a made-to-order calendar link beside the town's own calendar link")
+    return problems
+
+
+def _check_custom(rel: str, text: str, want: custom.Custom | None) -> tuple[str, list[str]]:
+    """One page's made-to-order calendar sentence, held to the town calendar
+    sentence's rules (_check_calendar). Returns the page without the
+    sentence, and the problems: a sentence on a page that is due none; or,
+    on a page that is due one, none or more than one, more than one link in
+    it, an address that is not exactly the listing's, a rel other than
+    noopener, a click event, words other than the approved sentence, a
+    place before the tide tables or after the page's closing notes, a place
+    before a booklet sentence or after a poster or tide rings sentence, or
+    a town calendar sentence on the same page."""
+    blocks = list(CUSTOM_P.finditer(text))
+    if want is None:
+        return text, ([f"{rel}: a made-to-order calendar link on a page that is due none"] if blocks else [])
+    if len(blocks) != 1:
+        return CUSTOM_P.sub("", text), [f"{rel}: {len(blocks)} made-to-order calendar links, exactly 1 expected"]
+    problems: list[str] = []
+    found = blocks[0]
+    anchors = ANY_A.findall(found.group(0))
+    if len(anchors) != 1 or found.group(0).count("http") != 1:
+        problems.append(f"{rel}: the made-to-order calendar sentence has {len(anchors)} links, exactly 1 expected")
+    for a in anchors:
+        href_attr = HREF_ATTR.search(a)
+        href = htmllib.unescape(href_attr.group(1)) if href_attr else ""
+        if href != want.url:
+            problems.append(f"{rel}: {href} is not the made-to-order calendar's address, {want.url}")
+        rel_attr = REL_ATTR.search(a)
+        tokens = set(rel_attr.group(1).split()) if rel_attr else set()
+        if tokens != set(calendars.REL.split()):
+            problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+        if "data-ga" in a:
+            problems.append(f"{rel}: the made-to-order calendar link carries a click event")
+    block = custom.block(want)
+    if block is not None:
+        expect = f"{block['before']} {block['title']}{block['after']}"
+        words = htmllib.unescape(TAG.sub("", found.group(0)))
+        if words != expect:
+            problems.append(f"{rel}: the made-to-order calendar sentence reads {words!r}, expected {expect!r}")
+    problems += _custom_place(rel, text, found)
     return text[: found.start()] + text[found.end() :], problems
 
 
@@ -1190,6 +1461,7 @@ def check_printables(
     cat: Catalog,
     calendar_links: dict[str, calendars.Calendar] | None = None,
     poster_links: dict[str, posters.Poster] | None = None,
+    made: custom.Custom | None = None,
 ) -> list[str]:
     """While a station page of this build is due a calendar or poster
     sentence, tide-calendars/ exists and is exactly the page printables.py
@@ -1202,7 +1474,10 @@ def check_printables(
     no link to one (docs/DECISIONS.md 0037). With a calendar due, its title
     and description are the ones printables.block counts from this build,
     at most 60 and 155 characters, and the home page carries exactly the
-    line printables.home gives, a second link to the page (0053)."""
+    line printables.home gives, a second link to the page (0053). `made` is
+    the made-to-order calendar while a station page of this build is due its
+    sentence (0077): the page then carries its own sentence for it, exactly
+    once, right after the opening paragraphs, and otherwise none."""
     calendar_of, poster_of = _station_ids(calendar_links), _station_ids(poster_links)
     stations = {sid: s for sid in {*calendar_of, *poster_of} if (s := cat.station(sid)) is not None}
     listing = printables.block(calendar_of, poster_of, stations)
@@ -1216,7 +1491,8 @@ def check_printables(
     elif not f.is_file():
         problems.append(f"{rel}: no page, though station pages link to a calendar or poster")
     else:
-        problems += _check_printables_page(rel, f.read_text(encoding="utf-8"), listing)
+        text, found = _check_page_custom(rel, f.read_text(encoding="utf-8"), made, 3 if listing["about"] else 2)
+        problems += found + _check_printables_page(rel, text, listing)
     href = f'href="/{printables.PATH}"'
     for page in html:
         text = page.read_text(encoding="utf-8")
@@ -1244,9 +1520,42 @@ def _check_home_printables(text: str, line: dict[str, str] | None) -> list[str]:
     return []
 
 
+def _check_page_custom(rel: str, text: str, made: custom.Custom | None, opening: int = 2) -> tuple[str, list[str]]:
+    """The tide calendars page's made-to-order calendar sentence
+    (docs/DECISIONS.md 0077). Returns the page without it, for the page's
+    other rules, and the problems: a sentence when none is due; or, when
+    one is due, none or more than one, a link other than the one plain link
+    to the listing with rel="noopener" and no click event, words other than
+    the approved sentence, or a place other than between the last of the
+    page's `opening` paragraphs (three with 0053's sentence on what a
+    calendar holds) and its first state section."""
+    blocks = list(CUSTOM_PAGE_P.finditer(text))
+    block = custom.page_block(made)
+    if made is None or block is None:
+        return CUSTOM_PAGE_P.sub("", text), (
+            [f"{rel}: a made-to-order calendar link that is due none"] if blocks else []
+        )
+    if len(blocks) != 1:
+        return CUSTOM_PAGE_P.sub("", text), [f"{rel}: {len(blocks)} made-to-order calendar links, exactly 1 expected"]
+    problems: list[str] = []
+    found = blocks[0]
+    want_a = f'<a href="{made.url}" rel="{calendars.REL}">'
+    if ANY_A.findall(found.group(0)) != [want_a] or found.group(0).count("http") != 1:
+        problems.append(f"{rel}: the made-to-order calendar sentence's link is not exactly {want_a}")
+    expect = f"{block['before']} {block['title']}{block['after']}"
+    words = htmllib.unescape(TAG.sub("", found.group(0)))
+    if words != expect:
+        problems.append(f"{rel}: the made-to-order calendar sentence reads {words!r}, expected {expect!r}")
+    first_state = text.find("<section aria-labelledby=")
+    if text[: found.start()].count("<p") < opening or (first_state != -1 and found.start() > first_state):
+        problems.append(f"{rel}: the made-to-order calendar sentence is not between the opening and the states")
+    return text[: found.start()] + text[found.end() :], problems
+
+
 def _check_printables_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]:
     problems: list[str] = []
-    main = text[text.find("<main") : text.find("</main>")]
+    # The book sentences (0075) are check_affiliate's.
+    main = STATE_BOOK_DISCLOSURE_P.sub("", STATE_BOOK_P.sub("", text[text.find("<main") : text.find("</main>")]))
     shown = [
         (station_id, [(htmllib.unescape(href), htmllib.unescape(name)) for href, name in LINK_TEXT.findall(inner)])
         for station_id, inner in PRINTABLE_LI.findall(main)
@@ -1441,7 +1750,9 @@ def _check_gifts_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]
     for m in outbound:
         rel_attr = REL_ATTR.search(m.group(0))
         tokens = set(rel_attr.group(1).split()) if rel_attr else set()
-        if tokens != set(listing["rel"].split()):
+        # A book's link is tagged and sponsored (docs/DECISIONS.md 0076).
+        want_rel = booklets.REL if AMAZON_A.fullmatch(m.group(0)) else listing["rel"]
+        if tokens != set(want_rel.split()):
             problems.append(f"{rel}: {htmllib.unescape(m.group(1))} rel is {sorted(tokens)}")
         if "data-ga" in m.group(0):
             problems.append(f"{rel}: a gift link carries a click event")
@@ -1472,13 +1783,16 @@ def _check_gifts_page(rel: str, text: str, listing: dict[str, Any]) -> list[str]
     return problems
 
 
-def _check_book_notice(root: Path, booklet_links: dict[str, Books], gift_books: bool) -> list[str]:
+def _check_book_notice(
+    root: Path, booklet_links: dict[str, Books], gift_books: bool, calendar_page: str | None = None
+) -> list[str]:
     """The privacy page's section on the Amazon book links is exactly the one
-    gifts.book_notice gives for this build (docs/DECISIONS.md 0030, 0041)."""
+    gifts.book_notice gives for this build (docs/DECISIONS.md 0030, 0041,
+    0075)."""
     f = root / "privacy" / "index.html"
     if not f.is_file():
         return []
-    expect = gifts.book_notice(booklets.notice(bool(booklet_links)), gift_books)
+    expect = gifts.book_notice(booklets.notice(bool(booklet_links)), gift_books, calendar_page)
     pattern = re.compile(r'<h2 id="booklets">(.*?)</h2>\s*<p>(.*?)</p>', re.S)
     found = [(htmllib.unescape(h), htmllib.unescape(p)) for h, p in pattern.findall(f.read_text(encoding="utf-8"))]
     want = [(expect["heading"], expect["body"])] if expect else []
@@ -1496,6 +1810,7 @@ def check_print_shop(
     gift_etsy: bool = False,
     moon_etsy: bool | None = None,
     rings_links: dict[str, gifts.Gift] | None = None,
+    custom_links: dict[str, custom.Custom] | None = None,
 ) -> list[str]:
     """With no shop address, "etsy" appears nowhere. With one, the About page
     and the English king-tide page each link to it exactly once, with that
@@ -1522,15 +1837,22 @@ def check_print_shop(
     has an Etsy link), which is left to check_moon (0069).
 
     The same holds for `rings_links`, from rings_pages, and the tide rings
-    sentence (_check_rings, docs/DECISIONS.md 0073)."""
+    sentence (_check_rings, docs/DECISIONS.md 0073), and for `custom_links`,
+    from custom_pages, and the made-to-order calendar sentence
+    (_check_custom, 0077)."""
     if moon_etsy is None:
         moon_file = root / moon.PATH / "index.html"
         moon_etsy = moon_file.is_file() and ETSY_A.search(moon_file.read_text(encoding="utf-8")) is not None
     want = calendar_links or {}
     want_poster = poster_links or {}
     want_rings = rings_links or {}
+    want_custom = custom_links or {}
     which = printables.kind(bool(want), bool(want_poster))
-    named = {p + "index.html" for p in printshop.MENTION_PAGES} if which or gift_etsy or want_rings else set()
+    named = (
+        {p + "index.html" for p in printshop.MENTION_PAGES}
+        if which or gift_etsy or want_rings or want_custom
+        else set()
+    )
     problems: list[str] = []
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
         f = root / name
@@ -1542,6 +1864,8 @@ def check_print_shop(
     for f in html:
         rel = f.relative_to(root).as_posix()
         text, found = _without_shop_click(rel, f.read_text(encoding="utf-8"))
+        problems += found
+        text, found = _check_custom(rel, text, want_custom.get(rel))
         problems += found
         text, found = _check_rings(rel, text, want_rings.get(rel))
         problems += found
@@ -1566,7 +1890,7 @@ def check_print_shop(
             text, found = _check_king_prints(rel, text)
             problems += found
             problems += _check_print_shop_page(rel, text, url, rel in link_pages)
-    problems += _check_shop_notice(root, url, which, gift_etsy, moon_etsy, bool(want_rings))
+    problems += _check_shop_notice(root, url, which, gift_etsy, moon_etsy, bool(want_rings), bool(want_custom))
     return problems
 
 
@@ -1655,7 +1979,13 @@ SHOP_NOTICE = re.compile(r'<h2 id="shop">(.*?)</h2>\s*<p>(.*?)</p>', re.S)
 
 
 def _check_shop_notice(
-    root: Path, url: str, which: str | None, gift_etsy: bool = False, moon_etsy: bool = False, rings_etsy: bool = False
+    root: Path,
+    url: str,
+    which: str | None,
+    gift_etsy: bool = False,
+    moon_etsy: bool = False,
+    rings_etsy: bool = False,
+    custom_etsy: bool = False,
 ) -> list[str]:
     """The privacy page's section on the Etsy links is exactly the one
     printables.notice gives for this build: none with no Etsy link, the print
@@ -1668,7 +1998,7 @@ def _check_shop_notice(
     f = root / "privacy" / "index.html"
     if not f.is_file():
         return []
-    expect = gifts.shop_notice(which, printshop.block(url), gift_etsy, moon_etsy, rings_etsy)
+    expect = gifts.shop_notice(which, printshop.block(url), gift_etsy, moon_etsy, rings_etsy, custom_etsy)
     found = [(htmllib.unescape(h), htmllib.unescape(p)) for h, p in SHOP_NOTICE.findall(f.read_text(encoding="utf-8"))]
     want = [(expect["heading"], expect["body"])] if expect else []
     if found != want:
@@ -1810,6 +2140,15 @@ def main(
     calendars_file: Path | None = None,
     posters_file: Path | None = None,
     gifts_file: Path | None = None,
+    state_books_file: Path | None = None,
+    custom_calendar_file: Path | None = None,
+    king_feeds: bool = False,
+    flood_on: bool = False,
+    live_on: bool = False,
+    flood_file: Path | None = None,
+    tide_clock_on: bool = False,
+    tide_clock_file: Path | None = None,
+    year_pages_on: bool = False,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -1826,6 +2165,8 @@ def main(
     problems += check_tide_types(root, cat)
     problems += check_king_tides(root, cat)
     problems += check_king_calendar(root, cat)
+    # The king-tide calendar feeds, or none with the switch off (0081).
+    problems += kingfeeds_check.problems(root, cat, king_feeds)
     booklet_links, undated = booklet_pages(root, booklets.load(booklets_file))
     problems += undated
     calendar_links, undated = calendar_pages(root, calendars.load(calendars_file))
@@ -1834,16 +2175,35 @@ def main(
     problems += undated
     rings_links, undated = rings_pages(root, rings.load(gifts_file))
     problems += undated
+    custom_links, undated = custom_pages(root, cat, custom.load(custom_calendar_file), calendar_links)
+    problems += undated
     gift_page, undated = gift_listing(root, cat, gifts.load(gifts_file), print_shop_url, calendar_links, poster_links)
     problems += undated
-    problems += check_affiliate(root, html, amazon_tag, booklet_links, gifts.has_books(gift_page))
-    problems += _check_book_notice(root, booklet_links, gifts.has_books(gift_page))
+    state_books, undated = state_book_sections(
+        root, cat, booklets.load_states(state_books_file, booklets_file), calendar_links, poster_links
+    )
+    problems += undated
+    problems += check_affiliate(
+        root, html, amazon_tag, with_year_pages(root, booklet_links), gifts.has_books(gift_page), state_books
+    )
+    calendar_page = printables.page_name(printables.kind(bool(calendar_links), bool(poster_links)))
+    problems += _check_book_notice(
+        root, booklet_links, gifts.has_books(gift_page), calendar_page if state_books else None
+    )
     shown = moon_gifts(root, cat, gifts.load(gifts_file))
     moon_etsy = any(moon.is_moon_gift(g) for g in shown)
     problems += check_print_shop(
-        root, html, print_shop_url, calendar_links, poster_links, gifts.has_etsy(gift_page), moon_etsy, rings_links
+        root,
+        html,
+        print_shop_url,
+        with_year_pages(root, calendar_links),
+        poster_links,
+        gifts.has_etsy(gift_page),
+        moon_etsy,
+        rings_links,
+        custom_links,
     )
-    problems += check_printables(root, html, cat, calendar_links, poster_links)
+    problems += check_printables(root, html, cat, calendar_links, poster_links, next(iter(custom_links.values()), None))
     problems += check_gifts(root, html, gift_page)
     problems += check_moon(root, html, shown)
     problems += check_sky(root, cat)
@@ -1853,6 +2213,14 @@ def main(
     problems += check_places(root, cat)
     problems += check_links(root, cat)
     problems += check_share_files(root)
+    # Flood levels and the live gauge reading (docs/DECISIONS.md 0079).
+    problems += floodcheck.check(root, cat.stations, flood_on=flood_on, live_on=live_on, flood_file=flood_file)
+    # The tide clock page and station sections, or none with the switch off (0082).
+    problems += tideclockcheck.check(root, cat, tide_clock_on, tide_clock_file)
+    # The year pages, or none with the switch off (0087).
+    problems += yearcheck.check(root, cat, year_pages_on, year_due(booklet_links, calendar_links))
+    # The few station pages that link the same water on Lake Notice (0088).
+    problems += sister.problems(root, cat)
     for p in problems[:50]:
         print(p, file=sys.stderr)
     locs = LOC.findall((root / "sitemap.xml").read_text(encoding="utf-8"))
@@ -1871,6 +2239,23 @@ if __name__ == "__main__":
     )
     ap.add_argument("--posters", type=Path, help="the poster list the site was built with, if not the committed one")
     ap.add_argument("--gifts", type=Path, help="the gift list the site was built with, if not the committed one")
+    ap.add_argument(
+        "--state-books", type=Path, help="the state book list the site was built with, if not the committed one"
+    )
+    ap.add_argument(
+        "--custom-calendar",
+        type=Path,
+        help="the made-to-order calendar file the site was built with, if not the committed one",
+    )
+    ap.add_argument("--king-feeds", action="store_true", help="the site was built with --king-feeds")
+    ap.add_argument("--flood", action="store_true", help="the site was built with --flood")
+    ap.add_argument("--live-water", action="store_true", help="the site was built with --live-water")
+    ap.add_argument("--flood-data", type=Path, help="the flood file the site was built with, if not the committed one")
+    ap.add_argument("--tide-clock", action="store_true", help="the site was built with --tide-clock")
+    ap.add_argument(
+        "--tide-clock-data", type=Path, help="the tide clock file the site was built with, if not the committed one"
+    )
+    ap.add_argument("--year-pages", action="store_true", help="the site was built with --year-pages")
     args = ap.parse_args()
     sys.exit(
         main(
@@ -1881,5 +2266,14 @@ if __name__ == "__main__":
             args.calendars,
             args.posters,
             args.gifts,
+            args.state_books,
+            args.custom_calendar,
+            args.king_feeds,
+            args.flood,
+            args.live_water,
+            args.flood_data,
+            args.tide_clock,
+            args.tide_clock_data,
+            args.year_pages,
         )
     )

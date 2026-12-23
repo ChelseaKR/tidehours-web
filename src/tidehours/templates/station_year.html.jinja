@@ -1,0 +1,73 @@
+{% extends "base.html.jinja" %}
+{#- A station's year at a glance (docs/DECISIONS.md 0087): each month's
+    highest high and lowest low, with its full and new moons, then the
+    station page's own book and calendar sentences. Two tides a month, never
+    a day's table. -#}
+{% set y = year %}
+{% block title %}{{ year_title }}{% endblock %}
+{% block description %}{{ year_description }}{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": year_title,
+  "url": base_url ~ path,
+  "dateModified": date_modified,
+  "about": {"@type": "Place", "name": station.display_name,
+            "geo": {"@type": "GeoCoordinates", "latitude": station.lat, "longitude": station.lon}},
+  "isBasedOn": "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" ~ station.id
+}|tojson }}</script>
+{% with crumbs = [["Home", ""], [state.name, state.path]] + ([[region.name, region.path]] if region else []) + [[place, "stations/" ~ station.id ~ "/"]] %}{% include "_breadcrumb_jsonld.html.jinja" %}{% endwith %}
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/{{ state.path }}">{{ state.name }}</a></li>
+    {% if region %}<li><a href="/{{ region.path }}">{{ region.name }}</a></li>{% endif %}
+    <li><a href="/stations/{{ station.id }}/">{{ place }}</a></li>
+  </ol>
+</nav>
+<h1>{{ place }} tides in {{ y.year }}</h1>
+{% set zone = zone_label(station.tz) %}
+<p class="lead">The highest high tide and the lowest low tide of each month of {{ y.year }}, predicted for NOAA station {{ station.id }}{% if region %}, {{ region.name }}{% endif %}. {% if zone == zone_unknown %}Times are local to the station{% else %}Times are {{ zone }}, local to the station{% endif %}; heights are feet above mean lower low water (MLLW). Today's and tomorrow's highs and lows are on the <a href="/stations/{{ station.id }}/">{{ place }} tides today</a> page.</p>
+{% if y.highest and y.lowest %}
+<p class="year-answer" id="year-answer">The highest predicted tide of {{ y.year }} here: <strong>{{ y.highest.event.height_ft }}</strong> on <time datetime="{{ y.highest.event.iso }}">{{ y.highest.on }}</time>. The lowest: <strong>{{ y.lowest.event.height_ft }}</strong> on <time datetime="{{ y.lowest.event.iso }}">{{ y.lowest.on }}</time>.</p>
+{% else %}
+<p class="year-answer" id="year-answer">No high or low tide is predicted here in {{ y.year }}.</p>
+{% endif %}
+<section class="year" aria-labelledby="months" data-year="{{ y.year }}">
+  <h2 id="months">Each month's highest and lowest tide</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="months">
+  <table class="events year-table">
+    <caption>{{ place }}, {{ y.year }}: the highest high and lowest low of each month, and the dates of the full and new moons</caption>
+    <thead><tr><th scope="col">Month</th><th scope="col">Highest high</th><th scope="col">Lowest low</th><th scope="col">Full moon</th><th scope="col">New moon</th></tr></thead>
+    <tbody>
+    {% for m in y.months %}
+    <tr data-month="{{ m.number }}">
+      <th scope="row">{{ m.name }}</th>
+      <td class="ev-high">{% if m.high %}<strong>{{ m.high.event.height_ft }}</strong> <time datetime="{{ m.high.event.iso }}">{{ m.high.when }}</time>{% else %}No high tide predicted{% endif %}</td>
+      <td class="ev-low">{% if m.low %}<strong>{{ m.low.event.height_ft }}</strong> <time datetime="{{ m.low.event.iso }}">{{ m.low.when }}</time>{% else %}No low tide predicted{% endif %}</td>
+      <td>{{ day_list(m.full) if m.full else "No full moon" }}</td>
+      <td>{{ day_list(m.new) if m.new else "No new moon" }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p>The largest tides of a month, the spring tides, usually come within a few days of a full or new moon, when the sun and moon pull in line. The smallest, the neap tides, come near the quarter moons.</p>
+</section>
+{% for booklet in booklets %}
+{% include "_booklet.html.jinja" %}
+{% if loop.last %}<p class="booklet-disclosure">{{ booklet.disclosure }}</p>{% endif %}
+{% endfor %}
+{% if calendar %}
+{% include "_calendar.html.jinja" %}
+{% endif %}
+
+<section class="about-numbers" aria-labelledby="what">
+  <h2 id="what">What these numbers are</h2>
+  <p>These are predicted astronomical tides, computed from NOAA CO-OPS harmonic constants{% if station.is_subordinate %} and the station's published offsets{% endif %} with the same method as the Tide Hours app, and the moon's phases with Jean Meeus's <cite>Astronomical Algorithms</cite>. They are predictions, not observed water levels, and not for navigation. Wind, storms, river flow and air pressure can push the real water above or below them. Tide Hours is not a NOAA product and is not endorsed by NOAA. <a href="/about/">How the predictions are made and checked</a>.</p>
+  <p class="meta">Station {{ station.id }} · NOAA data retrieved {{ retrieved }} · page built {{ built }} (UTC)</p>
+</section>
+{% endblock %}

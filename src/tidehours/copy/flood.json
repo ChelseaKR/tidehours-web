@@ -1,0 +1,35 @@
+{
+  "heading": "Flood levels at this gauge",
+  "levels": {
+    "nws": "The National Weather Service's flood levels for this gauge, in feet above MLLW: {levels}.",
+    "nos": "NOAA's high tide flooding levels for this gauge, in feet above MLLW: {levels}. NOAA works them out from the station's tide range; they are not tied to particular streets or buildings."
+  },
+  "level": "{name} flooding from {height}",
+  "days_joiner": " or ",
+  "reach": {
+    "no_highs": "No high tide is predicted here on {days}.",
+    "none": "No high tide predicted here for {days} reaches the minor level. The highest is {height}, on {day} at {time}.",
+    "some": "Predicted high tides at or above the minor level: {list}.",
+    "item": "{day} at {time}, {height} ({name})"
+  },
+  "caveat": "This sets predicted astronomical tides against published flood levels. It is not a flood forecast: wind, storms, rain and river flow can lift the real water above a prediction or hold it below, and flooding can come on a day when no predicted tide reaches a level.",
+  "nws_before": "Flood watches, warnings and advisories come from the National Weather Service:",
+  "nws_link": "the forecast for this spot at weather.gov",
+  "noaa_before": "Observed water levels at this gauge are on NOAA's site:",
+  "noaa_link": "water levels at station {id}",
+  "meta": "Flood levels from NOAA CO-OPS, retrieved {retrieved}. Heights are compared at the tenth of a foot shown.",
+  "live": {
+    "heading": "The water now",
+    "reading": "Observed at NOAA's gauge here at {time}: {height} above MLLW.",
+    "above": "NOAA's predicted tide for that minute is {predicted}, so the water is {diff} above the prediction.",
+    "below": "NOAA's predicted tide for that minute is {predicted}, so the water is {diff} below the prediction.",
+    "same": "NOAA's predicted tide for that minute is {predicted}, the same to the tenth of a foot.",
+    "preliminary": "NOAA has not yet checked this reading.",
+    "flood": "That is at or above the {name} flooding level for this gauge, {level}.",
+    "source": "This reading is an observation, which your browser asked NOAA for when the page opened. Every other number on this page is a prediction."
+  },
+  "privacy": {
+    "heading": "Live water levels",
+    "body": "On the page of a station with a NOAA water-level gauge, your browser asks NOAA's public data service (api.tidesandcurrents.noaa.gov) for the gauge's latest reading. That request goes from your browser straight to NOAA, so NOAA sees your IP address and which station you asked about, as it would if you opened NOAA's own page for the station. This site does not see the request or the answer, and stores neither."
+  }
+}

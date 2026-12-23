@@ -173,7 +173,36 @@ STATE_CORRECTIONS = {
         "Apia is in independent Samoa, not American Samoa, so it has no state here and its times are Samoa's.",
     ),
 }
-TZ_CORRECTIONS = {"1778000": "Pacific/Apia"}
+TZ_CORRECTIONS = {
+    "1778000": "Pacific/Apia",
+    # NOAA's offset (`timezonecorr`) puts these stations on the wrong side of
+    # a time zone line; the zone here is the one the law sets for the place
+    # (49 CFR Part 71; DECISIONS 0092). Florida's line between Eastern and
+    # Central runs down the Apalachicola River, the Jackson River, the
+    # Intracoastal Waterway and the west line of Gulf County (49 CFR 71.5(f)).
+    "8726601": "America/New_York",  # Indian Rocks Beach (Coastal), Pinellas County, FL
+    "8728408": "America/New_York",  # Dog Island, East End, Franklin County, FL
+    "8728486": "America/New_York",  # St. George Island, Northeast End, Franklin County, FL
+    "8728669": "America/New_York",  # St. George Island, Sikes Cut, Franklin County, FL
+    "8728694": "America/New_York",  # White Beach, East Bay, Franklin County, FL
+    "8729082": "America/Chicago",  # Deer Point Lake, Bay County, FL
+    "8729142": "America/Chicago",  # Sulphur Point, Panama City, Bay County, FL
+    "8729547": "America/Chicago",  # Okaloosa Island, Okaloosa County, FL
+    "8729717": "America/Chicago",  # Navarre, Santa Rosa County, FL
+    "8770570": "America/Chicago",  # Sabine Pass, TX (NOAA's own record says CST)
+    # Hawaii-Aleutian time is only the Aleutian Islands west of 169 degrees
+    # 30 minutes west (49 CFR 71.12); the rest of Alaska is Alaska time
+    # (49 CFR 71.11).
+    "9454818": "America/Anchorage",  # Blue Fiord, Prince William Sound
+    "9458519": "America/Anchorage",  # Chowiet Island, Semidi Islands
+    "9462450": "America/Anchorage",  # Nikolski, Umnak Island, 168.87 W
+    "9462723": "America/Anchorage",  # Rootok Island, 165.51 W
+    "9462144": "America/Adak",  # North side, Yunaska Island, 170.71 W
+    "9462161": "America/Adak",  # East Cove, Yunaska Island, 170.56 W
+    "9462239": "America/Adak",  # Applegate Cove, Chuginadak Island, 169.86 W
+    "TWC2223": "America/Adak",  # Herbert Island, west side, 170.15 W
+    "TWC2229": "America/Adak",  # Amukta Island, north side, 171.23 W
+}
 # NOAA's region for these places them in another island group (Guam's
 # stations in "Northern Marianas Islands", Johnston and Midway in "Hawaiin
 # Islands"); each is listed under its own island's name instead.
@@ -304,6 +333,10 @@ class Catalog:
 
     def harmonic(self, station_id: str) -> HarmonicPredictor:
         return self._harmonic[station_id]
+
+    def constituent_names(self, station_id: str) -> list[str]:
+        """A harmonic station's constituents by name, in its predictor's order."""
+        return list(self._amplitudes[station_id])
 
     def tide_type(self, station_id: str) -> TideType | None:
         """A harmonic station's type of tide from its own constants; None for a

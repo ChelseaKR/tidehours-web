@@ -997,7 +997,8 @@ event, `rel="noopener"` as in 0029. This is Tide Hours linking to its own
 book, not an affiliate link, and it stays untagged when the affiliate switch
 (0016) is on. Whether the Associates Operating Agreement asks for anything
 when a site in the program also links to its own book without a tag was not
-read for this change; that is with the owner.
+read for this change; that is with the owner. (Reversed on 2026-12-09 by
+0076: the link now carries the Associates tag `tidehours-20`.)
 
 **Where.** Only on that station's own page: one sentence with one link,
 after the tide tables and the paragraph about the app and NOAA's own
@@ -2921,6 +2922,7 @@ clicks. Recheck the three pages' click-through rate in Search Console a
 week or two after the Nov 23 run.
 
 **For the app:** nothing changes.
+
 ## 0043: Hubs link along the coast: states to states, regions to regions (owner, 2026-11-15)
 
 Measured on a full build pinned to 2026-11-15 11:20 UTC, from the built
@@ -2996,6 +2998,7 @@ region pages already change daily (0039), so the first build announces the
 32 state pages once more than usual (0011, 0028).
 
 **Reversible.** Yes: drop the two lists, their styles and their check.
+
 ## 0046: Region descriptions name the tide chart; llms.txt lists the calendars and gifts pages (owner, 2026-11-15)
 
 Two wording changes the owner approved on 2026-11-15.
@@ -3317,6 +3320,7 @@ back with `htmlq` and pin each string.
 `printables.home` and the template lines, and the checks and tests.
 
 **For the app:** nothing changes.
+
 ## 0054: An Accessibility Conformance Report, and the gaps it found (2026-11-19)
 
 (0052 and 0053 are reserved for other branches.) The owner asked for a
@@ -3452,6 +3456,7 @@ fixes (growth/tidehours-search-fixes-2026-12) are a separate branch.
 
 **Reversible.** Yes: empty `NEXT_LINE_STATES`, or drop the element, the
 script, `stretches`, the copy key and the tests.
+
 ## 0057: A click on a link to the Tide Hours shop on Etsy is counted (owner, 2026-11-21)
 
 (0055 and 0056 are reserved for other branches.) This entry supersedes one
@@ -3766,6 +3771,7 @@ listings now include. Titles in `copy/calendars.json` keep the short
 section copy, and the added words.
 
 **For the app:** nothing changes.
+
 ## 0062: The printed posters on the king-tide pages and the tide gifts page (owner, 2026-11-22)
 
 **Status: approved by the owner on 2026-11-22 (all six decisions as recommended).** Drafted for the owner
@@ -4518,3 +4524,707 @@ included. No exception was given, so this ships on or after Dec 16.
 
 **Reversible.** Yes: drop the template's paragraph, the copy key, `HOME_PAGE` and the privacy words.
 
+
+## 0075: The tide calendars page names each state's printed tide table on Amazon (owner asked to prepare it, 2026-12-08; WORDING AWAITING HER APPROVAL)
+
+The owner asked on 2026-12-08 for links from tidehours.com to the Tide
+Hours books ("tidehours.com to your books: the calendar page has 48 Etsy
+links and no book links; one link sentence per state"). Search Console's
+28 days to Nov 27: `tide-calendars/` had 8 clicks on 106 impressions, the
+site's best click rate, from searches that ask for the product by name
+("2027 tide tables", "tide book 2027"). The page offered printables on
+Etsy only. Read: `growth/sales-agents-2026-12-08/site-funnel/FUNNEL.md`.
+
+**An exception to 0030.** 0030 put a book link only on the page of a
+station the book covers, and not on state, region, home or king-tide
+pages. This adds one more place, `tide-calendars/`, and nothing else. The
+king-tide pages are not changed.
+
+**The list.** `src/tidehours/copy/state_books.json` maps a state code to
+one book: its ASIN, year and title, checked as 0030 checks the station
+list (`booklets.load_states`), with two more refusals: a code that is not
+a state of the catalog, and an ASIN that the station list gives another
+year or title. One book per state, the regional hardcover: California,
+Northern California Coast (B0HSKQZKBP); Washington and Oregon,
+Washington and Oregon Coast (B0HRTYK4FR); Maine, Maine Coast
+(B0HRP6Z64Q); Massachusetts (B0HRTG9CCK); Georgia and Florida, Georgia
+and Florida Atlantic Coast (B0HSKSRJFT); New Jersey, Delaware and
+Maryland (B0HT7QZKP9). Every ASIN is a live book recorded in the owner's
+to-do list. The Southern California and Carolinas hardcovers are not
+listed: they had no ASIN recorded on 2026-12-08. A town's own booklet
+stays on its station page only. The title pattern now allows a comma, for
+"2027 Tide Tables: New Jersey, Delaware and Maryland" (the same change as
+the branch that adds the newer books to station pages).
+
+**Where and what.** In each state's section of `tide-calendars/`, after
+that state's list of towns: "A printed 2027 tide table for this coast is
+sold on Amazon as 2027 Tide Tables: Maine Coast." with the title as the
+link. The frame is 0030's sentence with "this coast" for "this station"
+(`stateBefore` in `copy/booklet_link.json`). The link is exactly
+`https://www.amazon.com/dp/ASIN?tag=tidehours-20`, `rel="sponsored nofollow
+noopener"` (0076; first drafted with no tag and `rel="noopener"`), no other
+query parameter, no price, no claim, no image and no click event, with
+Amazon's disclosure once, after the page's second paragraph and before the
+first state section, while any state shows a book: the GA4
+shop_click listener (0057) counts only links to www.etsy.com, so a click on
+a book link is not counted. Counting it would need a new privacy sentence
+from the owner. A listed state with no section on the page shows nothing.
+Not in the page's title, description or JSON-LD, the sitemap, robots.txt
+or llms.txt.
+
+**When it leaves.** A book shows while the build's date (UTC) is in its
+year or earlier, so a 2027 book leaves with the build of January 1, 2028.
+
+**Privacy and terms.** While the page shows a book, the privacy page's
+book section reads "Some station pages, and the tide calendars and posters
+page, link to printed tide tables that Tide Hours publishes and sells on
+Amazon. They are affiliate links: if you buy something after following
+one, this site earns a commission, and it costs you nothing extra. As an
+Amazon Associate I earn from qualifying purchases. A link takes you to
+Amazon, where Amazon's own privacy notice applies." (0076) under the heading "Book links": the shape of the tide
+gifts page's sentence (0041) with this page's name, and, like the page
+sentence, awaiting the owner's approval. Without a book on the page, every
+earlier wording is unchanged. The terms page already names
+Amazon while station pages link to a book.
+
+**Checked.** `check_site.py` works out from the build which sections are
+due a sentence (`state_book_sections`), checks each one word for word with
+its one link, address, rel and place after the list, fails a sentence on
+any other page, in a section due none or outside a section, and then takes
+them out before 0016's and 0030's Amazon rules run on the rest of the
+page. `tests/test_calendar_books.py`: the committed list; the built
+sentences; a bad list refused; the year's end; the privacy wording; and a
+negative control for each check_site rule, each asserting the sabotage
+changed the build.
+
+**Freeze.** Not to ship before 2026-12-16 (the freeze in 0051). The held
+Dec 18 branch also edits this page; whichever merges second resolves.
+
+**Measured next.** Nothing on the site can count these clicks (above). KDP
+sales by title, before and after, is the only read, and it cannot tell
+site visitors from Amazon search.
+
+**Reversible.** Yes: empty `state_books.json` (`{"books": {}}`) and the
+next build has no sentence and the privacy wording of before. To remove
+the code, drop `load_states`, `state_block`, the template lines, the copy
+keys and the check.
+
+**For the app:** nothing changes.
+
+## 0076: Tide Hours' own book links carry the Associates tag tidehours-20 (owner, 2026-12-09)
+
+**Reverses** 0030's untagged link, and the same rule for the books on the tide gifts page (0041). On
+2026-12-09 the owner decided that every Amazon link to a Tide Hours book carries the Amazon Associates
+tracking ID `tidehours-20`, which she created on 2026-11-05 with tidehours.com in the account's website
+list.
+
+**The link.** Exactly `https://www.amazon.com/dp/ASIN?tag=tidehours-20`: the book's own page and the
+tag, nothing else (`booklets.book_url`). `rel="sponsored nofollow noopener"`, as 0016's links. Still no
+click event, no price, no claim and no image. The tag is a constant in `booklets.py`
+(`ASSOCIATE_TAG`), committed like the ASINs, so changing it is a reviewed change. It does not follow the
+affiliate switch (0016): book links are tagged whether `AMAZON_ASSOCIATE_TAG` is set or not, and 0016's
+king-tide searches stay off until that variable is set.
+
+**Where it applies.** Every Amazon link the site builds is a book link through `book_url`: each station
+page's book sentences (0030) and the book entries of the tide gifts page (0041; none is listed today).
+The tide calendars page's state books (0075) take the same address and rel from `Booklet.url` and
+`booklets.REL`, with Amazon's disclosure once on that page, before the first state section, and the
+privacy words for that page (`privacyPages`) saying affiliate links in the same way.
+
+**Disclosure.** Amazon's sentence, byte for byte as 0016's, "As an Amazon Associate I earn from
+qualifying purchases.": on a station page, once, in its own paragraph right after the last book
+sentence; on the tide gifts page, after the book section's sentence, before the links. The privacy
+page's book section says the links are affiliate links and carries the same sentence, and its first
+paragraph says "no display ads" while a book link shows, as 0016's does while its links are on.
+
+**New words, for the owner's approval before the pull request opens.** The privacy page's book section
+had said the links are plain, not affiliate links, and that this site sends nothing to Amazon, which
+would no longer be true. Its three forms (`copy/booklet_link.json` `privacy`, `copy/gifts_page.json`
+`privacyBooks` and `privacyBooksAndBooklets`) now say "It is an affiliate link: if you buy something
+after following it, this site earns a commission, and it costs you nothing extra. As an Amazon Associate
+I earn from qualifying purchases." (or the plural), in place of that sentence, reusing 0016's approved
+words. The rest of each form is unchanged.
+
+**Checked.** `check_site._check_booklet` holds each station page's link to its book's tagged address and
+the new rel, and Amazon's disclosure to exactly once, word for word, right after the last book sentence;
+a disclosure on a page with no book fails. `check_gifts` holds a book's link on the gifts page to the
+new rel. The other Amazon rules (0016) are unchanged.
+
+**Reversible.** Yes: `book_url` back to the bare address, `REL` back to `noopener`, drop the disclosure
+paragraph, the gifts sentence's suffix and the privacy words.
+
+**For the app:** nothing changes. Amazon links stay on the website only.
+
+## 0077: Station pages and the tide calendars page link to the made-to-order tide calendar (2026-12-16)
+
+**Status: prepared at the owner's request on 2026-12-16 ("Prepare the link", then "Add it there too"
+for the tide calendars page). She approved the two sentences and the privacy words below on 2026-12-16
+("Approve all").**
+
+**Why.** The shop sells printable calendars for 40 towns, and a station page links to its own town's
+calendar (0035). The other station pages link to no calendar, though the shop has one listing that is
+made for any U.S. coast town a buyer names (Etsy listing 4620608762, live at the time of writing, with
+up to 20 of the buyer's own dates marked). Nothing on this site links to it. A station's own page is
+the best-matched place to say that a calendar can be made for that station. Each click is counted, so
+the link also feeds the 2026-11-18 rule for revisiting a checkout on this site (100 clicks to Etsy a
+month, two months running). The listing was not fetched for this change.
+
+**The file.** `src/tidehours/copy/custom_calendar.json` holds the listing id, the calendar's year, the
+link text and the two halves of each of the two sentences. `custom.py` refuses anything else: an address in place
+of an id, a title other than "Custom Tide Calendar" and the year, a price, a link or a claim word in
+the sentence. An empty listing id turns the link off, and the build is then byte for byte what it was.
+
+**The sentence.** "A printable 2027 tide calendar can be made to order for this station, with up to 20
+of your own dates marked on it, in the Tide Hours shop on Etsy: Custom Tide Calendar 2027." with the
+title as the link. The link is exactly `https://www.etsy.com/listing/4620608762` with `rel="noopener"`,
+as in 0035: no slug, no query string, no tracking parameter, no click event of its own, no price, image
+or claim, and nothing in JSON-LD, the sitemap, robots.txt or llms.txt. The markup is
+`templates/_custom_calendar.html.jinja`.
+
+**Where it shows.** On the page of a station with harmonic constants of its own and no town calendar
+showing, in the place the town calendar's sentence takes: after any booklet sentence, before any
+poster or tide rings sentence. That is 1,193 of the 3,256 station pages today. A subordinate station's
+page does not carry it: its tides are estimated from another station's, and the made-to-order
+calendar's check against NOAA is made station by station at order time. Hull, the one subordinate
+station with a town calendar, keeps that calendar's sentence. The sentence leaves a page when the
+calendar's year is over on the station's own date, so it is gone with the builds of January 1, 2028
+unless the file is given the next year's listing.
+
+**The tide calendars page.** In the 30 days to 2026-12-15, 10 of the site's 15 clicks to Etsy came
+from the tide calendars page and none from a station page, and station pages had 74 sessions. So the
+page that lists the town calendars (0037) carries a sentence of its own, right after its two opening
+paragraphs: "For a town that is not listed here, a printable 2027 tide calendar can be made to order,
+with up to 20 of your own dates marked on it: Custom Tide Calendar 2027." with the same plain link. It
+shows while any station page of the build carries the station sentence, and `check_printables` holds
+it to exactly one, word for word, in that place (`_check_page_custom`).
+
+**Open for the owner.** Along the Gulf of Mexico the tide turns slowly, and the order tool's
+one-minute rule against NOAA refused two Galveston stations in the 2026-12-01 trial. The sentence
+shows on Gulf stations too, as the listing itself says any U.S. coast town; an order the tool refuses
+would have to be declined or made under a wider rule. Leaving the Gulf states out is a one-line change
+if she prefers it.
+
+**Privacy page.** With this link on, far more station pages link to Etsy than the towns with a product
+of their own, so the shop section's list of pages ends "and many station pages" in place of "the
+station pages of towns with a printable calendar, poster or tide rings art print". As published it
+would read: "The home, About and king tides pages, the tide calendars and posters page, the tide gifts
+page, the moon calendar page, and many station pages, link to the Tide Hours shop on Etsy. This site
+sends nothing to Etsy. The link takes you to Etsy, where Etsy's own privacy policy applies."
+`gifts.shop_notice` composes it; with the link off the words are as before.
+
+**Clicks.** With GA4 on, a page that links to Etsy already carries the one `shop_click` handler
+(0057), which sends `link_kind` "listing" and never the address. Nothing about the handler changes;
+it now sits on these station pages too, and on no page without an Etsy link.
+
+**Checks.** `scripts/check_site.py` works out the pages due the sentence from the catalog, the calendar
+list and each page's own date (`custom_pages`) and holds it to the town calendar sentence's rules
+(`_check_custom`): exactly one on each due page and none elsewhere, one link with exactly the listing's
+address and `rel="noopener"`, no click event, the sentence word for word, between the tide tables and
+the closing notes, after any booklet sentence and before any poster or tide rings sentence, and never
+beside a town calendar's sentence. `tests/test_station_custom_calendar.py` proves each rule can fail.
+The other tests build with the link off (`tests/conftest.py`), as they do for the gift list.
+
+**Reversible.** Yes: set `"listing": ""` in `copy/custom_calendar.json`.
+
+**For the app:** nothing changes. Shop links stay on the website only.
+
+## 0081: King-tide calendar feeds (owner, 2026-12-16)
+
+**Status: the owner approved the words on 2026-12-16 ("Approve as recommended"): one `webcal` link in each
+sentence, the state feeds kept, Maine and Massachusetts stations in their state feeds only, 30-minute
+events, no new privacy words and no counting. `publish.yml` passes `--king-feeds` to the build and to
+`check_site.py`, so the feeds are on for the published site; a build without the flag is still the site
+without them.**
+
+**What.** With `tidehours --king-feeds`, the build writes static `.ics` files a visitor subscribes to
+(`kingfeeds.py`): one per station on the king-tide page (`king-tides/stations/ID.ics`, an event for each
+day of each of the station's runs in the twelve-month window, at that day's highest predicted tide), and
+one per state calendar (`king-tides/STATE.ics`, an event for each run that state's page lists, at the
+run's highest tide). The English king-tide page gains one sentence with one link under each station, and
+each state calendar one sentence with one link under its "When are the king tides" box. Nothing is
+computed that the pages do not already show: the feeds are the runs `kingtides.py` ranks.
+
+**Off by default.** `Config.king_feeds` is False, and a build without the flag has no feed file and no
+sentence, byte for byte (`tests/test_king_feeds.py` holds that, and a build of this branch without the
+flag was compared with a build of `main`). `publish.yml` passes the flag to both the build and
+`check_site.py`.
+
+**How an event is written.**
+- `DTSTART` is the high tide's instant in UTC, so there is no VTIMEZONE to get wrong and every app
+  places it right; the title and description give the time on the station's own clock with its
+  abbreviation ("5:57 AM PST"), because a subscriber elsewhere sees the instant in their own zone.
+- The instant is the engine's own event, found over the season's window (`kingfeeds.instants`), never a
+  wall time converted back: the 1 AM hour repeats each November, and a high tide falls in it at some
+  stations (Cape Cod Canal, 2026-11-01, in the tests). The window must be the season's: the engine
+  refines events from a grid that starts where the window does, and a one-day window put one high a
+  tenth of a second later, across a minute (Alameda, 2026-12-23).
+- UID `king-tide-STATION-YYYYMMDD@tidehours.com` (a state feed's: `king-tide-run-…`), from the station
+  and the local date, so a feed fetched again or subscribed to twice never duplicates. The domain in it
+  must never change once a feed is live.
+- `DTSTAMP` is the day the harmonic constants were retrieved, so a rebuild is byte-identical and the
+  feeds are not re-uploaded daily.
+- Thirty minutes long (`EVENT_MINUTES`): a high tide is an instant, and apps draw a zero-length event
+  inconsistently. `TRANSP:TRANSPARENT`, so it never marks anyone busy.
+- Every event says prediction, not an observation, not a flood forecast, not for navigation, not a NOAA
+  product, and links to the station's page. Calendar names hold nothing that needs escaping, because
+  parsers differ on whether they unescape `NAME` and `X-WR-CALNAME`.
+
+**The link** is the feed's `webcal://` address, which Apple Calendar and Outlook open as a subscription.
+Google Calendar does not; the state sentence says to paste the address under "From URL". No click event.
+
+**Not built.** No feed for the Maine and Massachusetts stations one by one (they have no section on the
+king-tide page to carry a sentence; their state feeds exist). No Spanish events, so no sentence on the
+Spanish page. No feed of ordinary daily tides: the week and beyond stay in the app.
+
+**Checked.** `kingfeeds_check.problems`, called by `check_site.py`: with the switch off, no `.ics` file
+and no feed sentence or `webcal:` link anywhere; with it on, every feed reads as RFC 5545 with a reader
+that shares no code with the writer, its events are exactly the days or runs recomputed, each `DTSTART`
+read from UTC into the station's zone is the day and minute computed, each title has that day's zone
+abbreviation and the page's height, each description has the notices and the station link, a state feed
+matches its page's rows, the bytes are the build's, and each page that names a feed has its sentence
+once with one link. `tests/test_king_feeds.py` parses every feed with the `icalendar` library (a dev
+dependency), checks both sides of each daylight-saving change and the repeated hour, and has a negative
+control for each rule, each asserting the sabotage changed the build.
+
+**Reversible.** Yes: do not pass the flag. To remove the code, drop `kingfeeds.py`, `kingfeeds_check.py`,
+`copy/king_feeds.json`, the two template blocks, the `Config` field and the two flags.
+
+**For the app:** nothing changes. The app keeps the seven-day table, favorites and widgets.
+
+## 0079: Flood levels on station pages, and the one observation on the site: the live gauge reading (owner, 2026-12-16; flood levels on, the live reading off)
+
+**Status: on 2026-12-16 the owner approved the flood levels words ("Approve flood levels"), with the National
+Weather Service's levels where they exist and NOAA's at the other 16 stations, heights compared as printed,
+and advisories as a link only. `publish.yml` passes `--flood` to the build and to `check_site.py`. The live
+gauge reading (`--live-water`) stays off: its words and the Content-Security-Policy change are not approved.**
+
+On 2026-12-16 the owner asked for a local draft of "live water and flooding" on station pages, in three
+parts: flood thresholds, observed against predicted water level, and National Weather Service coastal
+flood advisories (scope only). Both switches default to off, and with them off the
+build is byte for byte the build before this change (measured on the full site, 3,760 pages,
+`--now 2026-11-01T11:20:00Z`, `diff -r`).
+
+**Source and terms.** NOAA CO-OPS's Metadata API lists its active water-level stations with their flood
+levels (`mdapi/prod/webapi/stations.json?type=waterlevels&expand=floodlevels`): `nws_minor`,
+`nws_moderate` and `nws_major`, the National Weather Service's levels for the gauge, and `nos_minor`,
+`nos_moderate` and `nos_major`, NOAA's own high tide flooding levels, which it derives from the
+station's tide range. They are feet on the station datum, so each station's MLLW on that datum comes
+from `stations/{id}/datums.json` (same tidal epoch, 1983-2001, as `datums.json`). U.S. Government work
+in the public domain; NOAA asks for attribution, which every page gives, and that its information not
+be "modified in content and then presented as official government material"
+(https://tidesandcurrents.noaa.gov/disclaimers.html). `api.tidesandcurrents.noaa.gov` serves no
+robots.txt (HTTP 403, measured 2026-12-16).
+
+**Coverage, measured 2026-12-16.** Of the site's 3,256 stations (1,232 harmonic, 2,024 subordinate),
+236 harmonic stations are in NOAA's list, so have a gauge that reports. 186 of those have a minor flood
+level: 170 from the National Weather Service (143 with all three levels, 11 minor and moderate, 15
+minor only, 1 minor and major) and 132 from NOAA (all three), 116 with both. No subordinate station has
+either. `data/flood.json` holds the 236, by `scripts/refresh_flood.py` (187 requests), hashed in
+docs/DATA.md.
+
+**Part 1, flood levels (`--flood`, `Config.flood`).** A station with a minor level gets one section,
+after its two days and before Nearby (`flood.py`, `_flood.html.jinja`, words in `copy/flood.json`):
+
+- One set of levels, in feet above MLLW: the National Weather Service's when it has a minor level,
+  because its watches and advisories are issued against them, and NOAA's otherwise (16 stations), with
+  a sentence saying NOAA works those out from the tide range. The two sets are never mixed on a page.
+- Which of the page's predicted high tides reach a level, or that none does and which is highest. A
+  page with no high tide in its two days says so and names no height.
+- Heights are compared as the page prints them, at a tenth of a foot (`flood.tenth`). San Francisco's
+  minor level is 7.04 ft and prints as 7.0 ft; a predicted high of 6.96 ft prints as 7.0 ft in the
+  table and so counts as reaching it. The other choice, comparing the unrounded numbers, would have the
+  sentence say a tide the table shows at 7.0 ft does not reach a level shown at 7.0 ft. The section's
+  last line says how heights are compared.
+- That it is not a flood forecast, what moves real water, that flood watches, warnings and advisories
+  come from the National Weather Service, with a link to its forecast for the station's coordinates
+  (`forecast.weather.gov/MapClick.php?lat=..&lon=..`), and a link to NOAA's observed water levels for
+  the station. The word "official" stays out of the copy, as `check_hygiene` requires.
+
+For the build of 2026-12-23, 17 of the 186 pages have a predicted high at or above their minor level
+(San Francisco on December 23 and 24); on 2026-11-01, none.
+
+**Part 2, the water now (`--live-water`, `Config.live_water`; needs `--flood`).** Every page has said
+its numbers are predictions, not observations. This is the first observation, and the exception is
+kept this narrow:
+
+- The build never writes one. On the page of a station in `data/flood.json`, `_live.html.jinja` puts a
+  hidden section with an empty paragraph after the lead, and `_live_script.html.jinja` asks NOAA's Data
+  API from the reader's browser: `datagetter?date=latest&product=water_level` and the same for
+  `product=predictions`, datum MLLW, `application=tidehours.com` as NOAA asks callers to identify
+  themselves. It shows the reading, its time on the station's clock, NOAA's own prediction for the same
+  minute and the difference, and says when the reading is at or above a flood level and when NOAA has
+  not yet checked it (`q` other than `v`).
+- No answer, an answer that is not a number, a reading over 30 minutes old or after the reader's
+  clock: the section stays hidden. An absent reading is never shown as a value.
+- The comparison is NOAA's prediction against NOAA's observation, both fetched; the script never
+  computes a tide and never touches the build's numbers.
+- The section says the reading is an observation the browser asked NOAA for, that every other number
+  on the page is a prediction, and where flood watches, warnings and advisories come from. The page's
+  closing "They are predictions, not observed water levels" stays, and is now checked.
+- The privacy page gains a section saying the browser asks NOAA and that NOAA sees the reader's IP
+  address and the station. The request is sent without credentials and with no referrer.
+
+Checked before building: NOAA's Data API answers a browser on another origin
+(`access-control-allow-origin: *`, measured); it publishes no fixed rate limit, says it throttles heavy
+use by a single customer, and each reader's two requests come from the reader's own address; it marks
+real-time data preliminary. Measured in a browser from a local build on 2026-12-16 (Charleston: observed
+2.4 ft, predicted 2.7 ft). **Not yet possible on the live site:** tidehours.com's Content-Security-Policy
+(a CloudFront response headers policy, not in this repository) has `connect-src 'self'` plus Google's
+hosts, so the browser would refuse the request and the section would stay hidden. Turning this on is
+three owner steps in order: approve the words, add `https://api.tidesandcurrents.noaa.gov` to
+`connect-src`, then add `--flood --live-water` to the build and to `check_site` in `publish.yml`.
+
+A more frequent build was the alternative and is not a fit: gauges report every 6 minutes, the site
+builds once a day, and the build must not depend on NOAA being up.
+
+**Checked (`floodcheck.py`, called by `scripts/check_site.py --flood --live-water`).** Every station
+page says its numbers are predictions, not observed water levels. Each flood levels section is rebuilt
+from the page's own tide tables and compared word for word, with its stamp, links and place. The live
+section must be hidden, empty and free of digits, on exactly the gauge pages, with its source sentence,
+one script and one mention of NOAA's service; the privacy section is there exactly while the switch is
+on. With a switch off, any trace of its feature anywhere in the build fails. `tests/test_flood.py` has a
+negative control for each rule and runs the page's script in Node against faked NOAA answers.
+
+**Part 3, National Weather Service coastal flood advisories: scoped, not built.** The source would be
+`api.weather.gov/alerts/active` (public domain). Three ways on a static site:
+
+1. From the reader's browser, as part 2: no hosting cost, about a day of work, one more `connect-src`
+   host and privacy sentence. Its risk is the reverse of part 2's: when the request fails the page shows
+   nothing, and nothing reads as "no advisory". An advisory's text is long, and a gauge on a pier can
+   sit just outside the land zone an advisory names, so it needs a station-to-zone file, which was not
+   measured because `api.weather.gov/robots.txt` disallows everything to automated clients (measured
+   2026-12-16) and the portfolio's agents respect robots.txt.
+2. At build time: an advisory lasts hours, so the build would have to run every 15 to 30 minutes, about
+   2,900 builds a month in place of 30: past the private repository's Actions minutes, roughly $9 a
+   month of CloudFront invalidations beyond the free 1,000, and a stale warning whenever a build fails.
+3. A scheduled job that writes one small file the pages read: new AWS pieces, the same robots question,
+   and a file that can go stale unseen.
+
+Part 1's link to the National Weather Service forecast for the station's coordinates already leads to
+any advisory in force, costs nothing and cannot go stale. The recommendation is to stop there.
+
+**Reversible.** Yes: both are switches. Removing the feature is `flood.py`, `floodcheck.py`, the three
+partials, `copy/flood.json`, `data/flood.json` with its DATA.md line, `scripts/refresh_flood.py`, the
+includes in the station and privacy templates and the flags.
+
+**For the app:** nothing changes. The app shows predictions only.
+
+## 0082: A tide clock page, and each station's answer, measured; on in the publish workflow (owner, 2026-12-17)
+
+**Status: on. On 2026-12-17 the owner said to start, and the same day approved the wording, so
+`publish.yml` passes `--tide-clock` to the build and to `check_site.py`. The build's own default stays off.**
+
+**Why.** Google's Keyword Planner puts "tide clock" at 1K to 10K US searches a month (read 2026-12-17,
+for December 2025 to November 2026). The questions Google suggests with it are ones this site's engine
+can answer for each station: "do tide clocks work on the west coast", "do tide clocks work in the gulf
+of mexico", "are tide clocks accurate", "how to set a tide clock", "tide clock online". Nothing on the
+site answered them.
+
+**What a tide clock is.** A clock with one hand that goes around once every 12 hours 25 minutes 14
+seconds, half a mean lunar day (44,714 seconds), and points to "high tide" once a turn. It assumes high
+tides that far apart, every time.
+
+**The measurement (`src/tidehours/tideclock.py`).** For each of the 1,232 harmonic stations, the
+engine's own predicted highs for 2027 (the UTC year, plus a day each side). For each UTC month the
+clock is set to the setting that fits that month's predicted highs best: their circular mean on the
+clock's cycle. Then each of the clock's high-tide moments in the month is compared with the nearest
+predicted high, and counted when it is within 30 minutes and when it is within 60. That is 704 to 707
+clock highs a station, 705 at most of them. No station had a month without a predicted high.
+
+This is the best case for the clock. A real one is set once, at one high tide, so a real one does no
+better than this.
+
+**The verdict** is from the percent of clock highs within an hour of a predicted high, as a whole
+percent, the number the page shows, so the number and the label never disagree (as 0014):
+
+- 90 and up: "keeps close".
+- 70 to 89: "rough guide".
+- 50 to 69: "often more than an hour off".
+- under 50: "does not follow the tide".
+
+These cut-offs are the site's own, not NOAA's. For scale: a clock pointing at random would be within an
+hour of one of two daily highs about 16% of the time (4 hours of each 24 hours 50 minutes). The lowest
+stations measure 14%.
+
+**Results, computed 2026-12-17 from the committed `stations.json`.** Of the 1,232 stations: 470 keep
+close, 302 rough guide, 149 often more than an hour off, 311 do not follow the tide. By the home
+page's groups of states (0040), the percent within an hour at the lowest station, the middle station
+(the median) and the highest:
+
+| Group | Stations | Lowest | Middle | Highest | Close | Rough | Often off | Does not follow |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Atlantic coast, ME to FL | 592 | 14 | 96 | 100 | 429 | 48 | 43 | 72 |
+| Gulf Coast, FL to TX | 364 | 14 | 40 | 100 | 74 | 26 | 40 | 224 |
+| Pacific coast, WA, OR, CA | 149 | 25 | 66 | 100 | 10 | 49 | 68 | 22 |
+| Alaska | 260 | 16 | 77 | 100 | 29 | 175 | 26 | 30 |
+| Hawaii and the Pacific islands | 18 | 34 | 68.5 | 97 | 1 | 7 | 7 | 3 |
+| Caribbean (PR, VI) | 59 | 17 | 47 | 89 | 0 | 23 | 5 | 31 |
+
+Florida's 211 stations are in both the Atlantic and the Gulf group, as on the home page, so the groups
+add up to more than 1,232. One station has no state and is in no group. No station in Alabama (19
+stations, highest 43), Mississippi (15, highest 45), Louisiana (50, highest 46) or Texas (69, highest
+40) reaches 50.
+
+Named stations, percent within an hour: Boston 99, Newport, RI 100, New York (The Battery) 94,
+Charleston (Customhouse Wharf), SC 94, Wilmington, NC 90, Key West 76, Honolulu 76, San Diego
+(Broadway) 66, San Francisco (Golden Gate) 63, Monterey 59, Seattle 56, Pensacola 43, Galveston
+(Galveston Channel) 32.
+
+By type of tide (0014), lowest, middle and highest: semidiurnal 69, 98, 100; mixed, mainly semidiurnal
+32, 78, 100; mixed, mainly diurnal 16, 30, 88; diurnal 14, 32, 49. So the type of tide does not settle
+it by itself: a mixed, mainly semidiurnal station can be at 32 or at 100. That is why each station is
+measured.
+
+**Data.** The counts are committed in `src/tidehours/data/tideclock.json` (schema 1): the year, the
+cycle in seconds, the date computed, the SHA-256 of the `stations.json` it came from, and for each
+station three numbers: clock highs, within 30 minutes, within 60. `scripts/refresh_tide_clock.py`
+writes it with no network, in about 35 seconds (measured), and docs/DATA.md records its hash. It is not
+computed in the daily build: that would add about 35 seconds to a build of about 9. A test recomputes
+a sample of stations from the raw constants and fails if the file was computed from another
+`stations.json`.
+
+The 2,024 subordinate stations have no constants of their own. Their highs are the reference station's
+moved by a fixed number of minutes, so a subordinate page shows its reference station's measurement
+and says so.
+
+**On the site, with `--tide-clock`** (`Config.tide_clock`, off by default; `--tide-clock-data` names
+another file, for tests):
+
+- `/tide-clock/`: the answer by coast first, then a table of every state with a measured station
+  (stations measured, the middle station's percent, the lowest and the highest, the verdict), what a
+  tide clock is, how to set one, and how it was measured. In a state's row the middle of an even
+  number of stations is the lower of the two, so the row's percent is always one station's. English
+  pages get a footer link, "Do tide clocks work here?".
+- Each station page: a section "Does a tide clock work at {place}?" with the verdict sentence and both
+  percents, and a clock face.
+- The clock face is a dial whose hand the page's script places between the last and the next
+  predicted high or low already on the page. The build adds one more time in `data-before`, the last
+  high or low before the page's first day (looked for in the 36 hours before it), so the hand has
+  somewhere to be before the day's first tide. The script never computes a tide (as 0038) and fetches
+  nothing. The face is hidden in the HTML and shown only when the reader's clock is between a high
+  and a low that are on the page: absence never renders as a value.
+- The face differs from a real tide clock on purpose. It follows the predictions, not a fixed 12 hour
+  25 minute cycle, and the page says so.
+
+The measurement is of predictions against a fixed cycle. It says nothing about observed water, and
+the pages keep saying what every page says: predictions, not observations, not for navigation, not a
+NOAA product.
+
+**Relation to earlier decisions.** 0002 (build time, not the browser) is unchanged in substance: like
+0038, the script only reads the times the build wrote. 0016 left a tide clock out of the Amazon links
+because the king-tide stations are mixed tides and the page could not stand behind the claim. This
+entry measures exactly that. It adds no Amazon link. Whether the hub links to clocks, only for coasts
+where they keep close, is a separate owner decision and is not taken here.
+
+**Checked.** `scripts/check_site.py` (`src/tidehours/tideclockcheck.py`) checks that every station
+page shows exactly its measured verdict and percents, or none; the hub's rows; the footer link; and
+that nothing of the feature appears with the switch off. The tests include negative controls, and the
+clock face is tested by running the shipped script under Node.
+
+**Stop rules** (the owner's plan, `growth/tide-clock-plan-2026-12-17.md` in the portfolio's
+`_agent-tools`). Read Search Console 8 weeks after the pages are indexed. No more page types if the
+tide clock pages together have under 500 impressions in 28 days or none ranks better than position
+30.
+
+**Reversible.** Yes: take `--tide-clock` out of both commands in `publish.yml`.
+
+**For the app:** nothing changes. The app does not show a tide clock or this measurement.
+
+## 0083: Three drawings on the About page, computed (owner, 2026-12-17)
+
+The About page explained the method in words only. The owner asked for
+graphics on it on 2026-12-17.
+
+**What.** Three drawings, each the engine's own numbers for a fixed day
+(San Francisco, 2026-11-10 and 11), so the page is the same from build to
+build and its sitemap lastmod does not move:
+
+- **A tide as a sum of waves**, in The method: San Francisco's four
+  largest constituents by the year's amplitude (M2, K1, O1, S2), each drawn
+  alone, and the sum of all 33, over two days. `aboutfigs.contributions`
+  gives each constituent's part; a test holds their sum plus the mean level
+  to `HarmonicPredictor.heights` within 1e-9 ft, and fails without the
+  largest one.
+- **A subordinate station**, after it: San Francisco's highs and lows for
+  one day and the same ones at Napa (station 9415623) after NOAA's
+  corrections, 2 h 5 min and 2 h 37 min later, highs times 1.22 and lows
+  times 0.9. A test holds the moved points to `SubordinatePredictor`'s own.
+- **A station page's chart with a key**, in How to read a tide page: the
+  chart `station_day` draws for that day, unchanged, and a key for the
+  dots, the datum line and the shading.
+
+**How.** `src/tidehours/aboutfigs.py`, inline SVG with the chart classes
+and color tokens already in `style.css`; no image file, no script, nothing
+fetched. No drawing has text in it, as on the station charts (axe cannot
+measure text over a drawing): the words are an HTML key and a caption, the
+caption says what the drawing shows with its numbers, and the SVG is
+hidden from assistive technology. `Catalog.constituent_names` is new, for
+the names in the predictor's order.
+
+**For the app:** none; display only, the method is unchanged.
+
+**Reversible.** Yes: remove the three figures from `about.html.jinja`.
+
+## 0087: A year page for each station with a 2027 book or calendar; on in the publish workflow (owner, 2026-12-19)
+
+**Status: on. On 2026-12-19 the owner approved the wording as built and confirmed that two tides a
+month fits the rule that the 7-day table stays in the app, so `publish.yml` passes `--year-pages` to
+the build and to `check_site.py`. The build's own default stays off.**
+
+**Why.** The page that converts best is `/tide-calendars/` (8 clicks in 106 impressions in the 28 days
+to 2026-11-29), and its queries are "2027 tide chart", "2027 tide tables" and "tide 2027". Station pages
+answer "tides today" and sit at positions 17 to 60, behind NOAA and the big tide sites. A page per town
+for the coming year meets the "<town> tide chart 2027" and "<town> tides 2027" searches, and is the
+page from which a printed table or calendar for that town is the natural next step.
+
+**What it shows.** For each month of 2027: the highest high tide and the lowest low tide, with the
+date, the minute and the height, and the dates of the month's full and new moons in the station's own
+time zone. Above the table, the year's highest and lowest. Below it, a short paragraph on spring and
+neap tides, then the station page's own book sentences, Amazon's disclosure and calendar sentence,
+word for word (0030, 0035, 0076), and the closing notes every page carries. It never shows a day's or a
+week's table: every day of the year is what the book and the calendar are for, and the 7-day table is
+the app's (0001). Twenty-four tides a year do not replace either.
+
+**Which stations.** An indexable station whose page links to a book or a calendar for 2027: 61 in a
+full build. A twin's page is noindex (0033), so it gets none. Posters, tide rings and the made-to-order
+calendar do not make a year page; a year page carries no sentence for them.
+
+**How the months are found.** One call to the station's predictor over the station's local year,
+stands removed as on every page (0004), each event filed under its local date's month. A month with no
+high or no low says so in words. `yearcheck.py` (run by `check_site.py --year-pages`) finds each month
+again with its own predictor call per local month, so a month boundary handled differently would show;
+`tests/test_year_pages.py` finds three months again from the same days a station page computes. With
+the switch off, `check_site.py` fails a build that has a year page or a link to one.
+
+**The year** is fixed (`yearpage.YEAR`, 2027), as the moon page's and the tide clock's are (0069,
+0082): a new year is an edit to the constant, never the clock. The books and calendars leave the
+station pages on January 1, 2028 (0030, 0035), and the year pages with them. Before then, the 2028
+products and a change of the constant should land together.
+
+**Wording.** Everything on the page that is not a book or calendar sentence is new; the owner
+approved it as built on 2026-12-19: the title ("<place> tides 2027: highest and lowest each month", shorter forms when
+it does not fit in 60 characters), the description, the heading, the lead, the year's sentence, the
+spring tides paragraph and the station page's link ("<place> tides in 2027: the highest and lowest
+tide of each month").
+
+**For the app:** none; display only, the method is unchanged.
+
+**Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
+
+## 0088: Titles and descriptions that carry the searched words, and a link to Lake Notice on the 21 stations that share a water with it (owner, 2026-12-19)
+
+**Why.** Search Console, United States, 2026-11-21 to 12-18: 71 clicks from
+8,947 impressions at average position 27.6. The rows that name a page and a
+query (3,960 impressions; Google withholds the rest) show the words the
+station, state and region pages are found for:
+
+| Page group | Pages with impressions | Impressions | Clicks | Position | "tides" | "tide chart" | "high tide" | "tide schedule" | "tide times" |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Station pages | 308 | 1,350 | 1 | 61.9 | 390 | 363 | 200 | 85 | 12 |
+| State pages | 19 | 1,297 | 2 | 56.3 | 351 | 280 | 248 | 173 | 24 |
+| Region pages | 51 | 541 | 0 | 52.1 | 147 | 127 | 88 | 70 | 11 |
+
+"Tide chart" is searched most after "tides", and "tide schedule" far more
+than "tide times", the words the state and region titles used. On 2026-12-19
+the owner chose to rewrite titles and descriptions for the pages with the
+most impressions and fewest clicks, and to link her sites to each other
+where the place matches.
+
+**What changed.**
+
+- **Station titles** (1,475 of 3,256 pages). A name too long for "NAME
+  tides today: high and low tide chart" now takes "NAME tides today: tide
+  chart" (names of 24 to 36 characters) where it took "NAME tides today:
+  high and low" or "NAME tides today". The page has the chart. The first
+  tier, the two shortest and every description are as they were (0020,
+  0032).
+- **State titles** (29 pages). "STATE tides today: tide charts for N
+  stations", was "tide times at N stations". The page lists every station
+  and each links to its chart; the description (0066) is unchanged.
+- **Region titles** (319 of 370 pages). "PLACE tides today: tide schedule",
+  was "tide times": a region page lists every station's highs and lows for
+  the day (0039). A page with no day lists names only (`hub_day`), so it
+  keeps "tide times", as does a name too long for "tide schedule".
+- **Region descriptions** (350 of 370 pages). "PLACE tide schedule for Dec 19: high
+  and low tide times at N NOAA stations. Each place links to its tide chart
+  and the next day's tides.", then without "and the next day's tides", then
+  the first sentence alone, the longest that fits in 155 characters. Dated,
+  like the station and state descriptions, so it is true whenever it is
+  read. A region with one station, or with no day, keeps the wording of
+  2026-11-15.
+- **Lake Notice links** (21 station pages). lakenotice.com has a page for
+  each water in California's toxic-algae records and New York's bloom
+  history. `copy/sister_links.json` lists the tide stations on twelve of
+  those waters, by hand: Monterey Bay, Mission Bay, Carquinez Strait, Napa
+  River, Sonoma Creek, False River, Three Mile Slough, Old River, Middle
+  River, Grant Line Canal, Eel River and the Lower Hudson River. An entry
+  counts only while the station's display name is the one it is pinned to
+  and the water's name is in the station's name or its NOAA region
+  (`sister.for_station`), so Sausalito does not link to Richardson Bay, nor
+  an Oakland station to "San Francisco Bay (Alameda County)". The page
+  carries one sentence, "Also from the maker of Tide Hours: WATER toxic
+  algae advisories on Lake Notice." (New York: "algae bloom history"), with
+  one plain link, after every book, calendar and print sentence and every
+  other section, before "What these numbers are". All twelve pages answered
+  200 on 2026-12-19. `sister.problems`, run by `check_site`, fails the build
+  if a listed page lacks its sentence, the sentence differs, or any other
+  page links to lakenotice.com.
+
+**Not changed, and why.** The king-tide pages: 351 of their 457 impressions
+are in the top ten and their titles were set on 2026-11-29 and 12-17 (0045,
+0067); they give the dates, which answers "when is the next king tide" on
+the results page. The home page, the tide gifts page and the tide calendars
+page: pull requests 84 and 86 hold their titles. The moon calendar page
+(position 69) and the tide clock page (another branch holds 0085). No link
+to trouttruck.com: its waters are stocked lakes, ponds and streams, and the
+Great Lakes, where NOAA predicts no tides, so no tide station shares a
+place with one.
+
+**What a title cannot do.** 82 percent of the station pages' impressions
+and 77 percent of the state pages' are at position 51 or lower, where no
+title is read. These words are for ranking as much as for clicks; the year
+pages (0087) and links from other sites are what move position.
+
+**For the app:** none.
+
+**Reversible.** Yes: remove the second entry of `TITLE_TIERS`, restore the
+two `*_TITLE_TIERS` lines and the region template's description, and empty
+`links` in `copy/sister_links.json`.
+
+## 0092: Nineteen stations' time zones corrected to the law's zone lines (agent, 2026-12-20)
+
+**What was wrong.** A station's zone comes from NOAA's offset (`timezonecorr`) in the app's bundle.
+For 19 stations that offset puts the station on the wrong side of a zone line, so every time on the
+page (tides, sun, moon, the next-tide script) was an hour off for the place, under the wrong zone's
+name. Okaloosa Island, for example, showed Eastern time; Fort Walton Beach keeps Central time.
+
+**The fix.** `catalog.TZ_CORRECTIONS` gives each of them the zone 49 CFR Part 71 sets:
+
+- Eastern, east of Florida's line (71.5(f): the Apalachicola River, the Jackson River, the
+  Intracoastal Waterway and the west line of Gulf County): Indian Rocks Beach (Coastal) 8726601,
+  Dog Island 8728408, St. George Island Northeast End 8728486 and Sikes Cut 8728669, White Beach
+  8728694.
+- Central, west of it: Deer Point Lake 8729082, Sulphur Point 8729142, Okaloosa Island 8729547,
+  Navarre 8729717; and Sabine Pass, Texas, 8770570 (NOAA's own record says CST with a -5 offset).
+- Alaska time (71.11), east of 169 degrees 30 minutes west: Blue Fiord 9454818, Chowiet Island
+  9458519, Nikolski 9462450, Rootok Island 9462723.
+- Hawaii-Aleutian time (71.12), Aleutian Islands west of that line: Yunaska Island 9462144 and
+  9462161, Chuginadak Island 9462239, Herbert Island TWC2223, Amukta Island TWC2229.
+
+The Pribilofs, St. Matthew and St. Lawrence Island lie west of the line but are not Aleutian
+Islands, so they keep Alaska time, as the catalog already had them. Five Florida stations on the
+line itself (Huckleberry Landing, Lake Wimico, White City ICWW, Overstreet, the Apalachicola River
+railroad bridge) are left as NOAA has them. `tests/test_station_zones.py` checks the 19 and the
+rules by coordinates for the Gulf states, Florida away from the line, and Alaska.
+
+Pensacola Bay's hub page was the tests' example of a region in two zones only because Navarre
+was wrongly Eastern; it is now all Central, so `test_hubs.py` and `test_today.py` use NOAA's
+"Gulf Coast-cont." (Okaloosa Island, Central, to Cedar Key, Eastern) instead.
+
+**NOAA's checks did not catch it.** NOAA's predictions in local time use the same offset, so a
+comparison in local time agrees with the wrong zone. The golden tests compare in GMT.
+
+**For the app:** the same corrections belong in `pipeline/states.py` `TZ_CORRECTIONS`; until then
+the app's bundle carries the same wrong zones for these 19 stations.
+
+**Reversible.** Yes: remove the entries.

@@ -1,0 +1,26 @@
+{#- Does a tide clock work here (docs/DECISIONS.md 0082): the station's own
+    measurement, or its reference station's, from data/tideclock.json. The
+    clock face is hidden as built; the script (_tide_clock_script) places
+    the hand from the highs and lows on this page and shows it, and only
+    when the reader's clock is between two of them. -#}
+{% set m = tide_clock.measured %}
+<section class="tide-clock" aria-labelledby="clock" data-tide-clock="{{ m.verdict.key }}" data-within="{{ m.percent_60 }} {{ m.percent_30 }}"{% if tide_clock.at_reference %} data-at-reference{% endif %}>
+  <h2 id="clock">Does a tide clock work at {{ place }}?</h2>
+  <p><strong>{{ m.verdict.short }}</strong> A tide clock has one hand that goes around every 12 hours 25 minutes and points to high tide once a turn. Run against {% if tide_clock.at_reference %}the predicted high tides for {{ clock_year }} at {{ reference.display_name if reference else "station " ~ station.reference_id }}, the station NOAA predicts this one from{% else %}this station's predicted high tides for {{ clock_year }}{% endif %}, and set as well as it can be each month, it points to high tide within an hour of a predicted high {{ m.percent_60 }}% of the time, and within half an hour {{ m.percent_30 }}% of the time.{% if tide_clock.at_reference %} This station's highs are that station's, moved by a fixed number of minutes, so the answer is the same here.{% endif %}</p>
+  <p>To set a tide clock here, turn its hand to high tide at one of the predicted high tides above. <a href="/tide-clock/">Tide clocks by state, and how this was measured</a>.</p>
+  <figure class="clock-face" id="tide-clock" hidden{% if clock_before %} data-before="{{ clock_before }}"{% endif %} data-high="{until} until the next predicted high tide." data-low="{until} until the next predicted low tide.">
+    <svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true" focusable="false">
+      <circle class="cf-rim" cx="100" cy="100" r="92"/>
+      <g class="cf-ticks">
+        {% for i in range(12) %}<line x1="100" y1="{{ 14 if i % 6 == 0 else 18 }}" x2="100" y2="26" transform="rotate({{ i * 30 }} 100 100)"/>{% endfor %}
+      </g>
+      <text class="cf-label" x="100" y="46" text-anchor="middle">High</text>
+      <text class="cf-label" x="100" y="164" text-anchor="middle">Low</text>
+      <text class="cf-side" x="150" y="104" text-anchor="middle">falling</text>
+      <text class="cf-side" x="50" y="104" text-anchor="middle">rising</text>
+      <line class="cf-hand" id="tide-clock-hand" x1="100" y1="108" x2="100" y2="34"/>
+      <circle class="cf-hub" cx="100" cy="100" r="5"/>
+    </svg>
+    <figcaption><span id="tide-clock-text"></span> This dial follows the predicted highs and lows on this page, so its hand does not turn at a tide clock's fixed speed.</figcaption>
+  </figure>
+</section>

@@ -1,10 +1,17 @@
 {
   "booklets": {
-    "8410140": {
-      "asin": "B0HRP6Z64Q",
-      "year": 2027,
-      "title": "2027 Tide Tables: Maine Coast"
-    },
+    "8410140": [
+      {
+        "asin": "B0HRP6Z64Q",
+        "year": 2027,
+        "title": "2027 Tide Tables: Maine Coast"
+      },
+      {
+        "asin": "B0HT7YV4N8",
+        "year": 2027,
+        "title": "2027 Tide Tables: Eastport"
+      }
+    ],
     "8413320": [
       {
         "asin": "B0HRK68249",
@@ -74,15 +81,220 @@
         "title": "2027 Tide Tables: Massachusetts"
       }
     ],
-    "9414131": {
-      "asin": "B0HRJ4XF7W",
+    "8533615": {
+      "asin": "B0HT7QZKP9",
       "year": 2027,
-      "title": "2027 Tide Tables: Half Moon Bay"
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "8534720": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "8536110": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "8557380": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "8558690": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "8570283": {
+      "asin": "B0HT7QZKP9",
+      "year": 2027,
+      "title": "2027 Tide Tables: New Jersey, Delaware and Maryland"
+    },
+    "8651370": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
+    "8656590": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
+    "8658163": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
+    "8659897": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
+    "8661070": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
+    "8665530": {
+      "asin": "B0HV2V8NMK",
+      "year": 2027,
+      "title": "2027 Tide Tables: North and South Carolina Coast"
+    },
+    "8670870": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "8677344": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "8720030": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "8720587": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "8721164": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "8721649": {
+      "asin": "B0HSKSRJFT",
+      "year": 2027,
+      "title": "2027 Tide Tables: Georgia and Florida Atlantic Coast"
+    },
+    "9410079": {
+      "asin": "B0HV3Y2Q7D",
+      "year": 2027,
+      "title": "2027 Tide Tables: Southern California Coast"
+    },
+    "9410230": [
+      {
+        "asin": "B0HSLY6MC8",
+        "year": 2027,
+        "title": "2027 Tide Tables: La Jolla"
+      },
+      {
+        "asin": "B0HV3Y2Q7D",
+        "year": 2027,
+        "title": "2027 Tide Tables: Southern California Coast"
+      }
+    ],
+    "9410580": {
+      "asin": "B0HV3Y2Q7D",
+      "year": 2027,
+      "title": "2027 Tide Tables: Southern California Coast"
+    },
+    "9410660": {
+      "asin": "B0HV3Y2Q7D",
+      "year": 2027,
+      "title": "2027 Tide Tables: Southern California Coast"
+    },
+    "9410840": {
+      "asin": "B0HV3Y2Q7D",
+      "year": 2027,
+      "title": "2027 Tide Tables: Southern California Coast"
+    },
+    "9411399": {
+      "asin": "B0HV3Y2Q7D",
+      "year": 2027,
+      "title": "2027 Tide Tables: Southern California Coast"
+    },
+    "9413450": [
+      {
+        "asin": "B0HSLZ5HM3",
+        "year": 2027,
+        "title": "2027 Tide Tables: Monterey"
+      },
+      {
+        "asin": "B0HSKQZKBP",
+        "year": 2027,
+        "title": "2027 Tide Tables: Northern California Coast"
+      }
+    ],
+    "9414131": [
+      {
+        "asin": "B0HRJ4XF7W",
+        "year": 2027,
+        "title": "2027 Tide Tables: Half Moon Bay"
+      },
+      {
+        "asin": "B0HSKQZKBP",
+        "year": 2027,
+        "title": "2027 Tide Tables: Northern California Coast"
+      }
+    ],
+    "9415020": [
+      {
+        "asin": "B0HWGJWYFL",
+        "year": 2027,
+        "title": "2027 Tide Tables: Point Reyes"
+      },
+      {
+        "asin": "B0HSKQZKBP",
+        "year": 2027,
+        "title": "2027 Tide Tables: Northern California Coast"
+      }
+    ],
+    "9417426": {
+      "asin": "B0HSKQZKBP",
+      "year": 2027,
+      "title": "2027 Tide Tables: Northern California Coast"
+    },
+    "9418767": {
+      "asin": "B0HSKQZKBP",
+      "year": 2027,
+      "title": "2027 Tide Tables: Northern California Coast"
+    },
+    "9419750": [
+      {
+        "asin": "B0HWH6MF68",
+        "year": 2027,
+        "title": "2027 Tide Tables: Crescent City, California"
+      },
+      {
+        "asin": "B0HSKQZKBP",
+        "year": 2027,
+        "title": "2027 Tide Tables: Northern California Coast"
+      }
+    ],
+    "9431011": {
+      "asin": "B0HVY29WCY",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon Coast"
+    },
+    "9431647": {
+      "asin": "B0HVY29WCY",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon Coast"
+    },
+    "9432780": {
+      "asin": "B0HVY29WCY",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon Coast"
+    },
+    "9434098": {
+      "asin": "B0HVY29WCY",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon Coast"
     },
     "9435380": {
       "asin": "B0HRTYK4FR",
       "year": 2027,
       "title": "2027 Tide Tables: Washington and Oregon Coast"
+    },
+    "9435827": {
+      "asin": "B0HVY29WCY",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon Coast"
     },
     "9437540": [
       {
@@ -96,16 +308,28 @@
         "title": "2027 Tide Tables: Washington and Oregon Coast"
       }
     ],
+    "9439040": {
+      "asin": "B0HVY29WCY",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon Coast"
+    },
     "9440581": {
       "asin": "B0HRTYK4FR",
       "year": 2027,
       "title": "2027 Tide Tables: Washington and Oregon Coast"
     },
-    "9441102": {
-      "asin": "B0HRTYK4FR",
-      "year": 2027,
-      "title": "2027 Tide Tables: Washington and Oregon Coast"
-    },
+    "9441102": [
+      {
+        "asin": "B0HRTYK4FR",
+        "year": 2027,
+        "title": "2027 Tide Tables: Washington and Oregon Coast"
+      },
+      {
+        "asin": "B0HT7J5TP1",
+        "year": 2027,
+        "title": "2027 Tide Tables: Westport"
+      }
+    ],
     "9442396": {
       "asin": "B0HRTYK4FR",
       "year": 2027,

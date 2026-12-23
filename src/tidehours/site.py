@@ -20,16 +20,21 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from jinja2 import Environment, PackageLoader, StrictUndefined, Template, select_autoescape
 
 from . import (
+    aboutfigs,
     affiliate,
     booklets,
     calendars,
+    custom,
+    flood,
     gifts,
     indexnow,
+    kingfeeds,
     kingtides,
     ktformat,
     llms,
@@ -39,10 +44,13 @@ from . import (
     printshop,
     rings,
     schema,
+    sister,
     subordinate,
+    tideclock,
+    yearpage,
 )
 from .catalog import DATA_DIR, STATE_NAMES, Catalog, Station, tidy_name
-from .days import Day, feet, local_today, long_date, short_date, station_day
+from .days import Day, feet, local_midnight, local_today, long_date, short_date, station_day
 from .engine import Offsets
 from .zones import UNKNOWN as ZONE_UNKNOWN
 from .zones import label as zone_label
@@ -108,10 +116,12 @@ def slug(text: str) -> str:
 # A station page's <title> (and og:title): the longest of these that fits in
 # TITLE_MAX characters, else the shortest (docs/DECISIONS.md 0020). The words
 # follow what people search for: the place, then "tides", "today", "high and
-# low" and "tide chart" (0032).
+# low" and "tide chart" (0032). A name too long for the first keeps "tide
+# chart", the words searched most after "tides", before "high and low" (0088).
 TITLE_MAX = 60
 TITLE_TIERS = (
     "{} tides today: high and low tide chart",
+    "{} tides today: tide chart",
     "{} tides today: high and low",
     "{} tides today",
     "{} tides",
@@ -156,8 +166,12 @@ def place_name(station: Station, names: dict[str, dict[str, str]]) -> str:
     return station.display_name
 
 
-STATE_TITLE_TIERS = ("{} tides today: tide times at {} stations", "{} tides today: {} stations", "{} tides")
-REGION_TITLE_TIERS = ("{} tides today: tide times", "{} tides today", "{} tides")
+# A state page links each station's tide chart; a region page lists every
+# station's highs and lows for the day, which is the "tide schedule" people
+# search a region for (docs/DECISIONS.md 0088).
+STATE_TITLE_TIERS = ("{} tides today: tide charts for {} stations", "{} tides today: {} stations", "{} tides")
+REGION_TITLE_TIERS = ("{} tides today: tide schedule", "{} tides today: tide times", "{} tides today", "{} tides")
+REGION_TITLE_TIERS_UNDATED = REGION_TITLE_TIERS[1:]
 
 
 def state_title(state: State) -> str:
@@ -175,8 +189,29 @@ def region_place(region: Region, state: State) -> str:
     return f"{region.name}, {state.name}"
 
 
-def region_title(region: Region, state: State) -> str:
-    return fit(REGION_TITLE_TIERS, region_place(region, state))
+def region_title(region: Region, state: State, hub_date: dt.date | None) -> str:
+    """ "tide schedule" only on a page that lists its stations' times: one
+    with no day (hub_day) shows names only and keeps "tide times" (0088)."""
+    return fit(REGION_TITLE_TIERS if hub_date else REGION_TITLE_TIERS_UNDATED, region_place(region, state))
+
+
+def region_description(region: Region, state: State, hub_date: dt.date | None) -> str:
+    """A region page's meta description (0088). With a day, what the page
+    lists, dated so the text is true whenever it is read: the highs and lows
+    at each of its stations. Without one, with a single station, or when
+    even the shortest form is too long, the description the page had before."""
+    place, count = region_place(region, state), len(region.stations)
+    stations = f"each of {count} NOAA tide stations" if count != 1 else "1 NOAA tide station"
+    before = f"Today's high and low tide times and a tide chart for {stations} in {place}."
+    if hub_date is None or count == 1:
+        return before
+    lead = f"{place} tide schedule for {short_date(hub_date)}: high and low tide times at {count} NOAA stations."
+    tiers = (
+        f"{lead} Each place links to its tide chart and the next day's tides.",
+        f"{lead} Each place links to its tide chart.",
+        lead,
+    )
+    return next((t for t in tiers if len(t) <= DESCRIPTION_MAX), before)
 
 
 # A station page's meta description: the day's highs and lows, today's and
@@ -369,11 +404,38 @@ class Config:
     # default) reads the committed list, copy/gifts.json; a test passes its
     # own (docs/DECISIONS.md 0041).
     gifts_file: Path | None = None
+    # The made-to-order calendar station pages link to. None (the default)
+    # reads the committed file, copy/custom_calendar.json; a test passes its
+    # own (docs/DECISIONS.md 0077).
+    custom_calendar_file: Path | None = None
     # The heading of the list of more places in a station's region. None
     # (the default) reads copy/more_places.json, which is not committed
     # until the owner approves its wording, so the list is off; a test
     # passes its own (docs/DECISIONS.md 0043).
     more_places_file: Path | None = None
+    # The book the tide calendars page names under each state. None (the
+    # default) reads the committed list, copy/state_books.json; a test
+    # passes its own (docs/DECISIONS.md 0075).
+    state_books_file: Path | None = None
+    # The king-tide calendar feeds (kingfeeds.py). False (the default) means
+    # off: no .ics file and no sentence on any page (docs/DECISIONS.md 0081).
+    king_feeds: bool = False
+    # Flood levels on station pages, and the live gauge reading, which
+    # needs them. Both off by default (docs/DECISIONS.md 0079). `flood_file`
+    # None reads the committed data/flood.json; a test passes its own.
+    flood: bool = False
+    live_water: bool = False
+    flood_file: Path | None = None
+    # The tide clock page, and each station page's tide clock section and
+    # clock face. False (the default) means off: none of them, and no link
+    # (docs/DECISIONS.md 0082). `tide_clock_file` None reads the committed
+    # data/tideclock.json; a test passes its own.
+    tide_clock: bool = False
+    tide_clock_file: Path | None = None
+    # A year page for each station whose page links to a book or calendar
+    # for yearpage.YEAR, and the station page's link to it. False (the
+    # default) means off: no page and no link (docs/DECISIONS.md 0087).
+    year_pages: bool = False
 
 
 @dataclass
@@ -694,6 +756,7 @@ def env() -> Environment:
         station_title=station_title,
         state_title=state_title,
         region_title=region_title,
+        region_description=region_description,
         region_place=region_place,
         station_description=station_description,
         fill=ktformat.fill,
@@ -708,6 +771,7 @@ def env() -> Environment:
         zone_label=zone_label,
         zone_unknown=ZONE_UNKNOWN,
         jsonld_dumps=schema.dumps,
+        day_list=yearpage.day_list,
     )
     return e
 
@@ -1158,6 +1222,23 @@ def calendars_shown(
     }
 
 
+def custom_shown(
+    stations: list[Station], cfg: Config, now: dt.datetime, calendar_of: dict[str, calendars.Calendar]
+) -> dict[str, custom.Custom]:
+    """Station id -> the made-to-order calendar its page links to in this
+    build (docs/DECISIONS.md 0077): each station with harmonic constants of
+    its own and no town calendar showing, while the made-to-order calendar's
+    year is not over on the station's own date. Empty when the link is off."""
+    made = custom.load(cfg.custom_calendar_file)
+    if made is None:
+        return {}
+    return {
+        s.id: made
+        for s in stations
+        if custom.shown(made, subordinate=s.is_subordinate, has_calendar=s.id in calendar_of, today=local_today(s, now))
+    }
+
+
 def posters_shown(cat: Catalog, stations: list[Station], cfg: Config, now: dt.datetime) -> dict[str, posters.Poster]:
     """Station id -> the poster its page links to in this build: a listed
     poster whose year is not over on the station's own date
@@ -1184,17 +1265,30 @@ def rings_shown(cat: Catalog, stations: list[Station], cfg: Config, now: dt.date
     return {s.id: r for s in stations if (r := rings.for_station(listed, s.id, local_today(s, now))) is not None}
 
 
+def state_books_shown(cfg: Config, now: dt.datetime) -> dict[str, booklets.Booklet]:
+    """State code -> the book the tide calendars page names under that
+    state in this build: the listed books whose year is not over on the
+    build's own date, UTC (docs/DECISIONS.md 0075)."""
+    today = now.astimezone(dt.UTC).date()
+    listed = booklets.load_states(cfg.state_books_file, cfg.booklets_file, tuple(STATE_NAMES))
+    return {code: b for code, b in listed.items() if booklets.shown(b, today)}
+
+
 def printables_page(
     page: Callable[..., None],
     calendar_of: dict[str, calendars.Calendar],
     poster_of: dict[str, posters.Poster],
     by_id: dict[str, Station],
+    state_book_of: dict[str, booklets.Booklet] | None = None,
+    made: custom.Custom | None = None,
 ) -> None:
     """The list of the calendars and posters this build's station pages
-    link to, when there is one to list (docs/DECISIONS.md 0037)."""
-    listing = printables.block(calendar_of, poster_of, by_id)
+    link to, when there is one to list (docs/DECISIONS.md 0037), with a
+    state's printed tide table under it (0075), and the made-to-order
+    calendar's sentence (`made`, 0077) while a station page carries its own."""
+    listing = printables.block(calendar_of, poster_of, by_id, state_book_of)
     if listing is not None:
-        page(printables.PATH, "printables.html.jinja", listing=listing)
+        page(printables.PATH, "printables.html.jinja", listing=listing, custom_calendar=custom.page_block(made))
 
 
 def gifts_shown(cat: Catalog, stations: list[Station], cfg: Config, now: dt.datetime) -> list[gifts.Gift]:
@@ -1239,6 +1333,92 @@ def gifts_page(page: Callable[..., None], listing: dict[str, Any] | None) -> Non
         page(gifts.PATH, "gifts.html.jinja", gifts_page=listing)
 
 
+def tide_clock_rows(table: tideclock.Table, states: list[State]) -> list[tideclock.StateRow]:
+    """The tide clock page's line for each state with a measured station,
+    by state name (docs/DECISIONS.md 0082)."""
+    rows = []
+    for st in states:
+        ids = [s.id for r in st.regions for s in r.stations] + [s.id for s in st.unregioned]
+        row = tideclock.state_row(table, st.code, st.name, st.path, ids)
+        if row is not None:
+            rows.append(row)
+    return sorted(rows, key=lambda r: (r.code == OTHER, r.name))
+
+
+def tide_clock_page(
+    page: Callable[..., None], table: tideclock.Table | None, states: list[State], stations: list[Station]
+) -> None:
+    """The tide clock page, when the switch is on (docs/DECISIONS.md 0082)."""
+    if table is None:
+        return
+    page(
+        tideclock.PATH,
+        "tide_clock.html.jinja",
+        clock_rows=tide_clock_rows(table, states),
+        clock_year=table.year,
+        clock_count=sum(1 for s in stations if s.id in table.by_id),
+        verdicts=tideclock.VERDICTS,
+    )
+
+
+def tide_clock_station(table: tideclock.Table | None, cat: Catalog, s: Station, first: dt.date) -> dict[str, Any]:
+    """What a station page's tide clock section needs: the measurement it
+    shows, the last tide before the page's first day for the clock face,
+    and the year measured; all None with the switch off (0082)."""
+    if table is None:
+        return {"tide_clock": None, "clock_before": None, "clock_year": None}
+    zone = ZoneInfo(s.tz)
+    return {
+        "tide_clock": tideclock.shown(table, s.id, s.reference_id),
+        "clock_before": tideclock.before(cat.predictor(s.id), local_midnight(first, zone), zone),
+        "clock_year": table.year,
+    }
+
+
+def year_page(
+    cfg: Config, s: Station, books: tuple[booklets.Booklet, ...], calendar: calendars.Calendar | None
+) -> int | None:
+    """The year of the station's year page, or None for no page: with the
+    switch on, an indexable station whose page links to a book or calendar
+    for yearpage.YEAR (docs/DECISIONS.md 0087). The products leave the page
+    when their year is over, and the year page with them."""
+    if not cfg.year_pages or not indexable(s):
+        return None
+    years = {b.year for b in books} | ({calendar.year} if calendar else set())
+    return yearpage.YEAR if yearpage.YEAR in years else None
+
+
+def station_year_page(
+    page: Callable[..., None],
+    cat: Catalog,
+    s: Station,
+    place: str,
+    st: State,
+    region: Region | None,
+    year: int | None,
+    books: tuple[booklets.Booklet, ...],
+    calendar_of: dict[str, calendars.Calendar],
+) -> None:
+    """A station's year page (docs/DECISIONS.md 0087), with its station
+    page's book and calendar sentences; nothing when `year` is None."""
+    if year is None:
+        return
+    computed = yearpage.compute(s, cat.predictor(s.id), year)
+    page(
+        yearpage.path(s.id, year),
+        "station_year.html.jinja",
+        station=s,
+        place=place,
+        state=st,
+        region=region,
+        year=computed,
+        year_title=yearpage.title(place, year),
+        year_description=yearpage.description(place, computed),
+        booklets=booklets.blocks(books),
+        calendar=calendars.block(calendar_of.get(s.id)),
+    )
+
+
 def selected(cat: Catalog, cfg: Config) -> list[Station]:
     """The stations this build makes pages for."""
     return [s for s in cat.stations if cfg.states is None or (s.state or OTHER) in cfg.states]
@@ -1274,10 +1454,19 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     calendar_of = calendars_shown(cat, stations, cfg, now)
     poster_of = posters_shown(cat, stations, cfg, now)
     printed = printables.kind(bool(calendar_of), bool(poster_of))
+    state_book_of = state_books_shown(cfg, now)
+    calendar_books = printed is not None and bool(
+        printables.books(printables.states(calendar_of, poster_of, by_id), state_book_of)
+    )
     shop = printshop.block(cfg.print_shop_url)
     gift_page = gifts_listing(cat, stations, cfg, now)
     rings_of = rings_shown(cat, stations, cfg, now)
+    sister_links = sister.load()
+    custom_of = custom_shown(stations, cfg, now, calendar_of)
     moon_page = moon.block(gifts_shown(cat, stations, cfg, now))
+    gauges, flood_retrieved = flood.load(cfg.flood_file) if cfg.flood else ({}, "")
+    flood_text = flood.copy() if cfg.flood else {}
+    clock_table = tideclock.load(cfg.tide_clock_file) if cfg.tide_clock else None
     base = cfg.base_url if cfg.base_url.endswith("/") else cfg.base_url + "/"
     common: dict[str, Any] = {
         "ui": {lang: kt["copy"][lang]["chrome"] for lang in ("en", "es")},
@@ -1287,9 +1476,13 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "app_store_url": cfg.app_store_url,
         "amazon_links": bool(cfg.amazon_tag),
         "print_shop": shop,
-        "booklet_links": gifts.book_notice(booklets.notice(bool(booklet_of)), gifts.has_books(gift_page)),
+        "booklet_links": gifts.book_notice(
+            booklets.notice(bool(booklet_of)),
+            gifts.has_books(gift_page),
+            printables.page_name(printed) if calendar_books else None,
+        ),
         "shop_links": gifts.shop_notice(
-            printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None, bool(rings_of)
+            printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None, bool(rings_of), bool(custom_of)
         ),
         "printables": printables.link(printed),
         # The state king-tide calendars' Prints section (docs/DECISIONS.md 0051).
@@ -1297,12 +1490,15 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "king_shop_towns": printables.state_lines(calendar_of, poster_of, by_id),
         # The king-tide print sentences inside those Prints sections (0058).
         "king_prints": printshop.king_prints(shop, cat, kt["seasons"]),
+        "king_feeds": kingfeeds.sentences(cfg.king_feeds, base),
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
+        "tide_clock_link": tideclock.LINK if cfg.tide_clock else None,
         "retrieved": cat.retrieved,
         "built": now.astimezone(dt.UTC).date().isoformat(),
         "station_count": len(cat.stations),
         "date_modified": schema.DATE_MODIFIED,
+        "live_water": flood.privacy(flood_text) if cfg.flood and cfg.live_water else None,
     }
     gear = affiliate.block(cfg.amazon_tag)
     region_of: dict[str, tuple[State, Region | None]] = {}
@@ -1347,12 +1543,19 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         home_printables=printables.home(calendar_of),
         **king_common,
     )
-    page("about/", "about.html.jinja")
+    page(
+        "about/",
+        "about.html.jinja",
+        fig_waves=aboutfigs.waves(cat),
+        fig_day=aboutfigs.reading(cat),
+        fig_moved=aboutfigs.moved(cat),
+    )
     page("privacy/", "privacy.html.jinja")
     page("terms/", "terms.html.jinja")
-    printables_page(page, calendar_of, poster_of, by_id)
+    printables_page(page, calendar_of, poster_of, by_id, state_book_of, next(iter(custom_of.values()), None))
     gifts_page(page, gift_page)
     page(moon.PATH, "moon.html.jinja", moon_page=moon_page, schema_nodes=schema.moon_nodes(base, moon.PATH, moon_page))
+    tide_clock_page(page, clock_table, states, stations)
     for lang in ("en", "es"):
         page(
             "king-tides/" if lang == "en" else "es/king-tides/",
@@ -1420,6 +1623,24 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         # A twin's canonical is its reference station's page (DECISIONS 0033).
         twin: dict[str, Any] = {"canonical_path": f"stations/{s.twin_of}/"} if s.twin_of else {}
         close = neighbors(near, s)
+        flood_levels, live = (
+            flood.page_blocks(
+                gauges.get(s.id),
+                station_id=s.id,
+                lat=s.lat,
+                lon=s.lon,
+                days=days,
+                retrieved=flood_retrieved,
+                text=flood_text,
+                live=cfg.live_water,
+            )
+            if cfg.flood
+            else (None, None)
+        )
+        year_of = year_page(cfg, s, booklet_of.get(s.id, ()), calendar_of.get(s.id))
+        station_year_page(
+            page, cat, s, place_name(s, searched), st, region, year_of, booklet_of.get(s.id, ()), calendar_of
+        )
         page(
             f"stations/{s.id}/",
             "station.html.jinja",
@@ -1445,6 +1666,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             king_calendar=king_calendar(season, links.get(s.id)),
             kc=kt["copy"]["en"],
             booklets=booklets.blocks(booklet_of.get(s.id, ())),
+            year_link=yearpage.path(s.id, year_of) if year_of is not None else None,
+            year_of=year_of,
             schema_nodes=schema.station_nodes(
                 s,
                 state_code=st.code,
@@ -1456,8 +1679,13 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
                 built=common["built"],
             ),
             calendar=calendars.block(calendar_of.get(s.id)),
+            custom_calendar=custom.block(custom_of.get(s.id)),
             poster=posters.block(poster_of.get(s.id)),
             rings=rings.block(rings_of.get(s.id)),
+            sister=sister.block(sister_links, sister.for_station(sister_links, s)),
+            flood=flood_levels,
+            live=live,
+            **tide_clock_station(clock_table, cat, s, days[0].date),
             **twin,
         )
     return pages
@@ -1554,6 +1782,7 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
         "printables": printables.link(printed),
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
+        "tide_clock_link": tideclock.LINK if cfg.tide_clock else None,
         "retrieved": cat.retrieved,
         "built": built,
         "station_count": len(cat.stations),
@@ -1579,6 +1808,8 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
     for f in STATIC_FILES:
         shutil.copyfile(STATIC_DIR / f, out / f)
     (out / "lastmod.json").write_text(page_manifest(pages), encoding="utf-8")
+    if cfg.king_feeds:
+        kingfeeds.write(out, cat, king_tide_context(cat), base)
     # The home page's find list (0040), fetched only when someone uses the box.
     (out / "places.json").write_text(places_json(stations, place_names()), encoding="utf-8")
     # The IndexNow ownership file (indexnow.py), served from the domain's

@@ -1,9 +1,11 @@
 """A station page's link to its printed booklet on Amazon (docs/DECISIONS.md
-0030): an empty list leaves no trace; one listed booklet puts one plain link
-on that station's page and nowhere else, with the privacy and terms lines;
+0030): an empty list leaves no trace; one listed booklet puts one link on
+that station's page and nowhere else, with the privacy and terms lines;
 a bad entry is refused; the link leaves when the booklet's year is over; and
-it stays untagged next to the affiliate switch. Negative controls prove each
-new check_site rule can fail, each asserting its sabotage changed the build.
+it carries Tide Hours' Associates tag, with Amazon's disclosure right after
+it, whether or not the affiliate switch is on (0076). Negative controls prove
+each new check_site rule can fail, each asserting its sabotage changed the
+build.
 
 The ASIN below is made up. It lives only in a list a test writes to a
 temporary directory; the committed list holds real ones or none."""
@@ -22,20 +24,25 @@ from typing import Any
 
 import pytest
 
-from tidehours import booklets, catalog, cli
+from tidehours import booklets, calendars, catalog, cli, posters
 
 NOW = "2026-11-01T11:20:00Z"
 STATION = "1630000"  # Apra Harbor, Guam
 OTHER_STATION = "1631428"
 ASIN = "B0TESTTEST"
 TITLE = "2027 Tide Tables: Apra Harbor"
-URL = "https://www.amazon.com/dp/B0TESTTEST"
+BARE = "https://www.amazon.com/dp/B0TESTTEST"
+URL = f"{BARE}?tag=tidehours-20"
 PAGE = f"stations/{STATION}/index.html"
 SENTENCE = "A printed 2027 tide table for this station is sold on Amazon as 2027 Tide Tables: Apra Harbor."
 TAG = "tidehours-20"
-# The committed list, as the owner approved it on 2026-11-16: four booklets
-# and three six-town hardcovers. Station id -> its books, (ASIN, title), in
-# the order its page shows them: its own booklet first.
+REL = "sponsored nofollow noopener"
+DISCLOSURE = '<p class="booklet-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>'
+# The committed list: the owner's seven books of 2026-11-16, and the twelve
+# more that were live on KDP on 2026-12-18 (six booklets and six regional
+# hardcovers). Station id -> its books, (ASIN, title), in the order its page
+# shows them: its own booklet first. A book in two formats is listed once,
+# as its hardcover.
 BAR_HARBOR = ("B0HRK68249", "2027 Tide Tables: Bar Harbor")
 HALF_MOON_BAY = ("B0HRJ4XF7W", "2027 Tide Tables: Half Moon Bay")
 GARIBALDI = ("B0HRT487NL", "2027 Tide Tables: Garibaldi")
@@ -43,8 +50,20 @@ BREWSTER_FLATS = ("B0HRTL7GPY", "2027 Tide Tables: Brewster Flats")
 MAINE = ("B0HRP6Z64Q", "2027 Tide Tables: Maine Coast")
 MASSACHUSETTS = ("B0HRTG9CCK", "2027 Tide Tables: Massachusetts")
 WA_OR = ("B0HRTYK4FR", "2027 Tide Tables: Washington and Oregon Coast")
+POINT_REYES = ("B0HWGJWYFL", "2027 Tide Tables: Point Reyes")
+CRESCENT_CITY = ("B0HWH6MF68", "2027 Tide Tables: Crescent City, California")
+MONTEREY = ("B0HSLZ5HM3", "2027 Tide Tables: Monterey")
+LA_JOLLA = ("B0HSLY6MC8", "2027 Tide Tables: La Jolla")
+WESTPORT = ("B0HT7J5TP1", "2027 Tide Tables: Westport")
+EASTPORT = ("B0HT7YV4N8", "2027 Tide Tables: Eastport")
+OREGON = ("B0HVY29WCY", "2027 Tide Tables: Oregon Coast")
+NORCAL = ("B0HSKQZKBP", "2027 Tide Tables: Northern California Coast")
+SOCAL = ("B0HV3Y2Q7D", "2027 Tide Tables: Southern California Coast")
+CAROLINAS = ("B0HV2V8NMK", "2027 Tide Tables: North and South Carolina Coast")
+NJ_DE_MD = ("B0HT7QZKP9", "2027 Tide Tables: New Jersey, Delaware and Maryland")
+GA_FL = ("B0HSKSRJFT", "2027 Tide Tables: Georgia and Florida Atlantic Coast")
 COMMITTED = {
-    "8410140": (MAINE,),
+    "8410140": (EASTPORT, MAINE),
     "8413320": (BAR_HARBOR, MAINE),
     "8415490": (MAINE,),
     "8418150": (MAINE,),
@@ -56,19 +75,62 @@ COMMITTED = {
     "8446166": (MASSACHUSETTS,),
     "8446493": (MASSACHUSETTS,),
     "8447241": (BREWSTER_FLATS, MASSACHUSETTS),
-    "9414131": (HALF_MOON_BAY,),
+    "8533615": (NJ_DE_MD,),
+    "8534720": (NJ_DE_MD,),
+    "8536110": (NJ_DE_MD,),
+    "8557380": (NJ_DE_MD,),
+    "8558690": (NJ_DE_MD,),
+    "8570283": (NJ_DE_MD,),
+    "8651370": (CAROLINAS,),
+    "8656590": (CAROLINAS,),
+    "8658163": (CAROLINAS,),
+    "8659897": (CAROLINAS,),
+    "8661070": (CAROLINAS,),
+    "8665530": (CAROLINAS,),
+    "8670870": (GA_FL,),
+    "8677344": (GA_FL,),
+    "8720030": (GA_FL,),
+    "8720587": (GA_FL,),
+    "8721164": (GA_FL,),
+    "8721649": (GA_FL,),
+    "9410079": (SOCAL,),
+    "9410230": (LA_JOLLA, SOCAL),
+    "9410580": (SOCAL,),
+    "9410660": (SOCAL,),
+    "9410840": (SOCAL,),
+    "9411399": (SOCAL,),
+    "9413450": (MONTEREY, NORCAL),
+    "9414131": (HALF_MOON_BAY, NORCAL),
+    "9415020": (POINT_REYES, NORCAL),
+    "9417426": (NORCAL,),
+    "9418767": (NORCAL,),
+    "9419750": (CRESCENT_CITY, NORCAL),
+    "9431011": (OREGON,),
+    "9431647": (OREGON,),
+    "9432780": (OREGON,),
+    "9434098": (OREGON,),
     "9435380": (WA_OR,),
+    "9435827": (OREGON,),
     "9437540": (GARIBALDI, WA_OR),
+    "9439040": (OREGON,),
     "9440581": (WA_OR,),
-    "9441102": (WA_OR,),
+    "9441102": (WESTPORT, WA_OR),
     "9442396": (WA_OR,),
     "9446807": (WA_OR,),
 }
-COMMITTED_STATES = "ME,MA,OR,WA,CA"
+COMMITTED_STATES = "ME,MA,OR,WA,CA,NC,SC,NJ,DE,MD,GA,FL"
 PRIVACY = (
     "Some station pages link to a printed tide table for that station, which Tide Hours publishes and sells on "
-    "Amazon. It is a plain link, not an affiliate link, and this site sends nothing to Amazon. The link takes you "
-    "to Amazon, where Amazon's own privacy notice applies."
+    "Amazon. It is an affiliate link: if you buy something after following it, this site earns a commission, and "
+    "it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. The link takes you to "
+    "Amazon, where Amazon's own privacy notice applies."
+)
+# While the tide calendars page also names a state's book (0075).
+PRIVACY_WITH_CALENDARS = (
+    "Some station pages, and the tide calendars and posters page, link to printed tide tables that Tide Hours "
+    "publishes and sells on Amazon. They are affiliate links: if you buy something after following one, this site "
+    "earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. A "
+    "link takes you to Amazon, where Amazon's own privacy notice applies."
 )
 SHOP = "https://www.etsy.com/shop/TideHours"
 AMAZON_A = re.compile(r'<a\b[^>]*href="(https?://[^"]*amazon\.[^"]*)"[^>]*>', re.I)
@@ -179,7 +241,14 @@ def problems(check_site: Any, root: Path, list_file: Path, tag: str = "") -> lis
     """What check_site's main does for Amazon: the pages due a booklet link,
     from the list and each page's own date, then the Amazon rules."""
     want, undated = check_site.booklet_pages(root, booklets.load(list_file))
-    found: list[str] = undated + check_site.check_affiliate(root, pages(root), tag, want)
+    # The tide calendars page's state books (docs/DECISIONS.md 0075), from
+    # the committed lists.
+    cat = catalog.load()
+    cal, more = check_site.calendar_pages(root, calendars.load())
+    pos, most = check_site.poster_pages(root, posters.load())
+    due, last = check_site.state_book_sections(root, cat, booklets.load_states(), cal, pos)
+    found: list[str] = undated + more + most + last
+    found += check_site.check_affiliate(root, pages(root), tag, want, False, due)
     return found
 
 
@@ -204,15 +273,16 @@ def test_the_committed_list_is_the_owners_books() -> None:
         assert station.state in COMMITTED_STATES.split(","), station_id
         for booklet, (asin, _) in zip(books, COMMITTED[station_id], strict=True):
             assert booklet.year == 2027
-            assert booklet.url == f"https://www.amazon.com/dp/{asin}"
+            assert booklet.url == f"https://www.amazon.com/dp/{asin}?tag=tidehours-20"
     # Each hardcover covers six stations; each booklet, one.
     covers: dict[str, int] = {}
     for pairs in COMMITTED.values():
         for asin, _ in pairs:
             covers[asin] = covers.get(asin, 0) + 1
     assert covers == {
-        BAR_HARBOR[0]: 1, HALF_MOON_BAY[0]: 1, GARIBALDI[0]: 1, BREWSTER_FLATS[0]: 1,
-        MAINE[0]: 6, MASSACHUSETTS[0]: 6, WA_OR[0]: 6,
+        BAR_HARBOR[0]: 1, BREWSTER_FLATS[0]: 1, CRESCENT_CITY[0]: 1, EASTPORT[0]: 1, GARIBALDI[0]: 1,
+        HALF_MOON_BAY[0]: 1, LA_JOLLA[0]: 1, MONTEREY[0]: 1, POINT_REYES[0]: 1, WESTPORT[0]: 1,
+        CAROLINAS[0]: 6, GA_FL[0]: 6, MAINE[0]: 6, MASSACHUSETTS[0]: 6, NJ_DE_MD[0]: 6, NORCAL[0]: 6, OREGON[0]: 6, SOCAL[0]: 6, WA_OR[0]: 6,
     }  # fmt: skip
 
 
@@ -228,21 +298,34 @@ def test_the_committed_booklets_show_on_their_own_stations_only(committed: Path,
         for f in committed.rglob("*")
         if f.is_file() and f.suffix in SUFFIXES and AMAZON_A.search(f.read_text(encoding="utf-8"))
     }
+    # Besides the station pages, only the tide calendars page links to a
+    # book: one regional book under each state (docs/DECISIONS.md 0075).
+    state_books = links.pop("tide-calendars/index.html")
+    assert sorted(state_books) == sorted(
+        f"https://www.amazon.com/dp/{b.asin}?tag=tidehours-20"
+        for code, b in booklets.load_states().items()
+        if code in COMMITTED_STATES
+    )
     assert links == {
-        f"stations/{sid}/index.html": [f"https://www.amazon.com/dp/{asin}" for asin, _ in books]
+        f"stations/{sid}/index.html": [f"https://www.amazon.com/dp/{asin}?tag=tidehours-20" for asin, _ in books]
         for sid, books in COMMITTED.items()
     }
     for sid, books in COMMITTED.items():
-        blocks = BLOCK.findall(read(committed, f"stations/{sid}"))
+        html = read(committed, f"stations/{sid}")
+        blocks = BLOCK.findall(html)
         assert len(blocks) == len(books), sid
+        # Amazon's disclosure, once, right after the last book sentence.
+        assert html.count(DISCLOSURE) == 1 and html[html.index(blocks[-1]) + len(blocks[-1]) :].lstrip().startswith(
+            DISCLOSURE
+        ), sid
         for block, (asin, title) in zip(blocks, books, strict=True):
             assert plain(block) == f"A printed 2027 tide table for this station is sold on Amazon as {title}."
             assert block == (
                 f'<p class="booklet" data-booklet="{asin}">A printed 2027 tide table for this station is sold on '
-                f'Amazon as <a href="https://www.amazon.com/dp/{asin}" rel="noopener">{title}</a>.</p>'
+                f'Amazon as <a href="https://www.amazon.com/dp/{asin}?tag=tidehours-20" rel="{REL}">{title}</a>.</p>'
             )
     said = text_of(read(committed, "privacy"))
-    assert PRIVACY in said and said.count("Amazon") == PRIVACY.count("Amazon")
+    assert PRIVACY_WITH_CALENDARS in said and said.count("Amazon") == PRIVACY_WITH_CALENDARS.count("Amazon")
     # The committed calendars and posters link to Etsy, so the terms page
     # names both stores.
     terms = text_of(read(committed, "terms"))
@@ -340,7 +423,7 @@ def test_a_station_the_catalog_does_not_have_stops_the_build(tmp_path: Path) -> 
 
 HARDCOVER_ASIN = "B0TESTHARD"
 HARDCOVER = "2027 Tide Tables: Guam"
-HARDCOVER_URL = f"https://www.amazon.com/dp/{HARDCOVER_ASIN}"
+HARDCOVER_URL = f"https://www.amazon.com/dp/{HARDCOVER_ASIN}?tag=tidehours-20"
 OTHER_PAGE_PATH = f"stations/{OTHER_STATION}/index.html"
 
 
@@ -371,7 +454,7 @@ def test_several_books_show_one_sentence_each_booklet_first(several: Path, sever
         SENTENCE,
         f"A printed 2027 tide table for this station is sold on Amazon as {HARDCOVER}.",
     ]
-    assert f'<a href="{HARDCOVER_URL}" rel="noopener">{HARDCOVER}</a>' in blocks[1]
+    assert f'<a href="{HARDCOVER_URL}" rel="{REL}">{HARDCOVER}</a>' in blocks[1]
     other = BLOCK.findall(read(several, f"stations/{OTHER_STATION}"))
     assert [plain(b) for b in other] == [
         f"A printed 2027 tide table for this station is sold on Amazon as {HARDCOVER}."
@@ -481,11 +564,16 @@ def test_one_booklet_puts_one_link_on_one_page(off: Path, on: Path, listed: Path
     assert len(blocks) == 1
     assert plain(blocks[0]) == SENTENCE
     assert blocks[0].count("<a ") == 1
-    assert f'<a href="{URL}" rel="noopener">{TITLE}</a>' in blocks[0]
-    for unwanted in ("?", "&", "tag=", "/ref", "data-ga", "sponsored", "<img"):
+    assert f'<a href="{URL}" rel="{REL}">{TITLE}</a>' in blocks[0]
+    for unwanted in ("&", "/ref", "data-ga", "<img"):
         assert unwanted not in blocks[0], unwanted
-    # Take the sentence out and the page is the empty-list page, byte for byte.
-    assert html.replace(blocks[0], "") == read(off, f"stations/{STATION}")
+    # Amazon's disclosure, once, right after the sentence (0076).
+    assert html.count(DISCLOSURE) == 1 and html[html.index(blocks[0]) + len(blocks[0]) :].lstrip().startswith(
+        DISCLOSURE
+    )
+    # Take the sentence and the disclosure out and the page is the
+    # empty-list page, byte for byte.
+    assert html.replace(blocks[0], "").replace(DISCLOSURE, "") == read(off, f"stations/{STATION}")
     # After the tide tables and the app line, before the closing notes.
     last_day = html.rindex('<section class="day"')
     assert (
@@ -511,10 +599,12 @@ def test_privacy_and_terms_say_so(on: Path, off: Path) -> None:
     assert 'id="booklets"' in privacy and 'id="booklets"' not in read(off, "privacy")
     said = text_of(privacy)
     assert "sells on Amazon" in said
-    assert "this site sends nothing to Amazon." in said
+    assert "It is an affiliate link" in said and "this site sends nothing to Amazon" not in said
+    assert "As an Amazon Associate I earn from qualifying purchases." in said
     assert "The link takes you to Amazon" in said
     assert AMAZON_A.findall(privacy) == []
-    assert "no accounts, no forms and no ads." in said  # the link is the site's own book, not an ad
+    # A tagged link is not a display ad, as with the king-tide links (0016).
+    assert "no accounts, no forms and no display ads." in said
     terms = text_of(read(on, "terms"))
     assert TERMS_ON in terms and terms.count("Amazon") == 1
 
@@ -588,8 +678,8 @@ def test_with_the_affiliate_switch_on_too(both: Path, listed: Path, check_site: 
     assert check_site.check_print_shop(both, pages(both), SHOP) == []
     assert statement_problems(check_site, both) == []
     station = read(both, f"stations/{STATION}")
-    assert AMAZON_A.findall(station) == [URL]  # still untagged
-    assert TAG not in station and "gear_click" not in station and "As an Amazon Associate" not in station
+    assert AMAZON_A.findall(station) == [URL]  # the book's own tag, as with the switch off
+    assert "gear_click" not in station and station.count("As an Amazon Associate") == 1
     searches = [htmllib.unescape(href) for href in AMAZON_A.findall(read(both, "king-tides"))]
     assert len(searches) == 4 and all(href.endswith(f"&tag={TAG}") for href in searches)
     terms = text_of(read(both, "terms"))
@@ -608,9 +698,10 @@ def test_the_affiliate_switch_alone_is_unchanged(tmp_path: Path, empty: Path, ch
 # Negative controls for check_site
 
 LINK = f'href="{URL}"'
-END_OF_LINK = 'rel="noopener">' + TITLE
+END_OF_LINK = f'rel="{REL}">' + TITLE
 NOT_THE_ADDRESS = f"is not the booklet's address, {URL}"
 MISPLACED = f"{PAGE}: the booklet link is not between the tide tables and the closing notes"
+NO_DISCLOSURE = f"{PAGE}: Amazon's disclosure is not once, word for word, right after the booklet links"
 OTHER_PAGE = f"stations/{OTHER_STATION}/index.html"
 JSON_LD_TYPE = '"@type": "WebPage"'
 Sabotage = Callable[[str, str], str]  # (the file's text, the booklet sentence) -> the file's text, broken
@@ -637,27 +728,49 @@ BROKEN: dict[str, tuple[str, Sabotage, str]] = {
         lambda text, block: text.replace(block, block + block),
         f"{PAGE}: 2 booklet links, exactly 1 expected",
     ),
-    "tagged": (PAGE, swap(LINK, f'href="{URL}?tag={TAG}"'), f"{PAGE}: {URL}?tag={TAG} {NOT_THE_ADDRESS}"),
-    "tracking path": (PAGE, swap(LINK, f'href="{URL}/ref=sr_1_1"'), f"{PAGE}: {URL}/ref=sr_1_1 {NOT_THE_ADDRESS}"),
+    "untagged": (PAGE, swap(LINK, f'href="{BARE}"'), f"{PAGE}: {BARE} {NOT_THE_ADDRESS}"),
+    "another tag": (PAGE, swap(LINK, f'href="{BARE}?tag=other-20"'), f"{PAGE}: {BARE}?tag=other-20 {NOT_THE_ADDRESS}"),
+    "tracking path": (
+        PAGE,
+        swap(LINK, f'href="{BARE}/ref=sr_1_1?tag={TAG}"'),
+        f"{PAGE}: {BARE}/ref=sr_1_1?tag={TAG} {NOT_THE_ADDRESS}",
+    ),
     "another book": (
         PAGE,
         swap(LINK, 'href="https://www.amazon.com/dp/B0OTHERONE"'),
         f"{PAGE}: https://www.amazon.com/dp/B0OTHERONE {NOT_THE_ADDRESS}",
     ),
-    "sponsored rel": (
+    "plain rel": (
         PAGE,
-        swap(END_OF_LINK, 'rel="sponsored nofollow noopener">' + TITLE),
-        f"{PAGE}: {URL} rel is ['nofollow', 'noopener', 'sponsored']",
+        swap(END_OF_LINK, 'rel="noopener">' + TITLE),
+        f"{PAGE}: {URL} rel is ['noopener']",
     ),
     "click event": (
         PAGE,
-        swap(END_OF_LINK, 'rel="noopener" data-ga-event="gear_click">' + TITLE),
+        swap(END_OF_LINK, f'rel="{REL}" data-ga-event="gear_click">' + TITLE),
         f"{PAGE}: the booklet link carries a click event",
     ),
     "second link": (
         PAGE,
         swap(f"{TITLE}</a>.</p>", f'{TITLE}</a>. <a href="/about/">About</a></p>'),
         f"{PAGE}: the booklet sentence has 2 links, exactly 1 expected",
+    ),
+    "no disclosure": (PAGE, swap(DISCLOSURE, ""), NO_DISCLOSURE),
+    "disclosure reworded": (
+        PAGE,
+        swap(DISCLOSURE, DISCLOSURE.replace("qualifying purchases", "purchases")),
+        NO_DISCLOSURE,
+    ),
+    "disclosure twice": (PAGE, swap(DISCLOSURE, DISCLOSURE + DISCLOSURE), NO_DISCLOSURE),
+    "disclosure away from the links": (
+        PAGE,
+        lambda text, block: text.replace(DISCLOSURE, "", 1).replace("</main>", DISCLOSURE + "</main>", 1),
+        NO_DISCLOSURE,
+    ),
+    "disclosure on another station": (
+        OTHER_PAGE,
+        before("</main>", DISCLOSURE),
+        f"{OTHER_PAGE}: a booklet disclosure on a page that is due none",
     ),
     "before the tables": (PAGE, move_before('<section class="day"'), MISPLACED),
     "after the notes": (PAGE, move_before("</main>"), MISPLACED),
@@ -703,7 +816,8 @@ BROKEN: dict[str, tuple[str, Sabotage, str]] = {
 # The same where the affiliate switch is on, which is where a tag is most
 # likely to be added to the booklet link by mistake.
 BROKEN_TAGGED: dict[str, tuple[str, Sabotage, str]] = {
-    "tagged": BROKEN["tagged"],
+    "untagged": BROKEN["untagged"],
+    "another tag": BROKEN["another tag"],
     "extra link": (
         PAGE,
         before("</main>", f'<p><a href="{URL}?tag={TAG}" rel="sponsored">Buy</a></p>'),

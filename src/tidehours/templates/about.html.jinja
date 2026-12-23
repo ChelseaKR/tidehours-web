@@ -11,6 +11,24 @@
     <li><strong>Subordinate stations:</strong> NOAA's method. The reference station's highs and lows are moved by the published minutes and scaled or offset by the published heights. NOAA does not publish a curve for these stations, so the curve here is an estimate between the highs and lows, drawn dashed.</li>
     <li><strong>Stands:</strong> where the water barely moves for an hour or two, the math can find a low and a high less than two hours apart and a few hundredths of a foot apart. NOAA's published tables leave those pairs out, and so does this site.</li>
   </ul>
+  <figure class="about-fig" id="fig-waves">
+    {{ fig_waves.svg|safe }}
+    <ul class="fig-key">
+      {% for w in fig_waves.waves %}
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><line class="{{ w.css }}" x1="1" x2="35" y1="5" y2="5"/></svg> {{ w.name }}: {{ "%.2f"|format(w.amplitude_ft) }} ft each way, once every {{ "%.2f"|format(w.period_hours) }} hours</li>
+      {% endfor %}
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><line class="curve" x1="1" x2="35" y1="5" y2="5"/></svg> The predicted tide: all {{ fig_waves.total }} of the station's constituents added together</li>
+    </ul>
+    <figcaption>A tide as a sum of waves: {{ fig_waves.place }}, {{ fig_waves.first|short_date }} and {{ fig_waves.last|short_date }}, {{ fig_waves.first.year }}, midnight to midnight. The four largest constituents are drawn alone, each a plain wave that never changes its timing. Added to the station's {{ fig_waves.total - fig_waves.waves|length }} smaller ones they make the uneven highs and lows of the heavy line. The dotted line is the station's mean water level; the upright lines are six hours apart.</figcaption>
+  </figure>
+  <figure class="about-fig" id="fig-moved">
+    {{ fig_moved.svg|safe }}
+    <ul class="fig-key">
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><circle class="dot dot-H" cx="12" cy="5" r="4"/><circle class="dot dot-L" cx="24" cy="5" r="4"/></svg> Highs and lows at {{ fig_moved.reference }}, on its predicted curve</li>
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><circle class="dot-moved dot-H" cx="12" cy="5" r="3.5"/><circle class="dot-moved dot-L" cx="24" cy="5" r="3.5"/></svg> The same highs and lows at {{ fig_moved.place }}</li>
+    </ul>
+    <figcaption>A subordinate station: {{ fig_moved.place }}, {{ fig_moved.date|short_date }}, {{ fig_moved.date.year }}. NOAA's corrections move each high at {{ fig_moved.reference }} {{ minutes(fig_moved.offsets.high_time_minutes) }} and each low {{ minutes(fig_moved.offsets.low_time_minutes) }}, and {% if fig_moved.offsets.adjustment == "R" %}multiply the highs by {{ fig_moved.offsets.high_height }} and the lows by {{ fig_moved.offsets.low_height }}{% else %}add {{ fig_moved.offsets.high_height }} ft to the highs and {{ fig_moved.offsets.low_height }} ft to the lows{% endif %}: {% for kind, t0, h0, t1, h1 in fig_moved.pairs %}the {{ t0 }} {{ kind|lower }} of {{ h0 }} becomes {{ t1 }}, {{ h1 }}{{ "; " if not loop.last else "." }}{% endfor %} The upright lines are six hours apart.</figcaption>
+  </figure>
   <p><strong>Sunrise, sunset, civil twilight and the moon</strong> are computed too, with nothing fetched: sunrise and sunset from NOAA's Solar Calculator equations, at the station's position, when the sun's center is 0.833° below a flat horizon (the standard allowance for refraction and the sun's size), and civil dawn and dusk when it is 6° below; moonrise, moonset, the moon's phase and the share of it lit at local noon from Jean Meeus's <cite>Astronomical Algorithms</cite>. Hills, cliffs and buildings can hide the real sunrise and moonrise. A day without a sunrise, sunset, civil twilight, moonrise or moonset says so.</p>
   <p>Heights are in feet above mean lower low water (MLLW), the datum on NOAA charts, with meters alongside. Times are local to each station, with daylight saving time where it applies.</p>
 </section>
@@ -32,6 +50,16 @@
     <dt>King tides</dt>
     <dd>The highest predicted tides of the season at a station, usually in winter on the West Coast. They are predictions of the astronomical tide, not flood forecasts; storms and wind can push the water higher.</dd>
   </dl>
+  <figure class="about-fig chart" id="fig-day">
+    {{ fig_day.svg|safe }}
+    <ul class="fig-key">
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><circle class="dot dot-H" cx="18" cy="5" r="4"/></svg> A high tide</li>
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><circle class="dot dot-L" cx="18" cy="5" r="4"/></svg> A low tide</li>
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><line class="grid datum" x1="1" x2="35" y1="5" y2="5"/></svg> 0 ft, the datum (MLLW)</li>
+      <li><svg class="swatch" viewBox="0 0 36 10" aria-hidden="true" focusable="false"><rect class="night" x="1" y="0" width="34" height="10"/></svg> The sun is down</li>
+    </ul>
+    <figcaption id="chart-title-{{ fig_day.date.isoformat() }}">A station page's chart, read with its key: {{ fig_waves.place }}, {{ fig_day.long_date }}: {{ fig_day.summary() }}.</figcaption>
+  </figure>
   <p>All of these are predictions, not observations or flood forecasts, and not for navigation.</p>
 </section>
 <section aria-labelledby="checked">

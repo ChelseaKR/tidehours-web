@@ -7,6 +7,9 @@
               [--print-shop-url https://www.etsy.com/shop/...]
               [--booklets booklets.json] [--calendars calendars.json]
               [--posters posters.json] [--gifts gifts.json]
+              [--state-books state_books.json] [--king-feeds]
+              [--tide-clock] [--tide-clock-data tideclock.json]
+              [--year-pages]
 
 `--now` pins the clock (tests and reproducible builds); without it the
 build uses the current time. `--amazon-tag` turns on the Amazon links on
@@ -20,7 +23,17 @@ src/tidehours/copy/booklets.json (docs/DECISIONS.md 0030); it is for tests.
 src/tidehours/copy/calendars.json (docs/DECISIONS.md 0035), and `--posters`
 for the printable posters there, src/tidehours/copy/posters.json (0037),
 and `--gifts` for the other products the tide gifts page lists,
-src/tidehours/copy/gifts.json (0041).
+src/tidehours/copy/gifts.json (0041), and `--state-books` for the book
+the tide calendars page names under each state,
+src/tidehours/copy/state_books.json (0075). `--king-feeds` turns on the
+king-tide calendar feeds and their sentences (0081); without it, the
+default, there are none. `--tide-clock` turns on the tide clock page and
+the tide clock section on station pages (0082); without it, the default,
+there is neither. `--tide-clock-data` names a tide clock file to use in
+place of the committed one, src/tidehours/data/tideclock.json; it is for
+tests. `--year-pages` turns on a year page for each station whose page links
+to a book or calendar for that year, and the station page's link to it
+(0087); without it, the default, there are none.
 Each station's "today" is its own local date at that instant. Nothing is fetched: the NOAA data is committed in
 src/tidehours/data/ (scripts/refresh_data.py refreshes it).
 """
@@ -33,7 +46,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import affiliate, booklets, calendars, catalog, gifts, posters, printshop, site
+from . import affiliate, booklets, calendars, catalog, custom, gifts, posters, printshop, site
 
 
 def parse_now(text: str | None) -> dt.datetime:
@@ -43,6 +56,13 @@ def parse_now(text: str | None) -> dt.datetime:
     if now.tzinfo is None:
         raise SystemExit("--now needs a time zone, e.g. 2026-11-01T11:20:00Z")
     return now
+
+
+def _states(text: str | None) -> set[str] | None:
+    """The state codes `--states` names, or None for every state."""
+    if not text:
+        return None
+    return {s.strip().upper() if s.strip() != "other" else "other" for s in text.split(",")}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,11 +80,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--posters", type=Path, help="a poster list to use in place of copy/posters.json (tests)")
     ap.add_argument("--gifts", type=Path, help="a gift list to use in place of copy/gifts.json (tests)")
     ap.add_argument(
+        "--custom-calendar",
+        type=Path,
+        help="a made-to-order calendar file to use in place of copy/custom_calendar.json (tests)",
+    )
+    ap.add_argument(
+        "--state-books", type=Path, help="a state book list to use in place of copy/state_books.json (tests)"
+    )
+    ap.add_argument("--king-feeds", action="store_true", help="write the king-tide calendar feeds (.ics)")
+    ap.add_argument("--flood", action="store_true", help="flood levels on station pages (DECISIONS 0079)")
+    ap.add_argument("--live-water", action="store_true", help="the live gauge reading; needs --flood")
+    ap.add_argument("--flood-data", type=Path, help="a flood file to use in place of data/flood.json (tests)")
+    ap.add_argument(
+        "--tide-clock", action="store_true", help="the tide clock page and station sections (DECISIONS 0082)"
+    )
+    ap.add_argument(
+        "--tide-clock-data", type=Path, help="a tide clock file to use in place of data/tideclock.json (tests)"
+    )
+    ap.add_argument(
+        "--year-pages", action="store_true", help="a year page for each station with a book or calendar (0087)"
+    )
+    ap.add_argument(
         "--previous",
         type=Path,
         help="directory holding the live sitemap.xml and lastmod.json: unchanged pages keep their lastmod",
     )
     args = ap.parse_args(argv)
+    if args.live_water and not args.flood:
+        raise SystemExit("--live-water needs --flood")
     if args.ga4_id and not args.ga4_id.startswith("G-"):
         raise SystemExit("--ga4-id must look like G-XXXXXXX")
     if args.app_store_url and not args.app_store_url.startswith("https://apps.apple.com/"):
@@ -78,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as err:
         raise SystemExit(f"booklets: {err}") from err
     try:
+        booklets.load_states(args.state_books, args.booklets, tuple(catalog.STATE_NAMES))
+    except (OSError, ValueError) as err:
+        raise SystemExit(f"state books: {err}") from err
+    try:
         calendars.load(args.calendars)
     except (OSError, ValueError) as err:
         raise SystemExit(f"calendars: {err}") from err
@@ -89,22 +136,32 @@ def main(argv: list[str] | None = None) -> int:
         gifts.load(args.gifts)
     except (OSError, ValueError) as err:
         raise SystemExit(f"gifts: {err}") from err
+    try:
+        custom.load(args.custom_calendar)
+    except (OSError, ValueError) as err:
+        raise SystemExit(f"custom calendar: {err}") from err
     started = time.monotonic()
     cat = catalog.load()
-    states = None
-    if args.states:
-        states = {s.strip().upper() if s.strip() != "other" else "other" for s in args.states.split(",")}
     cfg = site.Config(
         args.base_url,
         args.ga4_id,
         args.app_store_url,
-        states,
+        _states(args.states),
         args.amazon_tag,
         args.print_shop_url,
         args.booklets,
         args.calendars,
         args.posters,
         args.gifts,
+        state_books_file=args.state_books,
+        custom_calendar_file=args.custom_calendar,
+        king_feeds=args.king_feeds,
+        flood=args.flood,
+        live_water=args.live_water,
+        flood_file=args.flood_data,
+        tide_clock=args.tide_clock,
+        tide_clock_file=args.tide_clock_data,
+        year_pages=args.year_pages,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)
     print(f"tidehours: {n} pages in {time.monotonic() - started:.1f}s -> {args.out}")

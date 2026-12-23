@@ -13,6 +13,73 @@
   `/tide-gifts/` title is "Custom tide chart prints and tide gifts"; its
   heading is unchanged. `check_site` holds all three (DECISIONS 0053,
   amending 0037, 0040 and 0041).
+- Titles and descriptions carry the words the pages are searched with: a
+  long station name keeps "tide chart" (1,475 pages), a state page says
+  "tide charts for N stations", and a region page that lists its stations'
+  times says "tide schedule" in its title and a dated description. 21
+  station pages on waters that lakenotice.com also has a page for carry one
+  plain link to it, after everything else on the page; `check_site` fails
+  on a missing, changed or stray one (DECISIONS 0088).
+- Nineteen stations show times in the zone the law sets for the place
+  (49 CFR Part 71), not the one NOAA's offset gave them, which was an hour
+  off: nine on Florida's Gulf coast either side of the Eastern-Central
+  line (Okaloosa Island and Panama City now Central, Dog Island and St.
+  George Island now Eastern), Sabine Pass, Texas (Central), and nine in
+  Alaska either side of the Hawaii-Aleutian line (DECISIONS 0092).
+- With `--year-pages`, which the publish workflow now passes, the build writes a year page at `/stations/<id>/2027/` for each
+  station whose page links to a 2027 book or tide calendar (61 pages): the
+  highest high and lowest low of each month of 2027, with the month's full
+  and new moons, then the station page's own book and calendar sentences.
+  The station page links to it once. `check_site.py --year-pages` finds
+  every month again with its own predictor calls and holds the year pages'
+  book and calendar sentences to the station pages' rules (DECISIONS 0087).
+- Station pages link the twelve Tide Hours books that went live on Amazon
+  after the first seven: booklets for Point Reyes, Crescent City, Monterey,
+  La Jolla, Westport and Eastport, and the Oregon, Northern California,
+  Southern California, Carolinas, New Jersey to Maryland and Georgia to
+  Florida hardcovers. 54 station pages now carry a book link (19 before).
+  A book sold in two formats is linked once, as its hardcover. The tide
+  calendars page names the Carolinas book under North and South Carolina
+  (DECISIONS 0030, 0075, 0076).
+- With `--tide-clock`, which the publish workflow now passes, the build
+  writes `/tide-clock/`:
+  whether a tide clock follows the predicted high tides, by coast and by
+  state. Each station page gains a section with its own measured answer
+  (the percent of a tide clock's high tides within 30 and within 60 minutes
+  of a predicted high in 2027) and a clock face that the page's script
+  sets from the predicted times already on the page. English pages gain a
+  footer link. The counts for the 1,232 harmonic stations are committed in
+  `src/tidehours/data/tideclock.json`, written by
+  `scripts/refresh_tide_clock.py`. Without the flag nothing changes
+  (DECISIONS 0082).
+- The About page has three drawings, computed from the committed NOAA data
+  for fixed days: a tide as the sum of its constituents, a subordinate
+  station's highs and lows moved from its reference station's, and a
+  station page's chart with a key (DECISIONS 0083).
+- The page of each station with harmonic constants of its own and no town
+  calendar (1,193 pages) carries one sentence and one plain link to the
+  made-to-order tide calendar in the Tide Hours shop on Etsy, counted as
+  `shop_click`. The tide calendars page carries a sentence of its own with
+  the same link, for a town it does not list. The privacy page's shop
+  section says "many station pages" (DECISIONS 0077).
+- With `--king-feeds`, which the publish workflow now passes, the build
+  writes a calendar feed (`.ics`) of predicted king tides for each station
+  on the king-tide page and for each state calendar, and those pages link
+  to them in one sentence each. Without the flag nothing changes
+  (DECISIONS 0081).
+- With `--flood`, which the publish workflow now passes, the pages of the
+  186 stations NOAA publishes a flood level for show the levels where
+  minor, moderate and major flooding begin and which of the page's
+  predicted high tides reach one. `--live-water`, which stays off, would
+  have the pages of the 236 stations with a reporting gauge ask NOAA, from
+  the reader's browser, for the latest observed water level, and the
+  privacy page say so. With both off the build is byte for byte what it
+  was (DECISIONS 0079).
+- Every Amazon link to a Tide Hours book carries the Associates tag
+  `tidehours-20`: `https://www.amazon.com/dp/ASIN?tag=tidehours-20`, with
+  `rel="sponsored nofollow noopener"` and Amazon's disclosure next to the
+  links. The privacy page's book section says they are affiliate links
+  (DECISIONS 0076, reversing 0030's untagged link).
 - With the print shop on, the home page
   carries one sentence and one plain link to the Tide Hours shop on Etsy
   under the find box, counted as `shop_click`, and the privacy page's shop

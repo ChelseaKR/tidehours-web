@@ -1,0 +1,21 @@
+{
+  "station": {
+    "before": "",
+    "link": "Add the king tides at {place} to your calendar",
+    "after": " (a subscription feed)."
+  },
+  "state": {
+    "before": "",
+    "link": "Add these king tides to your calendar",
+    "after": " (a subscription feed; in Google Calendar, paste the link's address under “From URL”)."
+  },
+  "stationName": "{place} king tides {season} (predicted)",
+  "stationAbout": "Each day of the highest predicted tides at {place}, NOAA station {id}, from {start} to {end}, from Tide Hours. Predictions, not observations. Not for navigation. Not a NOAA product.",
+  "stateName": "{state} king tides {season} (predicted)",
+  "stateAbout": "The highest tide of each run of king tides at {count} NOAA stations in {state}, {first} to {last}, from Tide Hours. Predictions, not observations. Not for navigation. Not a NOAA product.",
+  "summary": "Predicted king tide, {place}: {height} at {time} {zone}",
+  "day": "Predicted high tide at {place}, NOAA station {id}: {time} {zone} on {date}, {height} above MLLW ({above} compared with a normal high tide, MHHW). One day of this station's run of highest predicted tides, {range}.",
+  "peak": "Predicted high tide at {place}, NOAA station {id}: {time} {zone} on {date}, {height} above MLLW ({above} compared with a normal high tide, MHHW). The highest tide of this station's run of king tides, {range}.",
+  "notice": "A prediction computed from NOAA's harmonic constants, not an observation and not a flood forecast. Wind, rain and air pressure change the real water level. Not for navigation. Not a NOAA product.",
+  "more": "Today's tides at {place}: {url}"
+}

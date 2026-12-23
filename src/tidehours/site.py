@@ -45,6 +45,7 @@ from . import (
     rings,
     schema,
     sister,
+    stateyear,
     subordinate,
     tideclock,
     yearpage,
@@ -461,6 +462,10 @@ class Config:
     # for yearpage.YEAR, and the station page's link to it. False (the
     # default) means off: no page and no link (docs/DECISIONS.md 0087).
     year_pages: bool = False
+    # A page per state for those year pages, at /states/<code>/<year>/, and
+    # each year page's link to it. Needs year_pages. False (the default)
+    # means off: no page and no link (docs/DECISIONS.md 0090).
+    state_year_pages: bool = False
     # State and region pages name the coast books of the stations they
     # list, with Amazon's disclosure. False (the default) means off: no
     # sentence on either, and the privacy page as before
@@ -1448,11 +1453,14 @@ def station_year_page(
     year: int | None,
     books: tuple[booklets.Booklet, ...],
     calendar_of: dict[str, calendars.Calendar],
-) -> None:
+    state_year_link: str | None = None,
+) -> yearpage.Year | None:
     """A station's year page (docs/DECISIONS.md 0087), with its station
-    page's book and calendar sentences; nothing when `year` is None."""
+    page's book and calendar sentences, and its state's year page link
+    (0090) when there is one; nothing when `year` is None. Returns the
+    computed year."""
     if year is None:
-        return
+        return None
     computed = yearpage.compute(s, cat.predictor(s.id), year)
     page(
         yearpage.path(s.id, year),
@@ -1466,7 +1474,44 @@ def station_year_page(
         year_description=yearpage.description(place, computed),
         booklets=booklets.blocks(books),
         calendar=calendars.block(calendar_of.get(s.id)),
+        state_year_link=state_year_link,
     )
+    return computed
+
+
+def state_years_due(
+    cfg: Config, year_of: dict[str, int | None], region_of: dict[str, tuple[State, Region | None]]
+) -> set[str]:
+    """The state codes due a state year page in this build (0090): none
+    unless both switches are on."""
+    if not (cfg.year_pages and cfg.state_year_pages):
+        return set()
+    return stateyear.due(year_of, {sid: region_of[sid][0].code for sid in year_of})
+
+
+def state_year_pages(
+    page: Callable[..., None],
+    states: list[State],
+    order: dict[str, list[str]],
+    towns: dict[str, stateyear.Town],
+    due: set[str],
+) -> None:
+    """Each due state's year page (docs/DECISIONS.md 0090): its towns with
+    a year page, in coast order."""
+    for st in states:
+        if st.code not in due:
+            continue
+        ordered = [s for r in coast_order(st, order) for s in r.stations] + st.unregioned
+        rows = [towns[s.id] for s in ordered if s.id in towns]
+        page(
+            stateyear.path(st.code),
+            "state_year.html.jinja",
+            state=st,
+            towns=rows,
+            year_num=yearpage.YEAR,
+            state_year_title=stateyear.title(st.name),
+            state_year_description=stateyear.description(st.name, rows),
+        )
 
 
 def selected(cat: Catalog, cfg: Config) -> list[Station]:
@@ -1673,6 +1718,9 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
                 **king_common,
             )
     pages += moved_pages(e.get_template("moved.html.jinja"), common, states)
+    year_of_station = {s.id: year_page(cfg, s, booklet_of.get(s.id, ()), calendar_of.get(s.id)) for s in stations}
+    state_years = state_years_due(cfg, year_of_station, region_of)
+    computed_years: dict[str, yearpage.Year | None] = {}
     for s in stations:
         days = days_of[s.id]
         today = days[0].date
@@ -1696,9 +1744,18 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             if cfg.flood
             else (None, None)
         )
-        year_of = year_page(cfg, s, booklet_of.get(s.id, ()), calendar_of.get(s.id))
-        station_year_page(
-            page, cat, s, place_name(s, searched), st, region, year_of, booklet_of.get(s.id, ()), calendar_of
+        year_of = year_of_station[s.id]
+        computed_years[s.id] = station_year_page(
+            page,
+            cat,
+            s,
+            place_name(s, searched),
+            st,
+            region,
+            year_of,
+            booklet_of.get(s.id, ()),
+            calendar_of,
+            stateyear.path(st.code) if st.code in state_years else None,
         )
         page(
             f"stations/{s.id}/",
@@ -1747,6 +1804,19 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             **tide_clock_station(clock_table, cat, s, days[0].date),
             **twin,
         )
+    towns = {
+        s.id: stateyear.Town(
+            s,
+            place_name(s, searched),
+            reg.name if (reg := region_of[s.id][1]) else None,
+            y,
+            len(booklet_of.get(s.id, ())),
+            s.id in calendar_of,
+        )
+        for s in stations
+        if (y := computed_years[s.id]) is not None
+    }
+    state_year_pages(page, states, order, towns, state_years)
     return pages
 
 

@@ -22,6 +22,7 @@
   <li data-station="{{ s.id }}"><span><a href="/stations/{{ s.id }}/">{{ s.name }}</a>{% if s.is_subordinate %} <span class="tag">from a reference station</span>{% endif %}</span>{% if hub_date %}{% set day = first_days[s.id] %}<span class="hub-times">{% if day.events %}{{ group(day, "High", "hi") }} {{ group(day, "Low", "lo") }}{% else %}no high or low tide predicted{% endif %}</span>{% endif %}</li>
 {% endfor %}
 </ul>
+{% include "_hub_books.html.jinja" %}
 {% if region_king %}
 <section class="callout kt-link" aria-labelledby="king" data-kt-region="{% for u in region_king %}{{ u.season.id }}{{ " " if not loop.last }}{% endfor %}">
   <h2 id="king">King tides {{ fmt_months(king_months, "en", kc) }}</h2>

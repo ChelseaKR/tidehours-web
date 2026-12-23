@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--hub-books` (off by default, not yet in the publish workflow), state
+  and region pages name the coast books of the stations they list: one
+  sentence per regional Tide Hours book on Amazon, the tide calendars page's
+  words, and Amazon's disclosure once. 12 state pages and 40 region pages in
+  a full build. `check_site.py --hub-books` holds them to the book rules
+  (DECISIONS 0091).
 - State pages list "Often-searched places" near the top: links to the
   station pages of places people search for on that state page, by the
   part of the station's own NOAA name that carries the place, A to Z (48

@@ -461,6 +461,11 @@ class Config:
     # for yearpage.YEAR, and the station page's link to it. False (the
     # default) means off: no page and no link (docs/DECISIONS.md 0087).
     year_pages: bool = False
+    # State and region pages name the coast books of the stations they
+    # list, with Amazon's disclosure. False (the default) means off: no
+    # sentence on either, and the privacy page as before
+    # (docs/DECISIONS.md 0091).
+    hub_books: bool = False
 
 
 @dataclass
@@ -1231,6 +1236,26 @@ def booklets_shown(
     return {sid: books for sid, books in out.items() if books}
 
 
+def hub_book_blocks(
+    states: list[State], booklet_of: dict[str, tuple[booklets.Booklet, ...]], cfg: Config
+) -> dict[str, list[dict[str, Any]]]:
+    """State or region page path -> its coast book sentences
+    (docs/DECISIONS.md 0091): the coast books its listed stations show on
+    their own pages in this build (`booklet_of`), in the page's order of
+    stations. Pages with none are left out."""
+    coast = booklets.coast_asins(booklets.load(cfg.booklets_file))
+    order = region_order()
+    out: dict[str, list[dict[str, Any]]] = {}
+    for st in states:
+        ids = [s.id for r in coast_order(st, order) for s in r.stations] + [s.id for s in st.unregioned]
+        pages = [(st.path, ids)] + [(r.path, [s.id for s in r.stations]) for r in st.regions]
+        for path, page_ids in pages:
+            books = booklets.hub_books(page_ids, booklet_of, coast)
+            if books:
+                out[path] = booklets.hub_blocks(books)
+    return out
+
+
 def calendars_shown(
     cat: Catalog, stations: list[Station], cfg: Config, now: dt.datetime
 ) -> dict[str, calendars.Calendar]:
@@ -1476,6 +1501,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     kt_span, kt_states = king_spans(kt_up, kt_today)
     links = king_links(stations, kt["seasons"], kt_today, cat)
     booklet_of = booklets_shown(cat, stations, cfg, now)
+    # State and region pages' coast books (0091), behind cfg.hub_books.
+    hub_of = hub_book_blocks(states, booklet_of, cfg) if cfg.hub_books else {}
     calendar_of = calendars_shown(cat, stations, cfg, now)
     poster_of = posters_shown(cat, stations, cfg, now)
     printed = printables.kind(bool(calendar_of), bool(poster_of))
@@ -1505,6 +1532,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             booklets.notice(bool(booklet_of)),
             gifts.has_books(gift_page),
             printables.page_name(printed) if calendar_books else None,
+            any(hub_of.values()),
         ),
         "shop_links": gifts.shop_notice(
             printed, shop, gifts.has_etsy(gift_page), moon_page["shop"] is not None, bool(rings_of), bool(custom_of)
@@ -1624,6 +1652,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
             towns=state_towns(st, town_entries),
             king=kt_states.get(st.code),
             king_calendar=kingtides.calendar_path_for(st.code),
+            hub_books=hub_of.get(st.path, []),
+            hub_disclosure=booklets.DISCLOSURE,
             **king_common,
         )
         for r in st.regions:
@@ -1638,6 +1668,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
                 hub_zone=hub_zone(r),
                 first_days=first_days,
                 region_king=region_king(r, links, kt_up),
+                hub_books=hub_of.get(r.path, []),
+                hub_disclosure=booklets.DISCLOSURE,
                 **king_common,
             )
     pages += moved_pages(e.get_template("moved.html.jinja"), common, states)

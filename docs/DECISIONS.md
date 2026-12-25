@@ -4111,6 +4111,14 @@ node to be one (0.05 degrees of slack for the shortened lunar series; July
 full moon 0.065 outside it). The page says neither eclipse of the sun can
 be seen from the lower 48 states, the listings' approved wording.
 
+**Amended 2026-12-24:** that was slightly wrong, because a sliver of the
+August 2 eclipse may show at sunrise in far eastern Maine. The page now says
+"Neither eclipse of the sun can be seen from the lower 48 states, except for
+a possible sliver of the August 2 one at sunrise in far eastern Maine.", the
+wording the owner approved for the listings on 2026-12-22. It is true of 2027
+only: the build stops for a year the eclipse list does not fit, and
+`tests/test_moon.py` pins the paragraph together with the page's year.
+
 **Checked.** `tests/test_moon.py`: all 49 phases of 2027 within 2 minutes of
 USNO's (`tests/fixtures/usno-moon-phases-2027.json`, USNO's
 `api/moon/phases/year?year=2027`, fetched by hand 2026-11-14, SHA-256

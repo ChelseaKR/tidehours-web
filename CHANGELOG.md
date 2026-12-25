@@ -2,6 +2,10 @@
 
 ## 0.1.0 (unreleased)
 
+- The moon calendar page says a sliver of the August 2, 2027 eclipse of the
+  sun may be seen at sunrise in far eastern Maine. It had said neither of the
+  year's eclipses of the sun can be seen from the lower 48 states (DECISIONS
+  0069, amended).
 - With `--state-year-pages` (which needs `--year-pages`; off by default and
   not in the publish workflow), the build writes `/states/<code>/2027/` for
   each state with two or more year pages (12 states): the year's highest

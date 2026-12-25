@@ -55,6 +55,12 @@ ECLIPSE_ROWS = [
     ("August 2", "Total eclipse of the sun"),
     ("August 17 (August 16 in Alaska and Hawaii)", "Penumbral eclipse of the moon"),
 ]
+# The sentence on the sun's two eclipses is true of 2027 only; a new year needs its own.
+ECLIPSE_TEXT = (
+    "A penumbral eclipse of the moon is a faint shading that is easy to miss. Neither eclipse of the sun can be "
+    "seen from the lower 48 states, except for a possible sliver of the August 2 one at sunrise in far eastern "
+    "Maine. Eclipse dates are from NASA's eclipse tables by Fred Espenak."
+)
 # The moon posters and calendars of the committed gift list, printed first.
 SHOP_LINKS = [
     ("https://www.etsy.com/listing/4623323737", "Moon Phase Calendar 2027 Poster: US Time Zones"),
@@ -109,6 +115,15 @@ def test_the_full_moons_word_for_word() -> None:
     )
     assert block["phases"]["rows"][1].cells[3] == "28 (27 in Central, Mountain, Pacific, Alaska and Hawaii)"
     assert [r.month for r in block["phases"]["rows"]] == list(moon.MONTHS)
+
+
+def test_the_eclipse_text_is_word_for_word_and_for_2027_only() -> None:
+    block = moon.block([])
+    assert (block["year"], block["eclipses"]["text"]) == (2027, ECLIPSE_TEXT)
+    # The build stops for any other year, because the eclipses listed are 2027's.
+    for year in (2026, 2028):
+        with pytest.raises(ValueError, match="moon within an hour"):
+            moon.block([], year)
 
 
 def test_the_closest_full_moon_is_january_22_by_a_wide_margin() -> None:
@@ -233,6 +248,7 @@ def test_the_published_page(published: Path, check_site: Any) -> None:
     assert '<h2 id="m-full">Full moon names and dates in 2027</h2>' in text
     assert '<h2 id="m-phases">Moon phases in 2027, month by month</h2>' in text
     assert "Where the date is different in Central, Mountain, Pacific, Alaska or Hawaii Time" in text
+    assert f"<p>{ECLIPSE_TEXT}</p>" in htmllib.unescape(text)
     assert '<p><a href="/#states">Find a station page by state</a></p>' in text
     links = [
         (htmllib.unescape(h), htmllib.unescape(TAG.sub("", t)))

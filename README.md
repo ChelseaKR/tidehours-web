@@ -55,6 +55,9 @@ station pages, both off unless given; DECISIONS 0079),
 section and clock face, off unless given; `--tide-clock-data FILE` names
 measurements in place of `src/tidehours/data/tideclock.json`, for tests;
 DECISIONS 0082),
+`--tide-clock-links` (three Amazon searches for tide clocks at the end of
+the tide clock page, off unless given, needs `--tide-clock`; DECISIONS
+0093),
 `--year-pages` (a year page at `/stations/<id>/2027/` for each station
 whose page links to a 2027 book or calendar, and the station page's link
 to it, off unless given; DECISIONS 0087),

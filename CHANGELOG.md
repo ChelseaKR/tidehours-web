@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--tide-clock-links`, which the publish workflow now passes, the
+  tide clock page ends with a section of three Amazon searches for tide
+  clocks, after its method section, with Amazon's disclosure right before
+  them. They carry the `tidehours-20` tag the book links use and do not
+  follow the king-tide switch. The privacy page says so. `check_site.py
+  --tide-clock-links` holds the section to its place, its tag and its
+  disclosure, and objects to it anywhere else (DECISIONS 0093).
 - Nineteen stations show times in the zone the law sets for the place
   (49 CFR Part 71), not the one NOAA's offset gave them, which was an hour
   off: nine on Florida's Gulf coast either side of the Eastern-Central

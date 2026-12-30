@@ -8,7 +8,7 @@
               [--booklets booklets.json] [--calendars calendars.json]
               [--posters posters.json] [--gifts gifts.json]
               [--state-books state_books.json] [--king-feeds]
-              [--tide-clock] [--tide-clock-data tideclock.json]
+              [--tide-clock] [--tide-clock-links] [--tide-clock-data tideclock.json]
               [--year-pages]
 
 `--now` pins the clock (tests and reproducible builds); without it the
@@ -65,6 +65,14 @@ def _states(text: str | None) -> set[str] | None:
     return {s.strip().upper() if s.strip() != "other" else "other" for s in text.split(",")}
 
 
+def _check_switches(args: argparse.Namespace) -> None:
+    """Refuse a switch given without the one it depends on."""
+    if args.live_water and not args.flood:
+        raise SystemExit("--live-water needs --flood")
+    if args.tide_clock_links and not args.tide_clock:
+        raise SystemExit("--tide-clock-links needs --tide-clock")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="tidehours")
     ap.add_argument("--out", type=Path, required=True)
@@ -95,6 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         "--tide-clock", action="store_true", help="the tide clock page and station sections (DECISIONS 0082)"
     )
     ap.add_argument(
+        "--tide-clock-links",
+        action="store_true",
+        help="Amazon searches for tide clocks on the tide clock page; needs --tide-clock (0093)",
+    )
+    ap.add_argument(
         "--tide-clock-data", type=Path, help="a tide clock file to use in place of data/tideclock.json (tests)"
     )
     ap.add_argument(
@@ -106,8 +119,7 @@ def main(argv: list[str] | None = None) -> int:
         help="directory holding the live sitemap.xml and lastmod.json: unchanged pages keep their lastmod",
     )
     args = ap.parse_args(argv)
-    if args.live_water and not args.flood:
-        raise SystemExit("--live-water needs --flood")
+    _check_switches(args)
     if args.ga4_id and not args.ga4_id.startswith("G-"):
         raise SystemExit("--ga4-id must look like G-XXXXXXX")
     if args.app_store_url and not args.app_store_url.startswith("https://apps.apple.com/"):
@@ -161,6 +173,7 @@ def main(argv: list[str] | None = None) -> int:
         flood_file=args.flood_data,
         tide_clock=args.tide_clock,
         tide_clock_file=args.tide_clock_data,
+        tide_clock_links=args.tide_clock_links,
         year_pages=args.year_pages,
     )
     n = site.write(cat, cfg, parse_now(args.now), args.out, args.previous)

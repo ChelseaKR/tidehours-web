@@ -1,0 +1,15 @@
+{
+  "label": "Affiliate links",
+  "heading": "Shopping for a tide clock",
+  "intro": "Before you buy, look up your station. The table above and each station page say how closely a tide clock follows the tide there. Where it keeps close, these Amazon searches show what is sold.",
+  "before": "These are affiliate links. If you buy something after following one, this site earns a commission, and it costs you nothing extra.",
+  "after": "The links are Tide Hours', not NOAA's, and NOAA does not endorse them or Amazon. This site has not tested any clock.",
+  "privacyLink": "How these links work",
+  "links": [
+    { "label": "Tide clocks", "terms": "tide clock" },
+    { "label": "Brass tide clocks", "terms": "brass tide clock" },
+    { "label": "Clocks that show the time and the tide", "terms": "time and tide clock" }
+  ],
+  "privacyHeading": "Tide clock links",
+  "privacy": "The tide clock page has links to Amazon searches for tide clocks. They are affiliate links: if you buy something after following one, this site earns a commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying purchases. The links are Tide Hours', not NOAA's, and NOAA does not endorse them or Amazon. A link takes you to Amazon, where Amazon's own privacy notice applies. When analytics is on, this site counts a click on one of these links without recording the link's address."
+}

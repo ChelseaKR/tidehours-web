@@ -5076,3 +5076,64 @@ comparison in local time agrees with the wrong zone. The golden tests compare in
 the app's bundle carries the same wrong zones for these 19 stations.
 
 **Reversible.** Yes: remove the entries.
+
+## 0093: The tide clock page links to Amazon searches for tide clocks; on in the publish workflow (owner, 2026-12-22; WORDING AWAITING HER APPROVAL)
+
+**Status: built on a branch. The owner said on 2026-12-22 to do it. The exact wording below is hers
+to approve before this merges; merging is the switch, because `publish.yml` passes
+`--tide-clock-links` to the build and to `check_site.py`. The build's own default stays off.**
+
+**Why.** 0082 left this open: "Whether the hub links to clocks, only for coasts where they keep
+close, is a separate owner decision and is not taken here." 0016 had left a tide clock out of the
+king-tide links because that page could not stand behind the claim. The tide clock page now measures
+it, station by station, so a reader can check their own station before buying. A public keyword
+tool puts "tide clock" at about 9,900 searches a month, 18,100 in December (RankHero, read
+2026-12-22; an estimate on Google's volume buckets), and the Keyword Planner read in 0082 agrees
+on the size.
+
+**What.** With `--tide-clock-links` (which needs `--tide-clock`), `/tide-clock/` ends with one more
+section, after "How this was measured", so the page's answer, its table and its method come first
+(as 0016 did on the king-tide page). `src/tidehours/copy/tide_clock_links.json` holds every word:
+
+- Label: "Affiliate links". Heading: "Shopping for a tide clock".
+- "Before you buy, look up your station. The table above and each station page say how closely a
+  tide clock follows the tide there. Where it keeps close, these Amazon searches show what is sold."
+- "These are affiliate links. If you buy something after following one, this site earns a
+  commission, and it costs you nothing extra. As an Amazon Associate I earn from qualifying
+  purchases. The links are Tide Hours', not NOAA's, and NOAA does not endorse them or Amazon. This
+  site has not tested any clock. How these links work." (the last four words link to the privacy
+  page's new paragraph)
+- Three links: "Tide clocks" (a search for "tide clock"), "Brass tide clocks" ("brass tide clock"),
+  "Clocks that show the time and the tide" ("time and tide clock").
+
+The privacy page gains a "Tide clock links" paragraph (`#tide-clock-links`), and says "no display
+ads" and names Amazon on the terms page, as it already does while a book link shows.
+
+**Searches, not products.** As 0016: no brand, price, rating or image, and no named clock. The site
+has tested none, and says so. Each link is `https://www.amazon.com/s?k=...&tag=tidehours-20` with
+rel="sponsored nofollow noopener" and nothing else.
+
+**The tag** is the committed `tidehours-20` the book links carry (0076), not the
+`AMAZON_ASSOCIATE_TAG` variable: that variable is the king-tide switch (0016), which stays as it is,
+off. Turning this on does not turn that on.
+
+**No link on station pages.** Only the hub. A station page keeps its measured answer and its clock
+face and sells nothing.
+
+**Analytics.** A click is counted as `gear_click` with placement `tide_clock`, as the king-tide
+links are, without the link's address. The privacy paragraph says so.
+
+**Checked.** `scripts/check_site.py --tide-clock-links` (`_check_clock_links`): the section is on
+the tide clock page once and nowhere else; one to three links, each a plain Amazon search with
+exactly the `k` and `tag` parameters, the committed tag and the required rel; Amazon's disclosure
+once, word for word, before the first link with no heading between; the section after the end of
+the method section; Amazon not in the page's JSON-LD; the privacy paragraph present exactly when
+the switch is on. With the switch off the section is a problem wherever it appears.
+`tests/test_tide_clock_links.py` builds with the switch off (no trace) and on, and its negative
+controls change the tag, the address, the rel, the disclosure, the place and the number of links,
+and remove the section; each edit is asserted to apply, and each makes the check object.
+
+**Stop rule (from the 2026-12-17 plan).** Remove the links if they show no click 12 weeks after
+they go live.
+
+**Reversible.** Yes: take `--tide-clock-links` out of the two commands in `publish.yml`.

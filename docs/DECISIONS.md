@@ -2922,6 +2922,7 @@ clicks. Recheck the three pages' click-through rate in Search Console a
 week or two after the Nov 23 run.
 
 **For the app:** nothing changes.
+
 ## 0043: Hubs link along the coast: states to states, regions to regions (owner, 2026-11-15)
 
 Measured on a full build pinned to 2026-11-15 11:20 UTC, from the built
@@ -2997,6 +2998,7 @@ region pages already change daily (0039), so the first build announces the
 32 state pages once more than usual (0011, 0028).
 
 **Reversible.** Yes: drop the two lists, their styles and their check.
+
 ## 0046: Region descriptions name the tide chart; llms.txt lists the calendars and gifts pages (owner, 2026-11-15)
 
 Two wording changes the owner approved on 2026-11-15.
@@ -3251,6 +3253,74 @@ copy keys and the tests.
 
 **For the app:** nothing changes.
 
+## 0053: The calendars page says what a calendar is; one home line to it; the gifts title leads with the custom print (owner, 2026-11-19)
+
+(0049, 0050 and 0052 are reserved for other branches.) Search Console,
+read 2026-11-19: `tide-calendars/` entered Google on Nov 18 and was shown
+7 times on Nov 19 at an average position of 5.0, once for "tides 2027
+schedule".
+It is the one page where a search click lands one click from every Etsy
+listing. Its title and description said where the calendars are listed,
+not what a calendar holds. The owner approved the three changes below on
+2026-11-19, word for word as drafted in
+`growth/th-search-opportunities-2026-11-19/FOR-APPROVAL.md` (items 1, 3
+and 5), to ship on Dec 18, the day after the December king-tide fixes.
+
+**1. `tide-calendars/`.** With a calendar listed, the title is "2027 tide
+calendars and tide charts by town | Tide Hours" (the owner's choice on
+2026-11-29, in place of "2027 tide calendars by town, printable": the
+page's searches say "tide chart" and "tide tables" as often as "tide
+calendar"; ", printable" on the end would pass the 60-character limit)
+and the description is "Every
+predicted high and low tide of 2027 at one town, a month to a page:
+printable tide calendars for 40 towns in 14 states, and 8 year-of-tides
+posters." The counts are not written down: `printables.block` counts the
+towns with a calendar in this build, the states they are in, and the
+posters, so a new listing changes them with no edit. The poster clause
+drops when there are none, and one item reads in the singular ("1 town
+in 1 state"). Posters alone, a build whose items are not all of one year,
+or calendars none of whose towns has a state keep 0037's title and
+description. Under the intro, one sentence says what a calendar holds,
+the gifts page's calendars sentence (0041) as approved on 2026-11-19:
+"Every
+predicted high and low tide of the year at one town, a month to a page,
+with the lowest tides of each month marked. Printable PDFs in US Letter
+and A4." 0061 has since lengthened the gifts page's sentence; on
+2026-12-09 the owner chose to keep this one exactly as approved, so the
+test pins the sentence itself (once, after the intro), not equality with
+the gifts page. The heading is unchanged. `check_site` holds the title and
+description to `printables.block`'s, at most 60 and 155 characters, and
+the paragraphs to the heading, the intro, the sentence and the "how"
+line. Amends 0037.
+
+**2. The home page.** One line after the king tides section and before
+"What these numbers are": "Printable 2027 tide calendars for 40 towns
+are listed by state.", with "Printable 2027 tide calendars" linking to
+`/tide-calendars/`. The number is the towns with a calendar in this
+build (`printables.home`); with no calendar there is no line. It links
+this site's own page, not Etsy, so 0029 and 0035 are untouched. The home
+page now links to `/tide-calendars/` twice, this line and the footer;
+`check_site` expects exactly that, and the line word for word. Amends
+0040 by one line.
+
+**3. `tide-gifts/`.** With the custom tide chart print on the page (the
+print shop's link on, or a made-to-order print listed), the title is
+"Custom tide chart prints and tide gifts | Tide Hours". The heading stays
+"Tide chart gifts and tide art prints" (or "Tide chart gifts"), and a
+page without the custom print keeps its heading as its title. The
+description is unchanged here (0052 shortens it on Jan 5). Amends 0041.
+
+**Wording.** No water-sport or harvest word, no urgency or deadline, no
+timing claim, no price and no "no tracking"; tests read the built pages
+back with `htmlq` and pin each string.
+
+**Reversible.** Yes: drop `searchTitle`, `searchDescription`,
+`searchPosters`, `about`, the `home*` keys and `counted` from
+`copy/printables.json`, `searchTitleCustom` from `copy/gifts_page.json`,
+`printables.home` and the template lines, and the checks and tests.
+
+**For the app:** nothing changes.
+
 ## 0054: An Accessibility Conformance Report, and the gaps it found (2026-11-19)
 
 (0052 and 0053 are reserved for other branches.) The owner asked for a
@@ -3386,6 +3456,7 @@ fixes (growth/tidehours-search-fixes-2026-12) are a separate branch.
 
 **Reversible.** Yes: empty `NEXT_LINE_STATES`, or drop the element, the
 script, `stretches`, the copy key and the tests.
+
 ## 0057: A click on a link to the Tide Hours shop on Etsy is counted (owner, 2026-11-21)
 
 (0055 and 0056 are reserved for other branches.) This entry supersedes one
@@ -3700,6 +3771,7 @@ listings now include. Titles in `copy/calendars.json` keep the short
 section copy, and the added words.
 
 **For the app:** nothing changes.
+
 ## 0062: The printed posters on the king-tide pages and the tide gifts page (owner, 2026-11-22)
 
 **Status: approved by the owner on 2026-11-22 (all six decisions as recommended).** Drafted for the owner
@@ -4038,6 +4110,14 @@ node to be one (0.05 degrees of slack for the shortened lunar series; July
 18's penumbral eclipse is 0.012 degrees inside the limit and January 22's
 full moon 0.065 outside it). The page says neither eclipse of the sun can
 be seen from the lower 48 states, the listings' approved wording.
+
+**Amended 2026-12-24:** that was slightly wrong, because a sliver of the
+August 2 eclipse may show at sunrise in far eastern Maine. The page now says
+"Neither eclipse of the sun can be seen from the lower 48 states, except for
+a possible sliver of the August 2 one at sunrise in far eastern Maine.", the
+wording the owner approved for the listings on 2026-12-22. It is true of 2027
+only: the build stops for a year the eclipse list does not fit, and
+`tests/test_moon.py` pins the paragraph together with the page's year.
 
 **Checked.** `tests/test_moon.py`: all 49 phases of 2027 within 2 minutes of
 USNO's (`tests/fixtures/usno-moon-phases-2027.json`, USNO's
@@ -5039,6 +5119,205 @@ tide of each month").
 
 **Reversible.** Yes: leave the flag off, or remove it from `publish.yml`.
 
+## 0088: Titles and descriptions that carry the searched words, and a link to Lake Notice on the 21 stations that share a water with it (owner, 2026-12-19)
+
+**Why.** Search Console, United States, 2026-11-21 to 12-18: 71 clicks from
+8,947 impressions at average position 27.6. The rows that name a page and a
+query (3,960 impressions; Google withholds the rest) show the words the
+station, state and region pages are found for:
+
+| Page group | Pages with impressions | Impressions | Clicks | Position | "tides" | "tide chart" | "high tide" | "tide schedule" | "tide times" |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Station pages | 308 | 1,350 | 1 | 61.9 | 390 | 363 | 200 | 85 | 12 |
+| State pages | 19 | 1,297 | 2 | 56.3 | 351 | 280 | 248 | 173 | 24 |
+| Region pages | 51 | 541 | 0 | 52.1 | 147 | 127 | 88 | 70 | 11 |
+
+"Tide chart" is searched most after "tides", and "tide schedule" far more
+than "tide times", the words the state and region titles used. On 2026-12-19
+the owner chose to rewrite titles and descriptions for the pages with the
+most impressions and fewest clicks, and to link her sites to each other
+where the place matches.
+
+**What changed.**
+
+- **Station titles** (1,475 of 3,256 pages). A name too long for "NAME
+  tides today: high and low tide chart" now takes "NAME tides today: tide
+  chart" (names of 24 to 36 characters) where it took "NAME tides today:
+  high and low" or "NAME tides today". The page has the chart. The first
+  tier, the two shortest and every description are as they were (0020,
+  0032).
+- **State titles** (29 pages). "STATE tides today: tide charts for N
+  stations", was "tide times at N stations". The page lists every station
+  and each links to its chart; the description (0066) is unchanged.
+- **Region titles** (319 of 370 pages). "PLACE tides today: tide schedule",
+  was "tide times": a region page lists every station's highs and lows for
+  the day (0039). A page with no day lists names only (`hub_day`), so it
+  keeps "tide times", as does a name too long for "tide schedule".
+- **Region descriptions** (350 of 370 pages). "PLACE tide schedule for Dec 19: high
+  and low tide times at N NOAA stations. Each place links to its tide chart
+  and the next day's tides.", then without "and the next day's tides", then
+  the first sentence alone, the longest that fits in 155 characters. Dated,
+  like the station and state descriptions, so it is true whenever it is
+  read. A region with one station, or with no day, keeps the wording of
+  2026-11-15.
+- **Lake Notice links** (21 station pages). lakenotice.com has a page for
+  each water in California's toxic-algae records and New York's bloom
+  history. `copy/sister_links.json` lists the tide stations on twelve of
+  those waters, by hand: Monterey Bay, Mission Bay, Carquinez Strait, Napa
+  River, Sonoma Creek, False River, Three Mile Slough, Old River, Middle
+  River, Grant Line Canal, Eel River and the Lower Hudson River. An entry
+  counts only while the station's display name is the one it is pinned to
+  and the water's name is in the station's name or its NOAA region
+  (`sister.for_station`), so Sausalito does not link to Richardson Bay, nor
+  an Oakland station to "San Francisco Bay (Alameda County)". The page
+  carries one sentence, "Also from the maker of Tide Hours: WATER toxic
+  algae advisories on Lake Notice." (New York: "algae bloom history"), with
+  one plain link, after every book, calendar and print sentence and every
+  other section, before "What these numbers are". All twelve pages answered
+  200 on 2026-12-19. `sister.problems`, run by `check_site`, fails the build
+  if a listed page lacks its sentence, the sentence differs, or any other
+  page links to lakenotice.com.
+
+**Not changed, and why.** The king-tide pages: 351 of their 457 impressions
+are in the top ten and their titles were set on 2026-11-29 and 12-17 (0045,
+0067); they give the dates, which answers "when is the next king tide" on
+the results page. The home page, the tide gifts page and the tide calendars
+page: pull requests 84 and 86 hold their titles. The moon calendar page
+(position 69) and the tide clock page (another branch holds 0085). No link
+to trouttruck.com: its waters are stocked lakes, ponds and streams, and the
+Great Lakes, where NOAA predicts no tides, so no tide station shares a
+place with one.
+
+**What a title cannot do.** 82 percent of the station pages' impressions
+and 77 percent of the state pages' are at position 51 or lower, where no
+title is read. These words are for ranking as much as for clicks; the year
+pages (0087) and links from other sites are what move position.
+
+**For the app:** none.
+
+**Reversible.** Yes: remove the second entry of `TITLE_TIERS`, restore the
+two `*_TITLE_TIERS` lines and the region template's description, and empty
+`links` in `copy/sister_links.json`.
+
+## 0089: State pages link the places people search for on them (owner, 2026-12-19)
+
+**Status: the owner approved the list and its wording on 2026-12-19.**
+
+**Why.** In Search Console's US rows for the 90 days 2026-09-20 to 2026-12-18, state pages are
+shown for town searches they rank poorly for, at positions of about 55 to 80: "tide schedule
+newburyport ma" (25 impressions on `/states/ma/`), "high tide portsmouth nh today", "clinton ct tide
+schedule", "low tide gulf shores alabama", "tides at woodland beach delaware". The town's own
+station page is the better answer. On 2026-12-19 the owner decided that state pages should link
+those towns' station pages more prominently. Every station is already linked in the region lists
+lower on the page; a state with dozens of stations buries the one a searcher wants.
+
+**What it shows.** Under the lead and the day's highs and lows, before the region jump list, a short
+list headed "Often-searched places": one link per place, A to Z, to that station's page. The list
+comes from `copy/state_towns.json`: 48 places in 14 states. A place is listed only when the station's
+own NOAA name carries it (the link text is a part of the display name, such as "Clinton Harbor" for
+Clinton Harbor, CT, or "Nut Island, Quincy Bay" for a Quincy search), the searches for it on the
+state page add up to at least 3 impressions, and one station clearly carries the name. Searches for
+towns no station is named for (Frisco, Avon, Kure Beach and Buxton in North Carolina; Ogunquit in
+Maine; Orange Beach in Alabama) get no link: the site does not decide which station stands for a
+town its name does not carry. Places with two or more stations of that name and no clear first
+(Beaufort, NC; Richmond, VA; Long Branch and Dividing Creek, NJ) are left out too.
+
+**When an entry stops applying.** Each entry is pinned to the station's display name. If that
+changes, or the station leaves the state, the entry is dropped and `tests/test_state_towns.py`
+fails; a state with no entry that applies shows no list and no heading. `check_site.py`
+(`check_state_towns`) holds the built pages to the file. Typing in the find box hides the list,
+as it hides the region jump list.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: remove an entry, or the file's states.
+
+## 0090: A 2027 page per state for its year pages; built behind a switch, off (2026-12-19)
+
+**Status: off. Built with `--state-year-pages` (which needs `--year-pages`); the build's default and
+`publish.yml` leave it off. The wording is new and awaits the owner's approval before the switch goes
+into `publish.yml`.**
+
+**Why.** `/tide-calendars/` converts best, from searches like "2027 tide tables" and "2027 tide chart"
+(0087). The year pages (0087) answer "<town> tides 2027". Nothing answers "<state> tides 2027" or
+"<state> tide chart 2027", and the year pages have no page that lists them: each is linked only from its
+own station page. A page per state gathers them, so a person who searches the state lands one click from
+the town's year page, where the book and calendar sentences are.
+
+**What it shows.** At `/states/<code>/2027/`: a table with a row per town of the state that has a year
+page, in the state page's coast order. Each row gives the town (linked to its year page), its region,
+the year's highest high and lowest low with date, minute and height (the numbers the year page states
+as the year's), and what the year page links to: "Book", "2 books", "Calendar", "Book and calendar" or
+"2 books and a calendar". A town with no high or no low says so in words. Heights are MLLW at each
+town's own station, and the lead says so; the page does not rank towns against each other, because
+each height is measured from a different datum. Then the closing notes every page carries.
+
+**No product link of its own.** The page carries no Amazon or Etsy link: the year page carries the
+station page's sentences word for word (0030, 0035, 0076), and two copies of every sentence would need
+the disclosure rules worked out again for a page that lists many books. `check_site`'s Amazon and Etsy
+rules already fail a page that is due none and has one; `tests/test_state_year_pages.py` sabotages it.
+
+**Which states.** A state with at least two indexable stations that have a year page
+(`stateyear.MIN_TOWNS`). In a full build on 2026-12-19: Alaska, California, Delaware, Florida, Georgia,
+Maine, Massachusetts, New Jersey, North Carolina, Oregon, South Carolina and Washington (12). New
+Hampshire and Maryland have one each, which is that town's year page already.
+
+**Links.** Each year page of such a state gains one line after its book and calendar sentences:
+"<State> tides in 2027: the highest and lowest tide at each town with a printed tide table or
+calendar." The state page, the home page and the menus do not link to it (state.html.jinja is in an
+open pull request); it is in the sitemap.
+
+**Checked.** `stateyearcheck.py` (run by `check_site.py --state-year-pages`) works out the due states
+again from the stations due a 2027 book or calendar, and holds each page's rows to exactly those
+stations, each row's high and low to its year page's stated highest and lowest, each year page's one
+link, and no noindex with its own canonical. With the switch off, it fails a build that has a state
+year page or a link to one. A full build with both switches: 3,833 pages, 0 problems.
+
+**Wording (DRAFT, awaiting approval):** the title ("<State> tides 2027: highest and lowest by town",
+shorter forms past 60 characters), the description ("<State> tides in 2027: the highest and lowest
+predicted tide at N towns, from <first> to <last>."), the heading, the lead, the table caption, the
+paragraph under the table, and the year page's line.
+
+**The year** follows `yearpage.YEAR`, and the pages leave with the year pages.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: leave the switch off.
+
+## 0091: State and region pages name the coast books of the stations they list, behind --hub-books (owner, 2026-12-19; off)
+
+**Why.** State and region pages are the site's "<state> tides" and "<region> tide chart" pages,
+and they had no link to anything to buy: no book, no calendar. A reader who lands on
+`/states/ca/` or `/states/me/casco-bay/` and wants the whole year has nowhere to go but back to
+search. The books are the products that cover a coast rather than a town, so the state and
+region pages are where they fit.
+
+**What they show.** Below the page's list of stations, one sentence per coast book, then Amazon's
+disclosure once, right after the last one. A coast book is one `copy/booklets.json` lists under two
+or more stations (`booklets.coast_asins`): today the nine regional hardcovers and paperbacks. A page
+names each coast book that one of the stations it lists shows on its own page in this build, once,
+in the order the page lists the stations, so California names Northern California before Southern
+California and a book leaves a page the day it leaves its stations' pages (its year over, 0030). A
+town's own booklet stays on that town's station page. In a full build: 12 state pages and 40 region
+pages.
+
+**Wording.** No new sentence: the tide calendars page's (0075), "A printed 2027 tide table for this
+coast is sold on Amazon as <title>.", with the book's own page and Tide Hours' Associates tag and
+nothing else (0076), rel="sponsored nofollow noopener", no click event, no price and no claim. The
+privacy page's book sentence adds "some state and region pages" to the pages it names, in the same
+frame (`privacyPages`). The owner approved the placement and the privacy words on 2026-12-19.
+
+**Checks.** `check_site.py --hub-books` finds the due books of each state and region page again from
+the station ids in its lists of stations and each station page's own book sentences, and fails a
+missing, extra or reordered sentence, other words, another address or rel, a click event, a sentence
+above the list, or a disclosure that is not once, right after the last sentence. Without the switch
+it fails any such sentence. `tests/test_hub_books.py` holds negative controls for each rule.
+
+**For the app:** none; display only.
+
+**Reversible.** Yes: the switch is off by default and not in `publish.yml`. Turning it on is one flag
+on both lines of the publish step.
+
 ## 0092: Nineteen stations' time zones corrected to the law's zone lines (agent, 2026-12-20)
 
 **What was wrong.** A station's zone comes from NOAA's offset (`timezonecorr`) in the app's bundle.
@@ -5077,11 +5356,7 @@ the app's bundle carries the same wrong zones for these 19 stations.
 
 **Reversible.** Yes: remove the entries.
 
-## 0093: The tide clock page links to Amazon searches for tide clocks; on in the publish workflow (owner, 2026-12-22; WORDING AWAITING HER APPROVAL)
-
-**Status: built on a branch. The owner said on 2026-12-22 to do it. The exact wording below is hers
-to approve before this merges; merging is the switch, because `publish.yml` passes
-`--tide-clock-links` to the build and to `check_site.py`. The build's own default stays off.**
+## 0093: The tide clock page links to Amazon searches for tide clocks; on in the publish workflow (owner, 2026-12-30)
 
 **Why.** 0082 left this open: "Whether the hub links to clocks, only for coasts where they keep
 close, is a separate owner decision and is not taken here." 0016 had left a tide clock out of the

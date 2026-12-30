@@ -1,6 +1,6 @@
 {% extends "base.html.jinja" %}
-{% block title %}{{ region_title(region, state) }}{% endblock %}
-{% block description %}Today's high and low tide times and a tide chart for {% if region.stations|length != 1 %}each of {{ region.stations|length }} NOAA tide stations{% else %}1 NOAA tide station{% endif %} in {{ region_place(region, state) }}.{% endblock %}
+{% block title %}{{ region_title(region, state, hub_date) }}{% endblock %}
+{% block description %}{{ region_description(region, state, hub_date) }}{% endblock %}
 {% block jsonld %}
 {% with crumbs = [["Home", ""], [state.name, state.path]] %}{% include "_breadcrumb_jsonld.html.jinja" %}{% endwith %}
 {% endblock %}
@@ -22,6 +22,7 @@
   <li data-station="{{ s.id }}"><span><a href="/stations/{{ s.id }}/">{{ s.name }}</a>{% if s.is_subordinate %} <span class="tag">from a reference station</span>{% endif %}</span>{% if hub_date %}{% set day = first_days[s.id] %}<span class="hub-times">{% if day.events %}{{ group(day, "High", "hi") }} {{ group(day, "Low", "lo") }}{% else %}no high or low tide predicted{% endif %}</span>{% endif %}</li>
 {% endfor %}
 </ul>
+{% include "_hub_books.html.jinja" %}
 {% if region_king %}
 <section class="callout kt-link" aria-labelledby="king" data-kt-region="{% for u in region_king %}{{ u.season.id }}{{ " " if not loop.last }}{% endfor %}">
   <h2 id="king">King tides {{ fmt_months(king_months, "en", kc) }}</h2>

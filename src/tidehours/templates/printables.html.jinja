@@ -5,19 +5,24 @@
   page shows a calendar or poster link. Each town links to its station
   page and, with the station page's own plain link (0035), to each of its
   Etsy listings: no slug, no query string, no price, no claim, no image
-  and no click event. Under a state with a printed tide table on Amazon,
-  one sentence with one link to it (0075), the book's own page with Tide
-  Hours' Associates tag (0076): no other query parameter, no price, no
-  claim and no click event. Amazon's disclosure comes once, before the
-  first state section, while any state shows a book. After the two opening
-  paragraphs, one sentence with one plain link to the made-to-order
-  calendar (0077), while a station page carries that calendar's sentence.
+  and no click event. The title and description a search shows, and the
+  sentence on what a calendar holds, are 0053's. Under a state with a
+  printed tide table on Amazon, one sentence with one link to it (0075),
+  the book's own page with Tide Hours' Associates tag (0076): no other
+  query parameter, no price, no claim and no click event. Amazon's
+  disclosure comes once, before the first state section, while any state
+  shows a book. After the opening paragraphs, one sentence with one plain
+  link to the made-to-order calendar (0077), while a station page carries
+  that calendar's sentence.
 -#}
 {% block title %}{{ listing.title }} | Tide Hours{% endblock %}
 {% block description %}{{ listing.description }}{% endblock %}
 {% block content %}
 <h1>{{ listing.heading }}</h1>
 <p class="lead">{{ listing.intro }}</p>
+{% if listing.about %}
+<p data-printables-about>{{ listing.about }}</p>
+{% endif %}
 <p>{{ listing.how }}</p>
 {% if custom_calendar %}
 <p class="custom-calendar-page" data-custom-calendar="{{ custom_calendar.listing }}">{{ custom_calendar.before }} <a href="{{ custom_calendar.url }}" rel="{{ custom_calendar.rel }}">{{ custom_calendar.title }}</a>{{ custom_calendar.after }}</p>

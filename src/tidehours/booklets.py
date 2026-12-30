@@ -25,6 +25,13 @@ each state that has one: `copy/state_books.json` maps a state code to a
 book, checked as above, and `load_states` refuses a book whose ASIN the
 station list gives another year or title. The sentence and its link are
 the station pages' in shape, with "this coast" for "this station".
+
+State and region pages (docs/DECISIONS.md 0091, behind the hub-books
+switch) name the coast books of the stations they list: a book listed under
+two or more stations (`coast_asins`), shown on one of the listed stations'
+own pages in this build, in the order the page lists the stations. The
+sentence is the tide calendars page's, and Amazon's disclosure follows the
+last one, once. A town's own booklet is left to its station page.
 """
 
 from __future__ import annotations
@@ -32,7 +39,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -182,6 +189,38 @@ def state_block(booklet: Booklet) -> dict[str, Any]:
         "before": text["stateBefore"].replace("{year}", str(booklet.year)),
         "after": text["after"],
     }
+
+
+def coast_asins(listed: Mapping[str, Sequence[Booklet]]) -> frozenset[str]:
+    """The ASINs of the books listed under two or more stations: the coast
+    books, which a state or region page may name (docs/DECISIONS.md 0091)."""
+    covers: dict[str, int] = {}
+    for books in listed.values():
+        for b in books:
+            covers[b.asin] = covers.get(b.asin, 0) + 1
+    return frozenset(asin for asin, n in covers.items() if n >= 2)
+
+
+def hub_books(
+    station_ids: Iterable[str], shown_of: Mapping[str, Sequence[Booklet]], coast: frozenset[str]
+) -> tuple[Booklet, ...]:
+    """The coast books a state or region page names (docs/DECISIONS.md
+    0091): each coast book that one of the page's stations, in the page's
+    order, shows on its own page in this build (`shown_of`, station id ->
+    its shown books), once, in the order first met."""
+    out: dict[str, Booklet] = {}
+    for sid in station_ids:
+        for b in shown_of.get(sid, ()):
+            if b.asin in coast:
+                out.setdefault(b.asin, b)
+    return tuple(out.values())
+
+
+def hub_blocks(books: Sequence[Booklet]) -> list[dict[str, Any]]:
+    """What a state or region page needs for each coast book's sentence:
+    the tide calendars page's sentence (`state_block`), in order; none for
+    a page with no book (docs/DECISIONS.md 0091)."""
+    return [state_block(b) for b in books]
 
 
 def shown(booklet: Booklet, today: dt.date) -> bool:

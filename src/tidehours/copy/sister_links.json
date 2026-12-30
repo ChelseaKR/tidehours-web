@@ -1,0 +1,31 @@
+{
+  "before": "Also from the maker of Tide Hours: ",
+  "after": ".",
+  "text": {
+    "advisories": "{water} toxic algae advisories on Lake Notice",
+    "history": "{water} algae bloom history on Lake Notice"
+  },
+  "links": [
+    {"station": "9413450", "pinned": "Monterey, Monterey Bay, CA", "water": "Monterey Bay", "path": "water/ca-monterey-monterey-bay/", "kind": "advisories"},
+    {"station": "9410196", "pinned": "Mission Bay, Campland, CA", "water": "Mission Bay", "path": "water/ca-san-diego-mission-bay/", "kind": "advisories"},
+    {"station": "TWC0413", "pinned": "Quivira Basin, Mission Bay, CA", "water": "Mission Bay", "path": "water/ca-san-diego-mission-bay/", "kind": "advisories"},
+    {"station": "9415143", "pinned": "Crockett, CA", "water": "Carquinez Strait", "path": "water/ca-contra-costa-carquinez-strait/", "kind": "advisories"},
+    {"station": "9415102", "pinned": "Martinez-Amorco Pier, CA", "water": "Carquinez Strait", "path": "water/ca-contra-costa-carquinez-strait/", "kind": "advisories"},
+    {"station": "9415142", "pinned": "Selby, CA", "water": "Carquinez Strait", "path": "water/ca-contra-costa-carquinez-strait/", "kind": "advisories"},
+    {"station": "9415623", "pinned": "Napa, Napa River, CA", "water": "Napa River", "path": "water/ca-napa-napa-river/", "kind": "advisories"},
+    {"station": "9415446", "pinned": "Brazos Drawbridge, Napa River, CA", "water": "Napa River", "path": "water/ca-napa-napa-river/", "kind": "advisories"},
+    {"station": "9415415", "pinned": "Edgerley Island, Napa River, CA", "water": "Napa River", "path": "water/ca-napa-napa-river/", "kind": "advisories"},
+    {"station": "9415338", "pinned": "Sonoma Creek, CA", "water": "Sonoma Creek", "path": "water/ca-sonoma-sonoma-creek/", "kind": "advisories"},
+    {"station": "9415447", "pinned": "Wingo, Sonoma Creek, CA", "water": "Sonoma Creek", "path": "water/ca-sonoma-sonoma-creek/", "kind": "advisories"},
+    {"station": "9415145", "pinned": "False River, CA", "water": "False River", "path": "water/ca-contra-costa-false-river/", "kind": "advisories"},
+    {"station": "9415193", "pinned": "Threemile Slough entrance, CA", "water": "Three Mile Slough", "path": "water/ca-sacramento-three-mile-slough/", "kind": "advisories"},
+    {"station": "9415236", "pinned": "Threemile Slough, CA", "water": "Three Mile Slough", "path": "water/ca-sacramento-three-mile-slough/", "kind": "advisories"},
+    {"station": "9414868", "pinned": "Orwood, Old River, CA", "water": "Old River", "path": "water/ca-contra-costa-old-river/", "kind": "advisories"},
+    {"station": "9414835", "pinned": "Borden Highway Bridge, Middle River, CA", "water": "Middle River", "path": "water/ca-san-joaquin-middle-river/", "kind": "advisories"},
+    {"station": "9414785", "pinned": "Grant Line Canal (drawbridge), CA", "water": "Grant Line Canal", "path": "water/ca-san-joaquin-grant-line-canal/", "kind": "advisories"},
+    {"station": "9418637", "pinned": "Cockrobin Island Bridge, Eel River, CA", "water": "Eel River", "path": "water/ca-humboldt-eel-river/", "kind": "advisories"},
+    {"station": "8518934", "pinned": "Beacon, Hudson River, NY", "water": "Lower Hudson River", "match": "Hudson River", "path": "state/ny/lower-hudson-river/", "kind": "history"},
+    {"station": "8518962", "pinned": "Turkey Point, Hudson River, NY", "water": "Lower Hudson River", "match": "Hudson River", "path": "state/ny/lower-hudson-river/", "kind": "history"},
+    {"station": "8518979", "pinned": "Coxsackie, Hudson River, NY", "water": "Lower Hudson River", "match": "Hudson River", "path": "state/ny/lower-hudson-river/", "kind": "history"}
+  ]
+}

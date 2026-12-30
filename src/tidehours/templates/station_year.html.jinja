@@ -64,6 +64,9 @@
 {% if calendar %}
 {% include "_calendar.html.jinja" %}
 {% endif %}
+{% if state_year_link %}
+<p class="state-year-link"><a href="/{{ state_year_link }}">{{ state.name }} tides in {{ y.year }}: the highest and lowest tide at each town with a printed tide table or calendar</a>.</p>
+{% endif %}
 
 <section class="about-numbers" aria-labelledby="what">
   <h2 id="what">What these numbers are</h2>

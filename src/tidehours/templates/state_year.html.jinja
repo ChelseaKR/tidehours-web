@@ -1,0 +1,55 @@
+{% extends "base.html.jinja" %}
+{#- A state's year at a glance (docs/DECISIONS.md 0090): the year's highest
+    and lowest predicted tide at each town of the state with a year page
+    (0087), each linking to it. No book or calendar link of its own: the
+    town's year page carries them. Two tides a town, never a day's table. -#}
+{% block title %}{{ state_year_title }}{% endblock %}
+{% block description %}{{ state_year_description }}{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">{{ {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": state_year_title,
+  "url": base_url ~ path,
+  "dateModified": date_modified,
+  "about": {"@type": "State", "name": state.name},
+  "isBasedOn": "https://tidesandcurrents.noaa.gov/noaatidepredictions.html"
+}|tojson }}</script>
+{% with crumbs = [["Home", ""], [state.name, state.path]] %}{% include "_breadcrumb_jsonld.html.jinja" %}{% endwith %}
+{% endblock %}
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/{{ state.path }}">{{ state.name }}</a></li>
+  </ol>
+</nav>
+<h1>{{ state.name }} tides in {{ year_num }}</h1>
+<p class="lead">The highest and lowest predicted tide of {{ year_num }} at the {{ towns|length }} {{ state.name }} towns that have a printed {{ year_num }} tide table or tide calendar. Times are local to each town; heights are feet above mean lower low water (MLLW), each at the town's own NOAA station. Each town's page gives the highest and lowest tide of every month of {{ year_num }}.</p>
+<section class="state-year" aria-labelledby="towns" data-year="{{ year_num }}">
+  <h2 id="towns">Each town's highest and lowest tide of {{ year_num }}</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-labelledby="towns">
+  <table class="events year-table">
+    <caption>{{ state.name }}, {{ year_num }}: the highest high and lowest low tide at each town, and what its year page links to</caption>
+    <thead><tr><th scope="col">Town</th><th scope="col">Highest high</th><th scope="col">Lowest low</th><th scope="col">Printed for {{ year_num }}</th></tr></thead>
+    <tbody>
+    {% for t in towns %}
+    <tr data-station="{{ t.station.id }}">
+      <th scope="row"><a href="/stations/{{ t.station.id }}/{{ year_num }}/">{{ t.place }}</a>{% if t.region %} <span class="meta">{{ t.region }}</span>{% endif %}</th>
+      <td class="ev-high">{% if t.year.highest %}<strong>{{ t.year.highest.event.height_ft }}</strong> <time datetime="{{ t.year.highest.event.iso }}">{{ t.year.highest.when }}</time>{% else %}No high tide predicted{% endif %}</td>
+      <td class="ev-low">{% if t.year.lowest %}<strong>{{ t.year.lowest.event.height_ft }}</strong> <time datetime="{{ t.year.lowest.event.iso }}">{{ t.year.lowest.when }}</time>{% else %}No low tide predicted{% endif %}</td>
+      <td>{{ t.printed }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p>The highest tides of a year usually come in runs near a full or new moon, and the lowest lows often come in the same runs. Each town's page lists the month by month highs and lows, the full and new moons, and its printed tide table or calendar.</p>
+</section>
+
+<section class="about-numbers" aria-labelledby="what">
+  <h2 id="what">What these numbers are</h2>
+  <p>These are predicted astronomical tides, computed from NOAA CO-OPS harmonic constants and published station offsets with the same method as the Tide Hours app. They are predictions, not observed water levels, and not for navigation. Wind, storms, river flow and air pressure can push the real water above or below them. Tide Hours is not a NOAA product and is not endorsed by NOAA. <a href="/about/">How the predictions are made and checked</a>.</p>
+  <p class="meta">NOAA data retrieved {{ retrieved }} · page built {{ built }} (UTC)</p>
+</section>
+{% endblock %}

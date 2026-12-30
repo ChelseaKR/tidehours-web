@@ -305,6 +305,12 @@ ul.stations a, ul.near a, .find-results a { overflow-wrap: anywhere; }
    states along its coast, this one unlinked (0043). */
 .regions-jump span[aria-current] { display: inline-block; padding: 0.3rem 0.65rem; border: 1px solid transparent; font-size: 0.875rem; font-weight: 600; }
 main[data-region] .regions-jump { margin-top: 1.4rem; }
+/* State page: searched-for places, linked (0089). */
+section.towns { margin: 0.8rem 0 0.2rem; }
+section.towns h2 { font-size: 1rem; margin: 0 0 0.3rem; }
+ul.towns { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0; padding: 0; }
+ul.towns a { display: inline-block; padding: 0.3rem 0.65rem; min-height: 24px; border: 1px solid var(--panel-line); border-radius: 999px; background: var(--panel); text-decoration: none; font-size: 0.875rem; }
+ul.towns a:hover { text-decoration: underline; }
 .coast-states { margin-top: 1.4rem; }
 section[aria-labelledby^="r-"] h2 .count { font-family: var(--sans); font-weight: 400; margin-inline-start: 0.35rem; }
 /* Region page: each place with the day's highs and lows (build time). */

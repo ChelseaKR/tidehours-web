@@ -6,6 +6,7 @@ can, and region labels read as names. URLs do not change."""
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import json
 import re
 from collections import Counter
@@ -100,7 +101,7 @@ def test_without_the_fixes_the_duplicates_and_misspellings_return(monkeypatch: p
         "Anchor Point, AK tides today: high and low tide chart",
         "Freeport Harbor, TX tides today: high and low tide chart",
         "Little Torch Key, Pine Channel Bridge, south side, FL tides",
-        "Tinicum National Wildlife Refuge, PA tides today",
+        "Tinicum National Wildlife Refuge, PA tides today: tide chart",
     ]
     assert bare.station("8638445").name == "Lanexa, Chicahomny River"  # type: ignore[union-attr]
     assert bare.station("1611400").name == "Nawiliwili"  # type: ignore[union-attr]
@@ -122,10 +123,12 @@ def test_title_tiers() -> None:
     assert site.station_title("Monterey, CA") == "Monterey, CA tides today: high and low tide chart"
     name23 = "x" * 23  # 23 + 37 = 60: "tide chart" still fits
     assert site.station_title(name23) == name23 + " tides today: high and low tide chart"
-    assert site.station_title(name23 + "y") == name23 + "y tides today: high and low"
-    name34 = "x" * 34  # 34 + 26 = 60
-    assert site.station_title(name34) == name34 + " tides today: high and low"
-    assert site.station_title(name34 + "y") == name34 + "y tides today"
+    # A longer name keeps "tide chart" and drops "high and low" (0088).
+    assert site.station_title(name23 + "y") == name23 + "y tides today: tide chart"
+    name36 = "x" * 36  # 36 + 24 = 60
+    assert site.station_title(name36) == name36 + " tides today: tide chart"
+    assert site.station_title(name36 + "y") == name36 + "y tides today"
+    assert "{} tides today: high and low" in site.TITLE_TIERS  # kept, though no name reaches it now
     name48 = "x" * 48  # 48 + 12 = 60
     assert site.station_title(name48) == name48 + " tides today"
     assert site.station_title(name48 + "y") == name48 + "y tides"
@@ -182,7 +185,9 @@ def region_titles(states: list[site.State]) -> dict[str, list[str]]:
     # writes the title.
     out: dict[str, list[str]] = {}
     for st in states:
-        out[st.code] = [r.name for r in st.regions] + [site.region_title(r, st) for r in st.regions]
+        out[st.code] = [r.name for r in st.regions] + [
+            site.region_title(r, st, dt.date(2026, 11, 1)) for r in st.regions
+        ]
     return out
 
 
@@ -213,7 +218,7 @@ def test_split_regions_are_told_apart_north_and_south(cat: Catalog) -> None:
             south, north = north, south
         assert max(s.lat for s in paths[south].stations) < min(s.lat for s in paths[north].stations)
     title = region_titles([states["ME"]])["ME"]
-    assert "Outer Coast (north), Maine tides today: tide times" in title
+    assert "Outer Coast (north), Maine tides today: tide schedule" in title
 
 
 def test_without_tell_apart_the_region_pairs_share_labels(cat: Catalog, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -265,7 +270,7 @@ def test_station_page_title_and_labels(built: Path) -> None:
     hawaii = (built / "states/hi/index.html").read_text(encoding="utf-8")
     assert '<a href="/states/hi/hawaiin-islands/">Hawaiian Islands</a>' in hawaii and "Hawaiin Islands" not in hawaii
     region = (built / "states/hi/hawaiin-islands/index.html").read_text(encoding="utf-8")
-    assert "<title>Hawaiian Islands, Hawaii tides today: tide times</title>" in region
+    assert "<title>Hawaiian Islands, Hawaii tides today: tide schedule</title>" in region
     for f in built.glob("stations/*/index.html"):
         title = re.search(r"<title>([^<]*)</title>", f.read_text(encoding="utf-8"))
         assert title and (len(title.group(1)) <= 60 or title.group(1).endswith(" tides")), f

@@ -19,7 +19,7 @@
   },
   "eclipses": {
     "heading": "Eclipses in {year}",
-    "text": "A penumbral eclipse of the moon is a faint shading that is easy to miss. Neither eclipse of the sun can be seen from the lower 48 states. Eclipse dates are from NASA's eclipse tables by Fred Espenak.",
+    "text": "A penumbral eclipse of the moon is a faint shading that is easy to miss. Neither eclipse of the sun can be seen from the lower 48 states, except for a possible sliver of the August 2 one at sunrise in far eastern Maine. Eclipse dates are from NASA's eclipse tables by Fred Espenak.",
     "columns": ["Date", "Eclipse"],
     "kinds": {
       "penumbral": "Penumbral eclipse of the moon",

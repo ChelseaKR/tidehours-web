@@ -131,6 +131,7 @@ from tidehours import (
     affiliate,
     booklets,
     calendars,
+    clocklinks,
     custom,
     floodcheck,
     gifts,
@@ -1132,6 +1133,7 @@ def check_affiliate(
     gift_books: bool = False,
     state_books: dict[str, booklets.Booklet] | None = None,
     hub_books: dict[str, Books] | None = None,
+    clock_links: bool = False,
 ) -> list[str]:
     """With no tag, "amazon" appears nowhere. With one, only the English
     king-tide page links to Amazon: at most MAX_LINKS links, each a plain
@@ -1154,13 +1156,17 @@ def check_affiliate(
     sentences are checked on their own (_check_state_books) and taken out
     of that page in the same way. So are the state and region pages' coast
     book sentences (`hub_books`, page -> books, from hub_book_pages,
-    docs/DECISIONS.md 0091; _check_hub_books)."""
+    docs/DECISIONS.md 0091; _check_hub_books).
+
+    And while the tide clock page carries its Amazon searches (`clock_links`,
+    docs/DECISIONS.md 0093), that section is checked on its own
+    (_check_clock_links) and taken out of that page in the same way; with
+    the switch off the section is a problem wherever it appears."""
     want = booklet_links or {}
     due_states = state_books or {}
     due_hubs = hub_books or {}
-    named = (
-        {p + "index.html" for p in booklets.MENTION_PAGES} if want or gift_books or due_states or due_hubs else set()
-    )
+    mentions = want or gift_books or due_states or due_hubs or clock_links
+    named = {p + "index.html" for p in booklets.MENTION_PAGES} if mentions else set()
     problems: list[str] = []
     for name in ("sitemap.xml", "robots.txt", "lastmod.json", "llms.txt"):
         f = root / name
@@ -1178,6 +1184,8 @@ def check_affiliate(
         if rel == printables.PATH + "index.html" or STATE_BOOK_P.search(text) or STATE_BOOK_DISCLOSURE_P.search(text):
             text, found = _check_state_books(rel, text, due_states if rel == printables.PATH + "index.html" else {})
             problems += found
+        text, found = _check_clock_links(rel, page, text, clock_links)
+        problems += found
         if not tag:
             low = text.lower()
             in_words_only = rel in named and not AMAZON_A.search(text) and "amazon.com" not in low
@@ -1292,6 +1300,83 @@ def _check_state_book(rel: str, code: str, section: str, block: re.Match[str], b
     if not 0 <= section.find("</ul>") < block.start():
         problems.append(f"{rel}: the book sentence under {code} comes before the section's list")
     return problems
+
+
+CLOCK_LINKS_SECTION = re.compile(r"<section\b[^>]*" + re.escape(clocklinks.MARK) + r"[^>]*>.*?</section>", re.S)
+CLOCK_LINKS_PAGE = clocklinks.PAGE + "index.html"
+CLOCK_LINKS_PRIVACY = f'id="{clocklinks.PRIVACY_ID}"'
+
+
+def _clock_link_problems(rel: str, a: re.Match[str]) -> list[str]:
+    """One link of the tide clock links section: a plain Amazon search with
+    the committed tag and the required rel."""
+    problems: list[str] = []
+    href = htmllib.unescape(a.group(1))
+    parts = urlsplit(href)
+    query = parse_qs(parts.query)
+    if f"{parts.scheme}://{parts.netloc}{parts.path}" != affiliate.SEARCH_URL or set(query) != {"k", "tag"}:
+        problems.append(f"{rel}: {href} is not a plain Amazon search")
+    if query.get("tag") != [clocklinks.ASSOCIATE_TAG]:
+        problems.append(f"{rel}: {href} does not carry tag {clocklinks.ASSOCIATE_TAG}")
+    rel_attr = REL_ATTR.search(a.group(0))
+    tokens = set(rel_attr.group(1).split()) if rel_attr else set()
+    if not {"sponsored", "nofollow", "noopener"} <= tokens:
+        problems.append(f"{rel}: {href} rel is {sorted(tokens)}")
+    return problems
+
+
+def _clock_section_problems(rel: str, body: str) -> list[str]:
+    """The tide clock links section itself: its links and its disclosure."""
+    problems: list[str] = []
+    links = list(AMAZON_A.finditer(body))
+    if not 0 < len(links) <= clocklinks.MAX_LINKS:
+        problems.append(
+            f"{rel}: {len(links)} amazon links in the tide clock links section, 1 to {clocklinks.MAX_LINKS}"
+        )
+    for a in links:
+        problems += _clock_link_problems(rel, a)
+    if body.count(affiliate.DISCLOSURE) != 1:
+        problems.append(f"{rel}: Amazon's disclosure is not once, word for word, in the tide clock links section")
+    elif links:
+        disclosure = body.find(affiliate.DISCLOSURE)
+        first = links[0].start()
+        if disclosure > first or re.search(r"<h[1-6]\b", body[disclosure:first]):
+            problems.append(f"{rel}: the disclosure is not right before the tide clock links")
+    return problems
+
+
+def _check_clock_links(rel: str, page: str, text: str, on: bool) -> tuple[str, list[str]]:
+    """The page with the tide clock page's Amazon section taken out, so the
+    Amazon rules hold for everything else, and the problems
+    (docs/DECISIONS.md 0093). The section is on the tide clock page and
+    nowhere else, once, and only with the switch on. In it: one to
+    clocklinks.MAX_LINKS links, each a plain Amazon search carrying
+    clocklinks.ASSOCIATE_TAG with the required rel; Amazon's disclosure
+    once, word for word, before the first link with no heading between; and
+    the section comes after the end of the method section. Amazon is not in
+    the page's JSON-LD. The privacy page has its paragraph exactly when the
+    switch is on."""
+    problems: list[str] = []
+    if rel == "privacy/index.html" and (CLOCK_LINKS_PRIVACY in page) != on:
+        problems.append(
+            f"{rel}: the tide clock links paragraph is {'missing' if on else 'present with the switch off'}"
+        )
+    if rel != CLOCK_LINKS_PAGE or not on:
+        if clocklinks.MARK in text:
+            problems.append(f"{rel}: a tide clock links section where none belongs")
+        return text, problems
+    sections = list(CLOCK_LINKS_SECTION.finditer(text))
+    if len(sections) != 1 or text.count(clocklinks.MARK) != 1:
+        problems.append(f"{rel}: {len(sections)} tide clock links sections, exactly 1 expected")
+        return text, problems
+    m = sections[0]
+    problems += _clock_section_problems(rel, m.group(0))
+    method = text.find('id="tc-method"')
+    if method < 0 or text.find("</section>", method) > m.start():
+        problems.append(f"{rel}: the tide clock links come before the end of the method section")
+    if any("amazon" in block.lower() for block in JSON_LD.findall(page)):
+        problems.append(f"{rel}: amazon in JSON-LD")
+    return text[: m.start()] + text[m.end() :], problems
 
 
 def _check_affiliate_page(rel: str, text: str, links: list[re.Match[str]], tag: str) -> list[str]:
@@ -2293,6 +2378,7 @@ def main(
     year_pages_on: bool = False,
     state_year_pages_on: bool = False,
     hub_books_on: bool = False,
+    tide_clock_links_on: bool = False,
 ) -> int:
     problems: list[str] = []
     cat = load()
@@ -2337,6 +2423,7 @@ def main(
         gifts.has_books(gift_page),
         state_books,
         hub_books,
+        tide_clock_on and tide_clock_links_on,
     )
     calendar_page = printables.page_name(printables.kind(bool(calendar_links), bool(poster_links)))
     problems += _check_book_notice(
@@ -2415,6 +2502,7 @@ if __name__ == "__main__":
     ap.add_argument("--year-pages", action="store_true", help="the site was built with --year-pages")
     ap.add_argument("--state-year-pages", action="store_true", help="the site was built with --state-year-pages")
     ap.add_argument("--hub-books", action="store_true", help="the site was built with --hub-books")
+    ap.add_argument("--tide-clock-links", action="store_true", help="the site was built with --tide-clock-links")
     args = ap.parse_args()
     sys.exit(
         main(
@@ -2436,5 +2524,6 @@ if __name__ == "__main__":
             args.year_pages,
             args.state_year_pages,
             args.hub_books,
+            args.tide_clock_links,
         )
     )

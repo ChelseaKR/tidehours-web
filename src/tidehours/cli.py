@@ -8,7 +8,7 @@
               [--booklets booklets.json] [--calendars calendars.json]
               [--posters posters.json] [--gifts gifts.json]
               [--state-books state_books.json] [--king-feeds]
-              [--tide-clock] [--tide-clock-data tideclock.json]
+              [--tide-clock] [--tide-clock-links] [--tide-clock-data tideclock.json]
               [--year-pages] [--state-year-pages] [--hub-books]
 
 `--now` pins the clock (tests and reproducible builds); without it the
@@ -76,6 +76,8 @@ def _needs(args: argparse.Namespace) -> None:
         raise SystemExit("--state-year-pages needs --year-pages")
     if args.live_water and not args.flood:
         raise SystemExit("--live-water needs --flood")
+    if args.tide_clock_links and not args.tide_clock:
+        raise SystemExit("--tide-clock-links needs --tide-clock")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--flood-data", type=Path, help="a flood file to use in place of data/flood.json (tests)")
     ap.add_argument(
         "--tide-clock", action="store_true", help="the tide clock page and station sections (DECISIONS 0082)"
+    )
+    ap.add_argument(
+        "--tide-clock-links",
+        action="store_true",
+        help="Amazon searches for tide clocks on the tide clock page; needs --tide-clock (0093)",
     )
     ap.add_argument(
         "--tide-clock-data", type=Path, help="a tide clock file to use in place of data/tideclock.json (tests)"
@@ -179,6 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         flood_file=args.flood_data,
         tide_clock=args.tide_clock,
         tide_clock_file=args.tide_clock_data,
+        tide_clock_links=args.tide_clock_links,
         year_pages=args.year_pages,
         state_year_pages=args.state_year_pages,
         hub_books=args.hub_books,

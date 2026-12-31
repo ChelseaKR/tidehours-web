@@ -44,4 +44,7 @@
   <p>For each station with NOAA harmonic constants, this site computed every predicted high tide of {{ clock_year }}. A tide clock was run through the year beside them, turning once every 12 hours 25 minutes 14 seconds. At the start of each month the clock was set again, to the setting that fit that month's high tides best, which is better than anyone setting a real clock can do. Each time the clock pointed to high tide, the distance to the nearest predicted high tide was measured.</p>
   <p>A clock pointing at random would be within an hour of a high tide about 16% of the time where there are two highs a day. The measure covers high tides only, and predicted tides only: wind, storms and river flow move the real water, and no clock knows about them. The words in the table are this site's own, not NOAA's. These are predictions, not observations, and not for navigation.</p>
 </section>
+{% if clock_links %}
+{% include "_tide_clock_links.html.jinja" %}
+{% endif %}
 {% endblock %}

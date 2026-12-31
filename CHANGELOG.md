@@ -2,6 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
+- With `--tide-clock-links`, which the publish workflow now passes, the
+  tide clock page ends with a section of three Amazon searches for tide
+  clocks, after its method section, with Amazon's disclosure right before
+  them. They carry the `tidehours-20` tag the book links use and do not
+  follow the king-tide switch. The privacy page says so. `check_site.py
+  --tide-clock-links` holds the section to its place, its tag and its
+  disclosure, and objects to it anywhere else (DECISIONS 0093).
 - The moon calendar page says a sliver of the August 2, 2027 eclipse of the
   sun may be seen at sunrise in far eastern Maine. It had said neither of the
   year's eclipses of the sun can be seen from the lower 48 states (DECISIONS

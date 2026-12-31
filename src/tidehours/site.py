@@ -30,6 +30,7 @@ from . import (
     affiliate,
     booklets,
     calendars,
+    clocklinks,
     custom,
     flood,
     gifts,
@@ -458,6 +459,10 @@ class Config:
     # data/tideclock.json; a test passes its own.
     tide_clock: bool = False
     tide_clock_file: Path | None = None
+    # Amazon searches for tide clocks on the tide clock page. False (the
+    # default) means off: no link and no mention (docs/DECISIONS.md 0093).
+    # Needs `tide_clock`.
+    tide_clock_links: bool = False
     # A year page for each station whose page links to a book or calendar
     # for yearpage.YEAR, and the station page's link to it. False (the
     # default) means off: no page and no link (docs/DECISIONS.md 0087).
@@ -1401,7 +1406,11 @@ def tide_clock_rows(table: tideclock.Table, states: list[State]) -> list[tideclo
 
 
 def tide_clock_page(
-    page: Callable[..., None], table: tideclock.Table | None, states: list[State], stations: list[Station]
+    page: Callable[..., None],
+    table: tideclock.Table | None,
+    states: list[State],
+    stations: list[Station],
+    links: dict[str, Any] | None = None,
 ) -> None:
     """The tide clock page, when the switch is on (docs/DECISIONS.md 0082)."""
     if table is None:
@@ -1413,6 +1422,7 @@ def tide_clock_page(
         clock_year=table.year,
         clock_count=sum(1 for s in stations if s.id in table.by_id),
         verdicts=tideclock.VERDICTS,
+        clock_links=links,
     )
 
 
@@ -1592,6 +1602,7 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
         "tide_clock_link": tideclock.LINK if cfg.tide_clock else None,
+        "clock_links_notice": clocklinks.notice(cfg.tide_clock and cfg.tide_clock_links),
         "retrieved": cat.retrieved,
         "built": now.astimezone(dt.UTC).date().isoformat(),
         "station_count": len(cat.stations),
@@ -1653,7 +1664,8 @@ def render(cat: Catalog, cfg: Config, now: dt.datetime) -> list[Page]:
     printables_page(page, calendar_of, poster_of, by_id, state_book_of, next(iter(custom_of.values()), None))
     gifts_page(page, gift_page)
     page(moon.PATH, "moon.html.jinja", moon_page=moon_page, schema_nodes=schema.moon_nodes(base, moon.PATH, moon_page))
-    tide_clock_page(page, clock_table, states, stations)
+    clock_links_on = cfg.tide_clock and cfg.tide_clock_links
+    tide_clock_page(page, clock_table, states, stations, clocklinks.block(clock_links_on))
     for lang in ("en", "es"):
         page(
             "king-tides/" if lang == "en" else "es/king-tides/",
@@ -1912,6 +1924,7 @@ def write(cat: Catalog, cfg: Config, now: dt.datetime, out: Path, previous: Path
         "gifts": gifts.link(gift_page),
         "moon_link": moon.link(),
         "tide_clock_link": tideclock.LINK if cfg.tide_clock else None,
+        "clock_links_notice": clocklinks.notice(cfg.tide_clock and cfg.tide_clock_links),
         "retrieved": cat.retrieved,
         "built": built,
         "station_count": len(cat.stations),

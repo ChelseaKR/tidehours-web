@@ -1,0 +1,18 @@
+{#
+  Amazon searches for tide clocks (docs/DECISIONS.md 0093).
+  tide_clock.html.jinja includes this only when the build has
+  --tide-clock-links, after the method section, so the page's answer, table
+  and method come first. Searches only: no brand, price, rating or image.
+  The disclosure sits right before the list.
+#}
+<section class="affiliate" aria-labelledby="tc-shop" data-affiliate="amazon-tide-clock">
+  <p class="meta">{{ clock_links.text.label }}</p>
+  <h2 id="tc-shop">{{ clock_links.text.heading }}</h2>
+  <p>{{ clock_links.text.intro }}</p>
+  <p class="affiliate-disclosure">{{ clock_links.text.before }} {{ clock_links.disclosure }} {{ clock_links.text.after }} <a href="/privacy/#tide-clock-links">{{ clock_links.text.privacyLink }}</a>.</p>
+  <ul>
+  {% for link in clock_links.links %}
+    <li><a href="{{ link.href }}" rel="{{ clock_links.rel }}" data-ga-event="gear_click" data-ga-placement="tide_clock" data-ga-type="amazon_search" data-ga-host="www.amazon.com">{{ link.label }}</a></li>
+  {% endfor %}
+  </ul>
+</section>

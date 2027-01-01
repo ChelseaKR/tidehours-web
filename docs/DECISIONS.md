@@ -5284,7 +5284,7 @@ paragraph under the table, and the year page's line.
 
 **Reversible.** Yes: leave the switch off.
 
-## 0091: State and region pages name the coast books of the stations they list, behind --hub-books (owner, 2026-12-19; off)
+## 0091: State and region pages name the coast books of the stations they list, behind --hub-books (owner, 2026-12-19; on in publish.yml)
 
 **Why.** State and region pages are the site's "<state> tides" and "<region> tide chart" pages,
 and they had no link to anything to buy: no book, no calendar. A reader who lands on
@@ -5315,8 +5315,8 @@ it fails any such sentence. `tests/test_hub_books.py` holds negative controls fo
 
 **For the app:** none; display only.
 
-**Reversible.** Yes: the switch is off by default and not in `publish.yml`. Turning it on is one flag
-on both lines of the publish step.
+**Reversible.** Yes: the switch is off by default; take `--hub-books` out of the two commands in
+`publish.yml` to turn it off.
 
 ## 0092: Nineteen stations' time zones corrected to the law's zone lines (agent, 2026-12-20)
 

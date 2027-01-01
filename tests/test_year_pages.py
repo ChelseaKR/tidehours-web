@@ -25,7 +25,7 @@ from tidehours.days import station_day
 
 NOW = "2026-12-19T11:20:00Z"
 HALF_MOON_BAY = "9414131"  # harmonic; two books and a calendar
-SAN_FRANCISCO = "9414290"  # no book or calendar
+WILSON_COVE = "9410032"  # no book or calendar
 ROW = re.compile(r'<tr data-month="(\d+)">(.*?)</tr>', re.S)
 NAV = re.compile(r'<nav class="crumbs" aria-label="Breadcrumb">(.*?)</nav>', re.S)
 LINK = re.compile(r'<a href="([^"]*)">(.*?)</a>', re.S)
@@ -113,11 +113,11 @@ def test_on_a_page_for_each_station_with_a_book_or_calendar(on: Path, check_site
     listed = set(booklets.load()) | set(calendars.load())
     ca = {s.id for s in catalog.load().stations if s.state == "CA"}
     assert built and set(built) <= listed & ca
-    assert HALF_MOON_BAY in built and SAN_FRANCISCO not in built
+    assert HALF_MOON_BAY in built and WILSON_COVE not in built
     assert year_problems(check_site, on) == []
     station = read(on, f"stations/{HALF_MOON_BAY}")
     assert station.count(f'href="/stations/{HALF_MOON_BAY}/2027/"') == 1
-    assert 'class="year-link"' not in read(on, f"stations/{SAN_FRANCISCO}")
+    assert 'class="year-link"' not in read(on, f"stations/{WILSON_COVE}")
 
 
 def test_months_match_the_days_a_station_page_shows(on: Path) -> None:
@@ -180,7 +180,7 @@ def test_sabotage_is_caught(on: Path, check_site: Any, tmp_path: Path) -> None:
     # A year page that is missing, and one for a station due none.
     shutil.rmtree(site)
     site = copy_of(on, tmp_path)
-    shutil.move(str(site / yearpage.path(HALF_MOON_BAY)), str(site / yearpage.path(SAN_FRANCISCO)))
+    shutil.move(str(site / yearpage.path(HALF_MOON_BAY)), str(site / yearpage.path(WILSON_COVE)))
     found = year_problems(check_site, site)
     assert any("no year page" in p for p in found)
     assert any("due none" in p for p in found)

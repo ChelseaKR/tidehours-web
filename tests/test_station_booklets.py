@@ -52,11 +52,15 @@ MASSACHUSETTS = ("B0HRTG9CCK", "2027 Tide Tables: Massachusetts")
 WA_OR = ("B0HRTYK4FR", "2027 Tide Tables: Washington and Oregon Coast")
 POINT_REYES = ("B0HWGJWYFL", "2027 Tide Tables: Point Reyes")
 CRESCENT_CITY = ("B0HWH6MF68", "2027 Tide Tables: Crescent City, California")
+SAN_FRANCISCO = ("B0HWZKGJLV", "2027 Tide Tables: San Francisco")
+SANTA_MONICA = ("B0HWZCC8H9", "2027 Tide Tables: Santa Monica")
+NEWPORT_BEACH = ("B0HXYV5RW3", "2027 Tide Tables: Newport Beach")
 MONTEREY = ("B0HSLZ5HM3", "2027 Tide Tables: Monterey")
 LA_JOLLA = ("B0HSLY6MC8", "2027 Tide Tables: La Jolla")
 WESTPORT = ("B0HT7J5TP1", "2027 Tide Tables: Westport")
 EASTPORT = ("B0HT7YV4N8", "2027 Tide Tables: Eastport")
 OREGON = ("B0HVY29WCY", "2027 Tide Tables: Oregon Coast")
+OR_CA_NORTH = ("B0HX2Q6K7Q", "2027 Tide Tables: Oregon and California North Coast")
 NORCAL = ("B0HSKQZKBP", "2027 Tide Tables: Northern California Coast")
 SOCAL = ("B0HV3Y2Q7D", "2027 Tide Tables: Southern California Coast")
 CAROLINAS = ("B0HV2V8NMK", "2027 Tide Tables: North and South Carolina Coast")
@@ -95,23 +99,30 @@ COMMITTED = {
     "8721649": (GA_FL,),
     "9410079": (SOCAL,),
     "9410230": (LA_JOLLA, SOCAL),
-    "9410580": (SOCAL,),
+    "9410580": (NEWPORT_BEACH, SOCAL),
     "9410660": (SOCAL,),
-    "9410840": (SOCAL,),
+    "9410840": (SANTA_MONICA, SOCAL),
     "9411399": (SOCAL,),
     "9413450": (MONTEREY, NORCAL),
     "9414131": (HALF_MOON_BAY, NORCAL),
+    "9414290": (SAN_FRANCISCO,),
     "9415020": (POINT_REYES, NORCAL),
+    "9416841": (OR_CA_NORTH,),
     "9417426": (NORCAL,),
     "9418767": (NORCAL,),
     "9419750": (CRESCENT_CITY, NORCAL),
+    "9419945": (OR_CA_NORTH,),
     "9431011": (OREGON,),
     "9431647": (OREGON,),
     "9432780": (OREGON,),
+    "9433445": (OR_CA_NORTH,),
     "9434098": (OREGON,),
+    "9434939": (OR_CA_NORTH,),
     "9435380": (WA_OR,),
     "9435827": (OREGON,),
     "9437540": (GARIBALDI, WA_OR),
+    "9437954": (OR_CA_NORTH,),
+    "9439011": (OR_CA_NORTH,),
     "9439040": (OREGON,),
     "9440581": (WA_OR,),
     "9441102": (WESTPORT, WA_OR),
@@ -281,8 +292,10 @@ def test_the_committed_list_is_the_owners_books() -> None:
             covers[asin] = covers.get(asin, 0) + 1
     assert covers == {
         BAR_HARBOR[0]: 1, BREWSTER_FLATS[0]: 1, CRESCENT_CITY[0]: 1, EASTPORT[0]: 1, GARIBALDI[0]: 1,
-        HALF_MOON_BAY[0]: 1, LA_JOLLA[0]: 1, MONTEREY[0]: 1, POINT_REYES[0]: 1, WESTPORT[0]: 1,
-        CAROLINAS[0]: 6, GA_FL[0]: 6, MAINE[0]: 6, MASSACHUSETTS[0]: 6, NJ_DE_MD[0]: 6, NORCAL[0]: 6, OREGON[0]: 6, SOCAL[0]: 6, WA_OR[0]: 6,
+        HALF_MOON_BAY[0]: 1, LA_JOLLA[0]: 1, MONTEREY[0]: 1, NEWPORT_BEACH[0]: 1, POINT_REYES[0]: 1,
+        SAN_FRANCISCO[0]: 1, SANTA_MONICA[0]: 1, WESTPORT[0]: 1,
+        CAROLINAS[0]: 6, GA_FL[0]: 6, MAINE[0]: 6, MASSACHUSETTS[0]: 6, NJ_DE_MD[0]: 6, NORCAL[0]: 6,
+        OREGON[0]: 6, OR_CA_NORTH[0]: 6, SOCAL[0]: 6, WA_OR[0]: 6,
     }  # fmt: skip
 
 

@@ -21,6 +21,7 @@ from tidehours import booklets, cli
 
 NOW = "2026-12-20T11:20:00Z"
 STATES = "CA,OR"
+OR_CA_NORTH = ("B0HX2Q6K7Q", "2027 Tide Tables: Oregon and California North Coast")
 NORCAL = ("B0HSKQZKBP", "2027 Tide Tables: Northern California Coast")
 SOCAL = ("B0HV3Y2Q7D", "2027 Tide Tables: Southern California Coast")
 SENTENCE = "A printed 2027 tide table for this coast is sold on Amazon as {title}."
@@ -85,8 +86,8 @@ def test_off_by_default_leaves_pages_and_privacy_as_before(off: Path) -> None:
 def test_state_page_names_its_coast_books_in_page_order(on: Path) -> None:
     page = read(on, "states/ca/index.html")
     blocks = HUB_BOOK_P.findall(page)
-    assert [plain(b) for b in blocks] == [SENTENCE.format(title=t) for _, t in (NORCAL, SOCAL)]
-    for (asin, _), block in zip((NORCAL, SOCAL), blocks, strict=True):
+    assert [plain(b) for b in blocks] == [SENTENCE.format(title=t) for _, t in (OR_CA_NORTH, NORCAL, SOCAL)]
+    for (asin, _), block in zip((OR_CA_NORTH, NORCAL, SOCAL), blocks, strict=True):
         assert f'href="https://www.amazon.com/dp/{asin}?tag=tidehours-20"' in block
         assert f'rel="{REL}"' in block
         assert "data-ga" not in block
@@ -154,7 +155,7 @@ def test_check_site_passes_the_built_pages(on: Path, off: Path, check_site: Any)
     [
         (lambda p: p.replace("tag=tidehours-20", "tag=other-20", 1), "is not the coast book's address"),
         (lambda p: p.replace(DISCLOSURE, "", 1), "disclosure is not once"),
-        (lambda p: HUB_BOOK_P.sub("", p, count=1), "coast book sentences, exactly 2 expected"),
+        (lambda p: HUB_BOOK_P.sub("", p, count=1), "coast book sentences, exactly 3 expected"),
         (lambda p: p.replace('rel="sponsored nofollow noopener"', 'rel="noopener"', 1), "rel is"),
         (lambda p: p.replace("is sold on Amazon as", "is on sale at Amazon as", 1), "sentence reads"),
     ],

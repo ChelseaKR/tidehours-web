@@ -2,6 +2,11 @@
 
 ## 0.1.0 (unreleased)
 
+- `copy/booklets.json` now lists the four Tide Hours books published on
+  Amazon after December 18: the San Francisco (`B0HWZKGJLV`), Santa Monica
+  (`B0HWZCC8H9`) and Newport Beach (`B0HXYV5RW3`) booklets, and the six-town
+  *Oregon and California North Coast* hardcover (`B0HX2Q6K7Q`), expanding
+  station-page book links from 54 to 61 stations.
 - With `--tide-clock-links`, which the publish workflow now passes, the
   tide clock page ends with a section of three Amazon searches for tide
   clocks, after its method section, with Amazon's disclosure right before

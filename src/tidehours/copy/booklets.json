@@ -188,21 +188,35 @@
         "title": "2027 Tide Tables: Southern California Coast"
       }
     ],
-    "9410580": {
-      "asin": "B0HV3Y2Q7D",
-      "year": 2027,
-      "title": "2027 Tide Tables: Southern California Coast"
-    },
+    "9410580": [
+      {
+        "asin": "B0HXYV5RW3",
+        "year": 2027,
+        "title": "2027 Tide Tables: Newport Beach"
+      },
+      {
+        "asin": "B0HV3Y2Q7D",
+        "year": 2027,
+        "title": "2027 Tide Tables: Southern California Coast"
+      }
+    ],
     "9410660": {
       "asin": "B0HV3Y2Q7D",
       "year": 2027,
       "title": "2027 Tide Tables: Southern California Coast"
     },
-    "9410840": {
-      "asin": "B0HV3Y2Q7D",
-      "year": 2027,
-      "title": "2027 Tide Tables: Southern California Coast"
-    },
+    "9410840": [
+      {
+        "asin": "B0HWZCC8H9",
+        "year": 2027,
+        "title": "2027 Tide Tables: Santa Monica"
+      },
+      {
+        "asin": "B0HV3Y2Q7D",
+        "year": 2027,
+        "title": "2027 Tide Tables: Southern California Coast"
+      }
+    ],
     "9411399": {
       "asin": "B0HV3Y2Q7D",
       "year": 2027,
@@ -232,6 +246,11 @@
         "title": "2027 Tide Tables: Northern California Coast"
       }
     ],
+    "9414290": {
+      "asin": "B0HWZKGJLV",
+      "year": 2027,
+      "title": "2027 Tide Tables: San Francisco"
+    },
     "9415020": [
       {
         "asin": "B0HWGJWYFL",
@@ -244,6 +263,11 @@
         "title": "2027 Tide Tables: Northern California Coast"
       }
     ],
+    "9416841": {
+      "asin": "B0HX2Q6K7Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon and California North Coast"
+    },
     "9417426": {
       "asin": "B0HSKQZKBP",
       "year": 2027,
@@ -266,6 +290,11 @@
         "title": "2027 Tide Tables: Northern California Coast"
       }
     ],
+    "9419945": {
+      "asin": "B0HX2Q6K7Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon and California North Coast"
+    },
     "9431011": {
       "asin": "B0HVY29WCY",
       "year": 2027,
@@ -281,10 +310,20 @@
       "year": 2027,
       "title": "2027 Tide Tables: Oregon Coast"
     },
+    "9433445": {
+      "asin": "B0HX2Q6K7Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon and California North Coast"
+    },
     "9434098": {
       "asin": "B0HVY29WCY",
       "year": 2027,
       "title": "2027 Tide Tables: Oregon Coast"
+    },
+    "9434939": {
+      "asin": "B0HX2Q6K7Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon and California North Coast"
     },
     "9435380": {
       "asin": "B0HRTYK4FR",
@@ -308,6 +347,16 @@
         "title": "2027 Tide Tables: Washington and Oregon Coast"
       }
     ],
+    "9437954": {
+      "asin": "B0HX2Q6K7Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon and California North Coast"
+    },
+    "9439011": {
+      "asin": "B0HX2Q6K7Q",
+      "year": 2027,
+      "title": "2027 Tide Tables: Oregon and California North Coast"
+    },
     "9439040": {
       "asin": "B0HVY29WCY",
       "year": 2027,

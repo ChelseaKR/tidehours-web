@@ -42,7 +42,7 @@ echo "== build the site"
 # king-tide feeds and the flood levels are on, as in publish.yml.
 # The tide clock page, its Amazon searches and station sections are on too,
 # as there (docs/DECISIONS.md 0082, 0093).
-(cd "$root" && uv run --frozen tidehours --out "$work/site" --now 2026-11-01T11:20:00Z --print-shop-url https://www.etsy.com/shop/TideHoursCheck --ga4-id G-SITECHECKS --king-feeds --flood --tide-clock --tide-clock-links)
+(cd "$root" && uv run --frozen tidehours --out "$work/site" --now 2026-11-01T11:20:00Z --print-shop-url https://www.etsy.com/shop/TideHoursCheck --ga4-id G-SITECHECKS --king-feeds --flood --tide-clock --tide-clock-links --hub-books)
 
 pages_file="$work/pages.txt"
 (cd "$root" && uv run --frozen python scripts/site_sample.py "$work/site" > "$pages_file")
